@@ -1,0 +1,33 @@
+#!/bin/sh
+set -e
+
+TOOLCHAIN_DIR=${TOOLCHAIN_DIR:-"$HOME/.luminol-toolchain"}
+mkdir -p "$TOOLCHAIN_DIR"
+
+BUILD_ARGS="--no-daemon -x test"
+
+# hyacinthusweight 2.0.7 - required by pluginManagement (weightVersion)
+if [ ! -d "$TOOLCHAIN_DIR/Hyacinthusweight" ]; then
+    echo "==> Cloning Hyacinthusweight"
+    git clone --quiet https://github.com/LuminolCustomArchive/Hyacinthusweight.git "$TOOLCHAIN_DIR/Hyacinthusweight"
+fi
+cd "$TOOLCHAIN_DIR/Hyacinthusweight"
+git fetch --quiet --all --force
+git checkout --quiet c5a26e9e
+echo "==> Building Hyacinthusweight 2.0.7"
+./gradlew publishToMavenLocal $BUILD_ARGS
+
+# hyacinthusclip 3.0.15-SNAPSHOT - required by luminol-server (clipVersion)
+if [ ! -d "$TOOLCHAIN_DIR/Hyacinthusclip" ]; then
+    echo "==> Cloning Hyacinthusclip"
+    git clone --quiet https://github.com/LuminolCustomArchive/Hyacinthusclip.git "$TOOLCHAIN_DIR/Hyacinthusclip"
+fi
+cd "$TOOLCHAIN_DIR/Hyacinthusclip"
+git fetch --quiet --all --force
+git checkout --quiet bcf781a
+# foojay-resolver-convention 0.8.0 is incompatible with Gradle 9.2.0 wrapper -> bump to 1.0.0
+sed -i 's/org.gradle.toolchains.foojay-resolver-convention") version("0.8.0")/org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"/' settings.gradle.kts
+echo "==> Building Hyacinthusclip 3.0.15-SNAPSHOT"
+./gradlew publishToMavenLocal $BUILD_ARGS
+
+echo "==> Toolchain build completed"

@@ -9,9 +9,15 @@ build
 /luminol-server/build.gradle.kts
 /luminol-api/build.gradle.kts
 /folia-server/build.gradle.kts
-/folia-server/src/minecraft
 /folia-api/build.gradle.kts
 /paper-server
 /paper-api
+
+# applyAllPatches generated checkout dirs & logs
+/folia-server/
+/folia-api/
+/luminol-server/src/minecraft/
+/apply_patches.log
+run.log
 
 .idea/

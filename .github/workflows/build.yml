@@ -44,18 +44,21 @@ jobs:
       - name: Configure Git User Details
         run: git config --global user.email "ci@luminolmc.com" && git config --global user.name "LuminolMC CI"
 
+      - name: Build Toolchain (Hyacinthusweight + Hyacinthusclip)
+        run: sh scripts/build_toolchain.sh
+
       - name: Build All
         run: chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.project_id_b }} CI Artifacts
-          path: luminol-server/build/libs/*-paperclip-*-mojmap.jar
 
       - name: Set Environment
         if: github.event_name != 'pull_request'
         run: sh scripts/SetENV.sh
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.project_id_b || 'Luminol' }} CI Artifacts
+          path: luminol-server/build/libs/*-paperclip*.jar
 
       - name: Check If Release Exists
         if: github.event_name != 'pull_request' && env.flag_release == 'true'
@@ -92,7 +95,7 @@ jobs:
       - name: Publish To Repo
         if: ( github.event_name != 'pull_request' && !( env.unexpect == 'true' ) && env.flag_release == 'true' && env.release_exists != 'true' && !( inputs.force-release == '2' )) || inputs.force-push == '1'
         continue-on-error: true
-        run: ./gradlew --refresh-dependencies generateDevelopmentBundle publish -PpublishDevBundle=true
+        run: ./gradlew --no-configuration-cache --refresh-dependencies generateDevelopmentBundle publish -PpublishDevBundle=true
         env:
           PRIVATE_MAVEN_REPO_PASSWORD: ${{ secrets.PRIVATE_MAVEN_REPO_PASSWORD }}
           PRIVATE_MAVEN_REPO_USERNAME: ${{ secrets.PRIVATE_MAVEN_REPO_USERNAME }}
