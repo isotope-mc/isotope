@@ -1,5 +1,7 @@
 #!/bin/sh
-echo "Setting up MaplePile"
-sh ./scripts/setup_maple_pile.sh
+echo "Generating sources for MaplePile"
+cd MaplePile
+sh gen_sources.sh
+cd ../
 echo "Setting up projects"
 ./gradlew --refresh-dependencies applyAllPatches
