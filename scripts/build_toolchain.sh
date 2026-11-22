@@ -14,6 +14,8 @@ fi
 cd "$TOOLCHAIN_DIR/Hyacinthusweight"
 git fetch --quiet --all --force
 git checkout --quiet c5a26e9e
+# c5a26e9e 的 config-publish.gradle.kts 缺少 isSnapshot 定义，buildSrc 编译会报 Unresolved reference 'isSnapshot'
+sed -i 's/val noRelocate = project.hasProperty("disable-relocation")/@Suppress("UNUSED_VARIABLE")\nval isSnapshot = project.version.toString().endsWith("-SNAPSHOT")\nval noRelocate = project.hasProperty("disable-relocation")/' buildSrc/src/main/kotlin/config-publish.gradle.kts
 echo "==> Building Hyacinthusweight 2.0.7"
 ./gradlew publishToMavenLocal $BUILD_ARGS
 
