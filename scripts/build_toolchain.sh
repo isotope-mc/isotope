@@ -4,7 +4,7 @@ set -e
 TOOLCHAIN_DIR=${TOOLCHAIN_DIR:-"$HOME/.luminol-toolchain"}
 mkdir -p "$TOOLCHAIN_DIR"
 
-BUILD_ARGS="--no-daemon -x test"
+BUILD_ARGS="--no-daemon -x test --no-configuration-cache --stacktrace"
 
 # hyacinthusweight 2.0.7 - required by pluginManagement (weightVersion)
 if [ ! -d "$TOOLCHAIN_DIR/Hyacinthusweight" ]; then
