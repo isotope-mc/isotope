@@ -44,6 +44,9 @@ jobs:
       - name: Configure Git User Details
         run: git config --global user.email "ci@luminolmc.com" && git config --global user.name "LuminolMC CI"
 
+      - name: Build Toolchain (Hyacinthusweight + Hyacinthusclip)
+        run: sh scripts/build_toolchain.sh
+
       - name: Apply All Patches
         run: ./gradlew --refresh-dependencies applyAllPatches
 
