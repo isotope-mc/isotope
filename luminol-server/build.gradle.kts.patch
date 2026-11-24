@@ -123,7 +123,7 @@
              "Build-Number" to (build ?: ""),
              "Build-Time" to buildTime.toString(),
              "Git-Branch" to gitBranch,
-@@ -400,7 +_,7 @@
+@@ -400,6 +_,6 @@
  }
  
  fill {
