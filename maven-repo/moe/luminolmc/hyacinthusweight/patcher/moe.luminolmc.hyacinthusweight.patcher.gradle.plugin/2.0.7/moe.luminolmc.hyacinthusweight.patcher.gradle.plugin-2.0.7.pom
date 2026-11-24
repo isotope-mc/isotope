@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>moe.luminolmc.hyacinthusweight.patcher</groupId>
+  <artifactId>moe.luminolmc.hyacinthusweight.patcher.gradle.plugin</artifactId>
+  <version>2.0.7</version>
+  <packaging>pom</packaging>
+  <name>hyacinthusweight</name>
+  <description>Gradle plugin for the LuminolMC project</description>
+  <url>https://github.com/LuminolMC/hyacinthusweight</url>
+  <inceptionYear>2020</inceptionYear>
+  <licenses>
+    <license>
+      <name>LGPLv2.1</name>
+      <url>https://github.com/LuminolMC/hyacinthusweight/blob/master/license/LGPLv2.1.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>DenWav</id>
+      <name>Kyle Wood</name>
+      <email>kyle@denwav.dev</email>
+      <url>https://github.com/DenWav</url>
+    </developer>
+    <developer>
+      <id>MrHua269</id>
+      <name>MrHua269</name>
+      <email>mrhua269@gmail.com</email>
+      <url>https://github.com/MrHua269</url>
+    </developer>
+  </developers>
+  <scm>
+    <connection>scm:git:https://github.com/LuminolMC/hyacinthusweight.git</connection>
+    <developerConnection>scm:git:git@github.com:LuminolMC/hyacinthusweight.git</developerConnection>
+    <url>https://github.com/LuminolMC/hyacinthusweight</url>
+  </scm>
+  <issueManagement>
+    <system>GitHub</system>
+    <url>https://github.com/LuminolMC/hyacinthusweight/issues</url>
+  </issueManagement>
+  <dependencies>
+    <dependency>
+      <groupId>moe.luminolmc.hyacinthusweight</groupId>
+      <artifactId>hyacinthusweight-core</artifactId>
+      <version>2.0.7</version>
+    </dependency>
+  </dependencies>
+</project>

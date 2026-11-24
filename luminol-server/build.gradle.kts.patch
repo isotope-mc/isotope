@@ -14,7 +14,7 @@
  dependencies {
      mache("io.papermc:mache:1.21.7+build.2")
 -    paperclip("io.papermc:paperclip:3.0.3")
-+    hyacinthusclip("moe.luminolmc:hyacinthusclip:+")
++    hyacinthusclip("moe.luminolmc:hyacinthusclip:3.0.15")
      testRuntimeOnly("org.junit.platform:junit-platform-launcher")
  }
  
@@ -131,4 +131,3 @@
 +    project("luminol") // Luminol
      versionFamily(paperweight.minecraftVersion.map { it.split(".", "-").takeWhile { part -> part.toIntOrNull() != null }.take(2).joinToString(".") })
      version(paperweight.minecraftVersion)
- 
