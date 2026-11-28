@@ -62,6 +62,7 @@ tasks.generateDevelopmentBundle {
     mojangApiCoordinates.set("io.papermc.paper:paper-mojangapi")
     libraryRepositories.set(
         listOf(
+            "mavenLocal()",
             "https://repo.maven.apache.org/maven2/",
             "https://maven.pkg.github.com/fuzhulike/luminol",
         )
@@ -103,6 +104,7 @@ tasks.generateDevelopmentBundle {
     apiCoordinates.set("me.earthme.luminol:luminol-api")
     mojangApiCoordinates.set("io.papermc.paper:paper-mojangapi")
     libraryRepositories.addAll(
+        "mavenLocal()",
         "https://repo.maven.apache.org/maven2/",
         paperMavenPublicUrl,
     )
@@ -131,4 +133,3 @@ publishing {
         }
     }
 }
-
