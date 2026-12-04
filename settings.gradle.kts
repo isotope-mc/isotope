@@ -8,8 +8,8 @@ pluginManagement {
     }
 
     plugins {
-        id("moe.luminolmc.hyacinthusweight.patcher") version weightVersion
-        id("moe.luminolmc.hyacinthusweight.core") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.patcher") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.core") version weightVersion
     }
 }
 
@@ -17,7 +17,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "luminol"
+rootProject.name = "isotope"
 
-include("luminol-api")
-include("luminol-server")
+include("isotope-api")
+include("isotope-server")

@@ -1,20 +1,20 @@
 <div align="center">
-  <img src="./public/image/Luminol_5.png" alt="Luminol Logo" width="300">
+  <img src="./public/image/Isotope_5.png" alt="Isotope Logo" width="300">
   
-  # Luminol
+  # Isotope
   
   *Designed for survival and anarchy servers, providing optimizations, configurable vanilla features, and rich API support*
   
-  ![Created At](https://img.shields.io/github/created-at/fuzhulike/luminol?style=for-the-badge&color=blue)
-  [![License](https://img.shields.io/github/license/fuzhulike/luminol?style=for-the-badge&color=green)](LICENSE.md)
-  [![Issues](https://img.shields.io/github/issues/fuzhulike/luminol?style=for-the-badge&color=orange)](https://github.com/fuzhulike/luminol/issues)
+  ![Created At](https://img.shields.io/github/created-at/fuzhulike/isotope?style=for-the-badge&color=blue)
+  [![License](https://img.shields.io/github/license/fuzhulike/isotope?style=for-the-badge&color=green)](LICENSE.md)
+  [![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=for-the-badge&color=orange)](https://github.com/fuzhulike/isotope/issues)
   
-  ![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/luminol?style=for-the-badge&color=purple)
-  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/luminol?style=for-the-badge&color=yellow)
-  ![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/luminol/total?style=for-the-badge&color=red)
+  ![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=for-the-badge&color=purple)
+  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=for-the-badge&color=yellow)
+  ![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=for-the-badge&color=red)
   
-  ![Repo contributors](https://img.shields.io/github/contributors/fuzhulike/luminol?style=for-the-badge&color=brightgreen)
-  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/fuzhulike/luminol)
+  ![Repo contributors](https://img.shields.io/github/contributors/fuzhulike/isotope?style=for-the-badge&color=brightgreen)
+  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/fuzhulike/isotope)
   
   **English** | [中文](./README.md)
 </div>
@@ -33,7 +33,7 @@
 ## 📥 Download
 
 ### Stable Releases
-All release versions can be found on the [Releases](https://github.com/fuzhulike/luminol/releases) page.
+All release versions can be found on the [Releases](https://github.com/fuzhulike/isotope/releases) page.
 
 ### Development Builds
 If you want to experience the latest features, you can build it yourself following the steps below.
@@ -42,8 +42,8 @@ If you want to experience the latest features, you can build it yourself followi
 
 ```bash
 # Clone the project
-git clone https://github.com/fuzhulike/luminol.git
-cd Luminol
+git clone https://github.com/fuzhulike/isotope.git
+cd Isotope
 
 # Apply patches and build Paperclip JAR
 chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
@@ -63,7 +63,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("me.earthme.luminol:luminol-api:$VERSION")
+    compileOnly("me.earthme.isotope:isotope-api:$VERSION")
 }
 ```
 
@@ -79,8 +79,8 @@ dependencies {
 
 <dependencies>
     <dependency>
-        <groupId>me.earthme.luminol</groupId>
-        <artifactId>luminol-api</artifactId>
+        <groupId>me.earthme.isotope</groupId>
+        <artifactId>isotope-api</artifactId>
         <version>$VERSION</version>
         <scope>provided</scope>
     </dependency>
@@ -95,13 +95,13 @@ dependencies {
 
 - **QQ Group**: [1015048616](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=QML5kIVsniPi1PlZvnjHQT_02EHsZ5Jc&authKey=%2FTCJsZC7JFQ9sxAroPCKuYnlV57Z5fyqp36ewXZk3Sn4iJ9p4MB1JKdc%2FFcX3HOM&noverify=0&group_code=1015048616)
 - **QQ Channel**: [Join Here](https://pd.qq.com/s/eq9krf9j)
-- **Telegram**: [Join Here](https://t.me/LuminolMinecraft)
+- **Telegram**: [Join Here](https://t.me/IsotopeMinecraft)
 - **Discord**: [Join Here](https://discord.gg/Qd7m3V6eDx)
 
 ### Get Help
 
-- 📋 [Submit Issues](https://github.com/fuzhulike/luminol/issues)
-- 💬 [GitHub Discussions](https://github.com/fuzhulike/luminol/discussions)
+- 📋 [Submit Issues](https://github.com/fuzhulike/isotope/issues)
+- 💬 [GitHub Discussions](https://github.com/fuzhulike/isotope/discussions)
 - 📖 [Project Documentation](./docs/)
 
 ## 🐛 Bug Reports
@@ -165,11 +165,11 @@ We welcome community contributions! For detailed contribution guidelines, please
 
 ### Star History
 
-<a href="https://star-history.com/#fuzhulike/luminol&LuminolMC/Lophine&Date">
+<a href="https://star-history.com/#fuzhulike/isotope&IsotopeMC/Lophine&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/luminol%2CLuminolMC/Lophine&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/luminol%2CLuminolMC/Lophine&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=fuzhulike/luminol%2CLuminolMC/Lophine&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CIsotopeMC/Lophine&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CIsotopeMC/Lophine&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CIsotopeMC/Lophine&type=Date" />
   </picture>
 </a>
 

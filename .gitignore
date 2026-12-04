@@ -6,8 +6,8 @@ build
 
 /run
 
-/luminol-server/build.gradle.kts
-/luminol-api/build.gradle.kts
+/isotope-server/build.gradle.kts
+/isotope-api/build.gradle.kts
 /folia-server/build.gradle.kts
 /folia-api/build.gradle.kts
 /paper-server
@@ -16,7 +16,8 @@ build
 # applyAllPatches generated checkout dirs & logs
 /folia-server/
 /folia-api/
-/luminol-server/src/minecraft/
+/isotope-server/src/minecraft/
+/paper-api-generator/generated/
 /apply_patches.log
 run.log
 

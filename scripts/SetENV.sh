@@ -2,8 +2,8 @@ prop() {
   grep "^[[:space:]]*${1}" gradle.properties | cut -d'=' -f2 | sed 's/^[[:space:]]*//; s/\r//'
 }
 
-project_id="luminol"
-project_id_b="Luminol"
+project_id="isotope"
+project_id_b="Isotope"
 
 commitid=$(git log --pretty='%h' -1)
 mcversion=$(prop mcVersion)
@@ -11,7 +11,7 @@ grdversion=$(prop version)
 release=$(prop release)
 release_tag="$mcversion-$commitid"
 jarName="$project_id-$mcversion-paperclip.jar"
-jarName_dir="luminol-server/build/libs/$jarName"
+jarName_dir="isotope-server/build/libs/$jarName"
 
 flag_release=false
 pre=false
@@ -25,7 +25,7 @@ elif [ "$release" = "2" ]; then
   make_latest=true
 fi
 
-mv luminol-server/build/libs/$project_id-paperclip-$grdversion-mojmap.jar $jarName_dir
+mv isotope-server/build/libs/$project_id-paperclip-$grdversion-mojmap.jar $jarName_dir
 
 echo "project_id=$project_id" >> $GITHUB_ENV
 echo "project_id_b=$project_id_b" >> $GITHUB_ENV
