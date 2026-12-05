@@ -13,21 +13,21 @@ index 258d82ab2c78482e1561343e8e1f81fc33f1895e..967107c0f4a18a29877883ccddb4d796
              for (final RunningTick tick : ticks) {
                  final long elapsed = now - tick.lastPrint;
 -                if (elapsed <= TimeUnit.SECONDS.toNanos(5L)) {
-+                if (elapsed <= TimeUnit.MILLISECONDS.toNanos(me.earthme.luminol.config.modules.misc.FoliaWatchogConfig.tickRegionTimeOutMs)) { // Luminol - Add config for watchdog timeout
++                if (elapsed <= TimeUnit.MILLISECONDS.toNanos(me.earthme.isotope.config.modules.misc.FoliaWatchogConfig.tickRegionTimeOutMs)) { // isotope - Add config for watchdog timeout
                      continue;
                  }
                  tick.lastPrint = now;
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/FoliaWatchogConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/FoliaWatchogConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/FoliaWatchogConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/FoliaWatchogConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..de58b5bf9dedf35bc56a9211d0769b988704a7fe
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/FoliaWatchogConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/FoliaWatchogConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class FoliaWatchogConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "tick_region_time_out_ms")

@@ -13,11 +13,11 @@ index 8197ccb1c4e5878dbd8007b5fb514640765ec8e4..81db3c6f330729cb353b198badc86fe2
                      + "}";
          }
 +
-+        // Luminol start
++        // isotope start
 +        protected boolean flushExtraTask(){
 +            return false;
 +        }
-+        // Luminol end
++        // isotope end
      }
  
      private static final class TickThreadRunner implements Runnable {
@@ -26,7 +26,7 @@ index 8197ccb1c4e5878dbd8007b5fb514640765ec8e4..81db3c6f330729cb353b198badc86fe2
                                  break;
                              }
 -                            LockSupport.parkNanos(startState, diff);
-+                            if (!me.earthme.luminol.config.modules.experiment.ExtraOptimizationConfig.enabled || !startStateTask.flushExtraTask()) LockSupport.parkNanos(startState, 1_000); // Luminol - Optimize task dispatching
++                            if (!me.earthme.isotope.config.modules.experiment.ExtraOptimizationConfig.enabled || !startStateTask.flushExtraTask()) LockSupport.parkNanos(startState, 1_000); // isotope - Optimize task dispatching
                              if (this.scheduler.halted) {
                                  return;
                              }
@@ -39,7 +39,7 @@ index ce388e0ef231d7d73f75f5778c58eb40f6402f0f..7f8473a6db78dc652e0ccfdb7cc03812
          public final long id;
  
 -        private int state;
-+        public int state; // Luminol - Optimize task dispatching
++        public int state; // isotope - Optimize task dispatching
  
          private final Long2ReferenceOpenHashMap<ThreadedRegionSection<R, S>> sectionByKey = new Long2ReferenceOpenHashMap<>();
          private final ReferenceOpenHashSet<ThreadedRegionSection<R, S>> deadSections = new ReferenceOpenHashSet<>();
@@ -95,17 +95,17 @@ index 056fb1ca7b07d5e713dcbd951830b14fc9025f4c..4bfa83a6683970657eaaaaa265855f0d
          @Override
          public final boolean runTick() {
              // Remember, we are supposed use setScheduledStart if we return true here, otherwise
-diff --git a/src/main/java/me/earthme/luminol/config/modules/experiment/ExtraOptimizationConfig.java b/src/main/java/me/earthme/luminol/config/modules/experiment/ExtraOptimizationConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/experiment/ExtraOptimizationConfig.java b/src/main/java/me/earthme/isotope/config/modules/experiment/ExtraOptimizationConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..d908123da05c620586a1defcead423cc519113e9
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/experiment/ExtraOptimizationConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/experiment/ExtraOptimizationConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.experiment;
++package me.earthme.isotope.config.modules.experiment;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class ExtraOptimizationConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")

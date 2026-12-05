@@ -13,7 +13,7 @@ index 7760c779e97a0e95d5c3d255b25d949ac20df235..e1b5dcf0d54d3eaa489949f12874ade0
          enabled = false; // Folia - region threading - disable timings
          timingsEnabled = enabled;
 -        warnAboutDeprecationOnEnable();
-+        // warnAboutDeprecationOnEnable(); // Luminol - Disable timings warn msg and commands
++        // warnAboutDeprecationOnEnable(); // isotope - Disable timings warn msg and commands
          reset();
      }
  
@@ -26,7 +26,7 @@ index 5df19bd701c67506689fc7f49d91f99ebfbc83f0..baf0cbd2f995ebe2e4382244eff6e15e
          register("bukkit", new ReloadCommand("reload"));
          //register("bukkit", new PluginsCommand("plugins")); // Paper
 -        register("bukkit", new co.aikar.timings.TimingsCommand("timings")); // Paper
-+        //register("bukkit", new co.aikar.timings.TimingsCommand("timings")); // Paper // Luminol - Disable timings warn msg and commands
++        //register("bukkit", new co.aikar.timings.TimingsCommand("timings")); // Paper // isotope - Disable timings warn msg and commands
      }
  
      public void setFallbackCommands() {
@@ -39,7 +39,7 @@ index 065352b383d6398382b4f14641859dbfe2e6a355..adb9734f6977583a0cf4a8d81d0c36d4
       */
      public void useTimings(boolean use) {
 -        co.aikar.timings.Timings.setTimingsEnabled(use); // Paper
-+        // co.aikar.timings.Timings.setTimingsEnabled(use); // Paper // Luminol - Disable timings warn msg and commands
++        // co.aikar.timings.Timings.setTimingsEnabled(use); // Paper // isotope - Disable timings warn msg and commands
      }
  
      // Paper start

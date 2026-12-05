@@ -4,17 +4,17 @@ Date: Wed, 31 Jul 2024 12:41:14 +0800
 Subject: [PATCH] Petal Reduce sensor work
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/PetalReduceSensorWorkConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/PetalReduceSensorWorkConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/PetalReduceSensorWorkConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/PetalReduceSensorWorkConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..dd45cf1fde5ee4cf8347064f106c64b861b77ead
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/PetalReduceSensorWorkConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/PetalReduceSensorWorkConfig.java
 @@ -0,0 +1,22 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class PetalReduceSensorWorkConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")
@@ -40,12 +40,12 @@ index 1cb0029739a487d930e4f10371c82d3a03a46de4..a98d47cb24b2664a497863fc0676b2ef
              return;
          }
          // Paper end - Allow nerfed mobs to jump and float
-+        int i = this.tickCount + this.getId(); //Luminol - Petal - Move up
++        int i = this.tickCount + this.getId(); //isotope - Petal - Move up
          ProfilerFiller gameprofilerfiller = this.level().getProfiler();
  
          gameprofilerfiller.push("sensing");
 -        this.sensing.tick();
-+        if (i % me.earthme.luminol.config.modules.optimizations.PetalReduceSensorWorkConfig.delayTicks == 0 || !me.earthme.luminol.config.modules.optimizations.PetalReduceSensorWorkConfig.enabled) this.sensing.tick(); // Luminol - Petal - Reduce sensor work
++        if (i % me.earthme.isotope.config.modules.optimizations.PetalReduceSensorWorkConfig.delayTicks == 0 || !me.earthme.isotope.config.modules.optimizations.PetalReduceSensorWorkConfig.enabled) this.sensing.tick(); // isotope - Petal - Reduce sensor work
          gameprofilerfiller.pop();
 -        int i = this.tickCount + this.getId();
  

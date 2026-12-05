@@ -17,12 +17,12 @@ body:
   - type: input
     id: leavesMC-version
     attributes:
-      label: 服务端版本 LuminolMC Version
+      label: 服务端版本 isotopeMC Version
       description:
-        LuminolMC服务端发行版本 LuminolMC server release version (contains the git commit's hash)<br>
+        isotopeMC服务端发行版本 isotopeMC server release version (contains the git commit's hash)<br>
         通过执行`/version`命令将获取到的内容复制到这里。 Run `/version` on your server and paste the full, unmodified output here.
       placeholder: >
-        e.g. git-Luminol-"0635a89" (MC: 1.20.4)
+        e.g. git-isotope-"0635a89" (MC: 1.20.4)
     validations:
       required: true
   - type: textarea

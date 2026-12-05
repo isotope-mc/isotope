@@ -23,21 +23,21 @@ index 7b11c45914392c01b4d28b104f80e6ed34eb9955..5ea6cccfde29132356548e847be4a172
  tasks.jar {
      archiveClassifier.set("dev")
  
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/SIMDConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/SIMDConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/SIMDConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/SIMDConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..76cea165bcef0794a66ef7c29721f7716869420f
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/SIMDConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/SIMDConfig.java
 @@ -0,0 +1,53 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import com.mojang.logging.LogUtils;
 +import gg.pufferfish.pufferfish.simd.SIMDDetection;
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.DoNotLoad;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.DoNotLoad;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +import org.slf4j.Logger;
 +
 +public class SIMDConfig implements IConfigModule {
