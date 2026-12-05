@@ -4,17 +4,17 @@ Date: Wed, 31 Jul 2024 12:33:32 +0800
 Subject: [PATCH] Prevent teleportAsync calling during moving event being
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaTeleportAsyncFixConfig.java b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaTeleportAsyncFixConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaTeleportAsyncFixConfig.java b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaTeleportAsyncFixConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..8f1449545d6d217b46a9ffae705123daefe55b25
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaTeleportAsyncFixConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaTeleportAsyncFixConfig.java
 @@ -0,0 +1,24 @@
-+package me.earthme.luminol.config.modules.fixes;
++package me.earthme.isotope.config.modules.fixes;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class FoliaTeleportAsyncFixConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled", comments =
@@ -42,9 +42,9 @@ index a278097ed9a8a6bada11bef1af2eda617f040ea8..e36672e7eb8393f58326091976ac45b5
      }
      // Paper end - rewrite chunk system
  
-+    //Luminol start - Prevent teleportAsync calling during moving event being handled
++    //isotope start - Prevent teleportAsync calling during moving event being handled
 +    public boolean handlingMoveEvent = false;
-+    //Luminol end
++    //isotope end
 +
      public ServerPlayer(MinecraftServer server, ServerLevel world, GameProfile profile, ClientInformation clientOptions) {
          super(world, world.getSharedSpawnPos(), world.getSharedSpawnAngle(), profile);
@@ -57,9 +57,9 @@ index 73057c695addefd9c8fa0949743803fdeab60dda..a6a05faf46aa236e6734cfe2f6a90d25
  
                      Location oldTo = to.clone();
                      PlayerMoveEvent event = new PlayerMoveEvent(player, from, to);
-+                    this.player.handlingMoveEvent = true; //Luminol - Prevent teleportAsync calling during moving event being handled
++                    this.player.handlingMoveEvent = true; //isotope - Prevent teleportAsync calling during moving event being handled
                      this.cserver.getPluginManager().callEvent(event);
-+                    this.player.handlingMoveEvent = false; //Luminol - Prevent teleportAsync calling during moving event being handled
++                    this.player.handlingMoveEvent = false; //isotope - Prevent teleportAsync calling during moving event being handled
  
                      // If the event is cancelled we move the player back to their old location.
                      if (event.isCancelled()) {
@@ -67,9 +67,9 @@ index 73057c695addefd9c8fa0949743803fdeab60dda..a6a05faf46aa236e6734cfe2f6a90d25
  
                                      Location oldTo = to.clone();
                                      PlayerMoveEvent event = new PlayerMoveEvent(player, from, to);
-+                                    this.player.handlingMoveEvent = true; //Luminol - Prevent teleportAsync calling during moving event being handled
++                                    this.player.handlingMoveEvent = true; //isotope - Prevent teleportAsync calling during moving event being handled
                                      this.cserver.getPluginManager().callEvent(event);
-+                                    this.player.handlingMoveEvent = false; //Luminol - Prevent teleportAsync calling during moving event being handled
++                                    this.player.handlingMoveEvent = false; //isotope - Prevent teleportAsync calling during moving event being handled
  
                                      // If the event is cancelled we move the player back to their old location.
                                      if (event.isCancelled()) {
@@ -81,17 +81,17 @@ index 6f6ae49cf8918e00e4469f0e5fa4a03aa25d19d4..a90820a672379639e89c5bb71abcd9aa
                                         java.util.function.Consumer<Entity> teleportComplete) {
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot teleport entity async");
  
-+        //Luminol start - Prevent teleportAsync calling during moving event being handled
-+        if (this instanceof ServerPlayer player && me.earthme.luminol.config.modules.fixes.FoliaTeleportAsyncFixConfig.enabled){
++        //isotope start - Prevent teleportAsync calling during moving event being handled
++        if (this instanceof ServerPlayer player && me.earthme.isotope.config.modules.fixes.FoliaTeleportAsyncFixConfig.enabled){
 +            if (player.handlingMoveEvent){
-+                if (me.earthme.luminol.config.modules.fixes.FoliaTeleportAsyncFixConfig.throwOnDetected){
++                if (me.earthme.isotope.config.modules.fixes.FoliaTeleportAsyncFixConfig.throwOnDetected){
 +                    throw new IllegalStateException("Player " + player.getScoreboardName() + " is trying to teleport to " + pos + " during move event handling!");
 +                }
 +                MinecraftServer.LOGGER.warn("Player {} is trying to teleport to {} during move event handling!",player.getScoreboardName(),pos);
 +                return false;
 +            }
 +        }
-+        //Luminol end
++        //isotope end
 +
          if (!ServerLevel.isInSpawnableBounds(new BlockPos(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockY(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockZ(pos)))) {
              return false;
@@ -104,21 +104,21 @@ index f403fc311a974558233028663dbe14c27b27d3f9..fbc936a218bc972866486f384baaa449
              this.level().getCraftServer().getPluginManager().callEvent(new org.bukkit.event.vehicle.VehicleUpdateEvent(vehicle));
  
              if (!from.equals(to)) {
-+                //Luminol start - Prevent teleportAsync calling during moving event being handled
++                //isotope start - Prevent teleportAsync calling during moving event being handled
 +                for (Entity passenger : this.getPassengers()) {
 +                    if (passenger instanceof net.minecraft.server.level.ServerPlayer player){
 +                        player.handlingMoveEvent = true;
 +                    }
 +                }
-+                //Luminol end
++                //isotope end
                  this.level().getCraftServer().getPluginManager().callEvent(new org.bukkit.event.vehicle.VehicleMoveEvent(vehicle, from, to));
-+                //Luminol start - Prevent teleportAsync calling during moving event being handled
++                //isotope start - Prevent teleportAsync calling during moving event being handled
 +                for (Entity passenger : this.getPassengers()) {
 +                    if (passenger instanceof net.minecraft.server.level.ServerPlayer player){
 +                        player.handlingMoveEvent = false;
 +                    }
 +                }
-+                //Luminol end
++                //isotope end
              }
              // CraftBukkit end
              if (this.getMinecartType() == AbstractMinecart.Type.RIDEABLE && this.getDeltaMovement().horizontalDistanceSqr() > 0.01D) {
@@ -130,22 +130,22 @@ index f1955afc8e367f80ead85bd5ad3b8d66c255565a..19c19532947f785c8538f5bbdc6a88f6
          server.getPluginManager().callEvent(new org.bukkit.event.vehicle.VehicleUpdateEvent(vehicle));
  
          if (this.lastLocation != null && !this.lastLocation.equals(to)) {
-+            //Luminol start - Prevent teleportAsync calling during moving event being handled
++            //isotope start - Prevent teleportAsync calling during moving event being handled
 +            for (Entity passenger : this.getPassengers()) {
 +                if (passenger instanceof net.minecraft.server.level.ServerPlayer player){
 +                    player.handlingMoveEvent = true;
 +                }
 +            }
-+            //Luminol end
++            //isotope end
              VehicleMoveEvent event = new VehicleMoveEvent(vehicle, this.lastLocation, to);
              server.getPluginManager().callEvent(event);
-+            //Luminol start - Prevent teleportAsync calling during moving event being handled
++            //isotope start - Prevent teleportAsync calling during moving event being handled
 +            for (Entity passenger : this.getPassengers()) {
 +                if (passenger instanceof net.minecraft.server.level.ServerPlayer player){
 +                    player.handlingMoveEvent = false;
 +                }
 +            }
-+            //Luminol end
++            //isotope end
          }
          this.lastLocation = vehicle.getLocation();
          // CraftBukkit end

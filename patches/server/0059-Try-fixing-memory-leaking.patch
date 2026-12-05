@@ -14,7 +14,7 @@ index 5dc4c8a5b896f519be5414d4a53a71144c225324..7d4f66752c2f380f3c6c552d5bc7907b
      public void addLoadedEntity(final Entity entity) {
          if (this.loadedEntities.add(entity)) {
 -            this.toProcessTrackingUnloading.remove(entity);
-+            //this.toProcessTrackingUnloading.remove(entity); // Luminol - Try fixing memory leaking
++            //this.toProcessTrackingUnloading.remove(entity); // isotope - Try fixing memory leaking
          }
      }
  
@@ -23,7 +23,7 @@ index 5dc4c8a5b896f519be5414d4a53a71144c225324..7d4f66752c2f380f3c6c552d5bc7907b
      public void removeLoadedEntity(final Entity entity) {
          if (this.loadedEntities.remove(entity)) {
 -            this.toProcessTrackingUnloading.add(entity);
-+            //this.toProcessTrackingUnloading.add(entity);  // Luminol - Try fixing memory leaking
++            //this.toProcessTrackingUnloading.add(entity);  // isotope - Try fixing memory leaking
          }
      }
  
@@ -31,7 +31,7 @@ index 5dc4c8a5b896f519be5414d4a53a71144c225324..7d4f66752c2f380f3c6c552d5bc7907b
          return this.loadedEntities;
      }
  
-+    @java.lang.Deprecated  // Luminol - Try fixing memory leaking
++    @java.lang.Deprecated  // isotope - Try fixing memory leaking
      public Entity[] takeTrackingUnloads() {
          final Entity[] ret = Arrays.copyOf(this.toProcessTrackingUnloading.getRawData(), this.toProcessTrackingUnloading.size(), Entity[].class);
  

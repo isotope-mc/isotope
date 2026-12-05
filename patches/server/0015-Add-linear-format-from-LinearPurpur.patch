@@ -62,20 +62,20 @@ index 3218cbf84f54daf06e84442d5eb1a36d8da6b215..ec9b27177dc526510e86d85f48f167b4
  
              synchronized (cache) {
                  regionFile = ((ChunkSystemRegionFileStorage)(Object)cache).moonrise$getRegionFileIfLoaded(chunkX, chunkZ);
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/RegionFormatConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/RegionFormatConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/RegionFormatConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/RegionFormatConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..fda9177bc2c5cc0176f816b9774a2b7de3bb57e9
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/RegionFormatConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/RegionFormatConfig.java
 @@ -0,0 +1,51 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import com.mojang.logging.LogUtils;
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.DoNotLoad;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.DoNotLoad;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +import org.slf4j.Logger;
 +import org.stupidcraft.linearpaper.region.EnumRegionFileExtension;
 +
@@ -247,7 +247,7 @@ index 40689256711cc94a806ca1da346f4f62eda31526..f6ecb85d6802e4eadc0e487ae2d8cbfb
  import java.nio.file.Path;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.config.modules.misc.RegionFormatConfig;
++import me.earthme.isotope.config.modules.misc.RegionFormatConfig;
  import net.minecraft.FileUtil;
  import net.minecraft.nbt.CompoundTag;
  import net.minecraft.nbt.NbtAccounter;
@@ -502,7 +502,7 @@ index 0000000000000000000000000000000000000000..4bbce604a0c1650f5584fc16129cdd2d
 +import java.io.IOException;
 +import java.nio.file.Path;
 +
-+import me.earthme.luminol.config.modules.misc.RegionFormatConfig;
++import me.earthme.isotope.config.modules.misc.RegionFormatConfig;
 +import net.minecraft.world.level.chunk.storage.RegionFile;
 +import net.minecraft.world.level.chunk.storage.RegionFileVersion;
 +import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
@@ -540,7 +540,7 @@ index 0000000000000000000000000000000000000000..4bbce604a0c1650f5584fc16129cdd2d
 +            }
 +
 +            case LINEAR -> {
-+                return new LinearRegionFile(path, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel);
++                return new LinearRegionFile(path, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel);
 +            }
 +
 +            default -> {
@@ -581,7 +581,7 @@ index 0000000000000000000000000000000000000000..685c055619f80554a5e8f85554f86faf
 +import java.util.concurrent.TimeUnit;
 +import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.config.modules.misc.RegionFormatConfig;
++import me.earthme.isotope.config.modules.misc.RegionFormatConfig;
 +import net.jpountz.lz4.LZ4Compressor;
 +import net.jpountz.lz4.LZ4Factory;
 +import net.jpountz.lz4.LZ4FastDecompressor;

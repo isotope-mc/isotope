@@ -4,17 +4,17 @@ Date: Wed, 7 Feb 2024 06:34:15 +0000
 Subject: [PATCH] Teleport async if entity was moving to another region at once
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaEntityMovingFixConfig.java b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaEntityMovingFixConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaEntityMovingFixConfig.java b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaEntityMovingFixConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..0e51d465db3554ac80d00c6b85cc1f013f3949ba
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaEntityMovingFixConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaEntityMovingFixConfig.java
 @@ -0,0 +1,28 @@
-+package me.earthme.luminol.config.modules.fixes;
++package me.earthme.isotope.config.modules.fixes;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class FoliaEntityMovingFixConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled", comments =
@@ -46,9 +46,9 @@ index a949998d40e5113db87f887f8c80067218dd33b3..6f6ae49cf8918e00e4469f0e5fa4a03a
      }
      // Paper end - detailed watchdog information
  
-+    //Luminol start - Fix large pos moving
++    //isotope start - Fix large pos moving
 +    private volatile boolean preventMoving = false;
-+    //Luminol end
++    //isotope end
 +
      public void move(MoverType movementType, Vec3 movement) {
          final Vec3 originalMovement = movement; // Paper - Expose pre-collision velocity
@@ -57,8 +57,8 @@ index a949998d40e5113db87f887f8c80067218dd33b3..6f6ae49cf8918e00e4469f0e5fa4a03a
              this.moveStartZ = this.getZ();
              this.moveVector = movement;
          }
-+        //Luminol start - Fix high position moving
-+        if (me.earthme.luminol.config.modules.fixes.FoliaEntityMovingFixConfig.enabled && ca.spottedleaf.moonrise.common.util.TickThread.isTickThread()){ //Except the threads because it may be called by the chunk system worker thread
++        //isotope start - Fix high position moving
++        if (me.earthme.isotope.config.modules.fixes.FoliaEntityMovingFixConfig.enabled && ca.spottedleaf.moonrise.common.util.TickThread.isTickThread()){ //Except the threads because it may be called by the chunk system worker thread
 +            var finalPosition = movement.add(this.position);
 +            if (this.preventMoving || Double.isNaN(finalPosition.x) || Double.isNaN(finalPosition.y) || Double.isNaN(finalPosition.z)){
 +                return;
@@ -76,13 +76,13 @@ index a949998d40e5113db87f887f8c80067218dd33b3..6f6ae49cf8918e00e4469f0e5fa4a03a
 +                            this.preventMoving = false;
 +                        }
 +                );
-+                if (me.earthme.luminol.config.modules.fixes.FoliaEntityMovingFixConfig.warnOnDetected){
++                if (me.earthme.isotope.config.modules.fixes.FoliaEntityMovingFixConfig.warnOnDetected){
 +                    MinecraftServer.LOGGER.warn("Entity {} with entityId {} has tried moving to another region!",this.type.getCategory().getName(),this.getId());
 +                }
 +                return;
 +            }
 +        }
-+        //Luminol end
++        //isotope end
          try {
          // Paper end - detailed watchdog information
          if (this.noPhysics) {
