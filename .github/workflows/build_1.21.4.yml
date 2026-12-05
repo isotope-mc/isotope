@@ -1,4 +1,4 @@
-name: Luminol CI - dev/1.21.4-hardfork-with-new-scheduler
+name: isotope CI - dev/1.21.4-hardfork-with-new-scheduler
 
 on:
     push:
@@ -25,7 +25,7 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       - name: Configure Git User Details
-        run: git config --global user.email "ci@luminolmc.com" && git config --global user.name "LuminolMC CI"
+        run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
       - name: Apply Patches
         run: ./gradlew applyAllPatches
       - name: CreateJar
@@ -41,7 +41,7 @@ jobs:
         uses: "actions/upload-artifact@v4"
         with:
           name: "${{ env.project_id_b }} CI Artifacts"
-          path: "luminol-server/build/libs/*-paperclip-*-mojmap.jar"
+          path: "isotope-server/build/libs/*-paperclip-*-mojmap.jar"
       - name: SetENV
         if: github.event_name != 'pull_request'
         run: sh scripts/SetENV.sh

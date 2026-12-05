@@ -5,8 +5,8 @@ pipeline {
         stage('Configure git') {
             steps {
                 script {
-                    sh 'git config --global user.name "luminolmc"'
-                    sh 'git config --global user.email "luminolmc@noreply.github.com"'
+                    sh 'git config --global user.name "isotopemc"'
+                    sh 'git config --global user.email "isotopemc@noreply.github.com"'
                 }
             }
         }
@@ -32,7 +32,7 @@ pipeline {
             steps {
                script {
                    archiveArtifacts(
-                       artifacts: "luminol-server/build/libs/*.jar",
+                       artifacts: "isotope-server/build/libs/*.jar",
                        allowEmptyArchive: false
                    )
                }
