@@ -16,6 +16,9 @@ git fetch --quiet --all --force
 git checkout --quiet c5a26e9e
 # c5a26e9e 的 config-publish.gradle.kts 缺少 isSnapshot 定义，buildSrc 编译会报 Unresolved reference 'isSnapshot'
 sed -i 's/val noRelocate = project.hasProperty("disable-relocation")/@Suppress("UNUSED_VARIABLE")\nval isSnapshot = project.version.toString().endsWith("-SNAPSHOT")\nval noRelocate = project.hasProperty("disable-relocation")/' buildSrc/src/main/kotlin/config-publish.gradle.kts
+# Rebrand group from moe.luminolmc to moe.isotopemc so plugin ID matches isotope's expectation
+sed -i 's/moe\.luminolmc\.hyacinthusweight/moe.isotopemc.hyacinthusweight/g' gradle.properties
+sed -i 's/moe\.luminolmc\.hyacinthusweight/moe.isotopemc.hyacinthusweight/g' buildSrc/src/main/kotlin/utils.kt
 echo "==> Building Hyacinthusweight 2.0.7"
 ./gradlew publishToMavenLocal $BUILD_ARGS
 
@@ -29,6 +32,8 @@ git fetch --quiet --all --force
 git checkout --quiet bcf781a
 # foojay-resolver-convention 0.8.0 is incompatible with Gradle 9.2.0 wrapper -> bump to 1.0.0
 sed -i 's/org.gradle.toolchains.foojay-resolver-convention") version("0.8.0")/org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"/' settings.gradle.kts
+# Rebrand group from moe.luminolmc to moe.isotopemc
+sed -i 's/^group = moe\.luminolmc$/group = moe.isotopemc/' gradle.properties
 echo "==> Building Hyacinthusclip 3.0.15-SNAPSHOT"
 ./gradlew publishToMavenLocal $BUILD_ARGS
 
