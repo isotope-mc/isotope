@@ -95,9 +95,9 @@ index 9017907c0ec67a37a506f09b7e4499cef7885279..f4313d6622f81154f1bdf0eef59ee946
          LOGGER.info("Starting conversion now for world " + this.worldName);
  
 +        // LinearPurpur start
-+        org.purpurmc.purpur.region.RegionFileFormat formatName = me.earthme.luminol.config.modules.misc.RegionFormatConfig.regionFormatType;
-+        int linearCompression = me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel;
-+        boolean linearCrashOnBrokenSymlink = me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink;
++        org.purpurmc.purpur.region.RegionFileFormat formatName = me.earthme.isotope.config.modules.misc.RegionFormatConfig.regionFormatType;
++        int linearCompression = me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel;
++        boolean linearCrashOnBrokenSymlink = me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink;
 +        LOGGER.info("Using format " + formatName + " (" + linearCompression + ")");
 +        // LinearPurpur end
 +
@@ -107,20 +107,20 @@ index 9017907c0ec67a37a506f09b7e4499cef7885279..f4313d6622f81154f1bdf0eef59ee946
  
          long expectedChunks = (long)regionFiles.length * (32L * 32L);
  
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/RegionFormatConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/RegionFormatConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/RegionFormatConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/RegionFormatConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..d2fd2a718c40360e9a648671c65630857903da12
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/RegionFormatConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/RegionFormatConfig.java
 @@ -0,0 +1,52 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import com.mojang.logging.LogUtils;
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.DoNotLoad;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.DoNotLoad;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +import org.slf4j.Logger;
 +import org.purpurmc.purpur.region.RegionFileFormat;
 +
@@ -174,7 +174,7 @@ index 6ab9f83786dcfbd3156d2f2bd6da57baed1399f4..0e8023d7105ea9781482e26e75d35565
  
      public ChunkMap(ServerLevel world, LevelStorageSource.LevelStorageAccess session, DataFixer dataFixer, StructureTemplateManager structureTemplateManager, Executor executor, BlockableEventLoop<Runnable> mainThreadExecutor, LightChunkGetter chunkProvider, ChunkGenerator chunkGenerator, ChunkProgressListener worldGenerationProgressListener, ChunkStatusUpdateListener chunkStatusChangeListener, Supplier<DimensionDataStorage> persistentStateManagerFactory, int viewDistance, boolean dsync) {
 -        super(session.getDimensionPath(world.dimension()).resolve("region"), dataFixer, dsync);
-+        super(me.earthme.luminol.config.modules.misc.RegionFormatConfig.regionFormatType, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink, session.getDimensionPath(world.dimension()).resolve("region"), dataFixer, dsync); // LinearPurpur
++        super(me.earthme.isotope.config.modules.misc.RegionFormatConfig.regionFormatType, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink, session.getDimensionPath(world.dimension()).resolve("region"), dataFixer, dsync); // LinearPurpur
          // Paper - rewrite chunk system
          this.tickingGenerated = new AtomicInteger();
          //this.playerMap = new PlayerMap(); // Folia - region threading
@@ -183,7 +183,7 @@ index 6ab9f83786dcfbd3156d2f2bd6da57baed1399f4..0e8023d7105ea9781482e26e75d35565
          this.distanceManager = new ChunkMap.ChunkDistanceManager(executor, mainThreadExecutor);
          this.overworldDataStorage = persistentStateManagerFactory;
 -        this.poiManager = new PoiManager(path.resolve("poi"), dataFixer, dsync, iregistrycustom, world);
-+        this.poiManager = new PoiManager(me.earthme.luminol.config.modules.misc.RegionFormatConfig.regionFormatType, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink, path.resolve("poi"), dataFixer, dsync, iregistrycustom, world); // LinearPurpur
++        this.poiManager = new PoiManager(me.earthme.isotope.config.modules.misc.RegionFormatConfig.regionFormatType, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink, path.resolve("poi"), dataFixer, dsync, iregistrycustom, world); // LinearPurpur
          this.setServerViewDistance(viewDistance);
          // Paper start
          this.dataRegionManager = new io.papermc.paper.chunk.SingleThreadChunkRegionManager(this.level, 2, (1.0 / 3.0), 1, 6, "Data", DataRegionData::new, DataRegionSectionData::new);
@@ -232,7 +232,7 @@ index 43b8f64d7c14e6dd0975b24a3205806c4433f26f..6439c6974f0292d105581456fcb5e27f
          boolean flag2 = minecraftserver.forceSynchronousWrites();
          DataFixer datafixer = minecraftserver.getFixerUpper();
 -        this.entityStorage = new EntityRegionFileStorage(convertable_conversionsession.getDimensionPath(resourcekey).resolve("entities"), flag2); // Paper - rewrite chunk system  //EntityPersistentStorage<Entity> entitypersistentstorage = new EntityStorage(this, convertable_conversionsession.getDimensionPath(resourcekey).resolve("entities"), datafixer, flag2, minecraftserver);
-+        this.entityStorage = new EntityRegionFileStorage(me.earthme.luminol.config.modules.misc.RegionFormatConfig.regionFormatType, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel, me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink, convertable_conversionsession.getDimensionPath(resourcekey).resolve("entities"), flag2); // Paper - rewrite chunk system  //EntityPersistentStorage<Entity> entitypersistentstorage = new EntityStorage(this, convertable_conversionsession.getDimensionPath(resourcekey).resolve("entities"), datafixer, flag2, minecraftserver); // LinearPurpur
++        this.entityStorage = new EntityRegionFileStorage(me.earthme.isotope.config.modules.misc.RegionFormatConfig.regionFormatType, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel, me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink, convertable_conversionsession.getDimensionPath(resourcekey).resolve("entities"), flag2); // Paper - rewrite chunk system  //EntityPersistentStorage<Entity> entitypersistentstorage = new EntityStorage(this, convertable_conversionsession.getDimensionPath(resourcekey).resolve("entities"), datafixer, flag2, minecraftserver); // LinearPurpur
  
          // this.entityManager = new PersistentEntitySectionManager<>(Entity.class, new ServerLevel.EntityCallbacks(), entitypersistentstorage, this.entitySliceManager); // Paper // Paper - rewrite chunk system
          StructureTemplateManager structuretemplatemanager = minecraftserver.getStructureManager();
@@ -973,7 +973,7 @@ index 0000000000000000000000000000000000000000..fe6c06a1a4b57d8da01fae8fa6a881f6
 +            LOGGER.error("Chunk write IOException " + e + " " + this.path);
 +        }
 +
-+        if ((System.nanoTime() - this.lastFlushed) > TimeUnit.NANOSECONDS.toSeconds(me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearFlushFrequency)){
++        if ((System.nanoTime() - this.lastFlushed) > TimeUnit.NANOSECONDS.toSeconds(me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearFlushFrequency)){
 +            this.flushWrapper();
 +        }
 +    }
@@ -1028,7 +1028,7 @@ index 0000000000000000000000000000000000000000..fe6c06a1a4b57d8da01fae8fa6a881f6
 +        this.bufferUncompressedSize[i] = 0;
 +        this.chunkTimestamps[i] = getTimestamp();
 +
-+        if ((System.nanoTime() - this.lastFlushed) > TimeUnit.NANOSECONDS.toSeconds(me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearFlushFrequency)){
++        if ((System.nanoTime() - this.lastFlushed) > TimeUnit.NANOSECONDS.toSeconds(me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearFlushFrequency)){
 +            this.flushWrapper();
 +        }
 +    }

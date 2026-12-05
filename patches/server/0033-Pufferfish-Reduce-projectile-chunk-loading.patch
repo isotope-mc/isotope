@@ -4,17 +4,17 @@ Date: Wed, 7 Feb 2024 05:45:24 +0000
 Subject: [PATCH] Pufferfish Reduce projectile chunk loading
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/ProjectileChunkReduceConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/ProjectileChunkReduceConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/ProjectileChunkReduceConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/ProjectileChunkReduceConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..12683ec5a5102e45b6171fea0b833ba57e5e188c
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/ProjectileChunkReduceConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/ProjectileChunkReduceConfig.java
 @@ -0,0 +1,22 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class ProjectileChunkReduceConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "max-loads-per-tick")
@@ -58,8 +58,8 @@ index 10d7c64fb3a9bafdcdae99f8dc87017722341337..079c0b34f28d57ce967715f809e737a6
 +            if ((previousX != newX || previousZ != newZ) && io.papermc.paper.util.TickThread.isTickThreadFor(((ServerLevel) this.level()), newX, newZ)) {
 +                boolean isLoaded = ((net.minecraft.server.level.ServerChunkCache) this.level().getChunkSource()).getChunkAtIfLoadedMainThread(newX, newZ) != null;
 +                if (!isLoaded) {
-+                    if (Projectile.loadedThisTick > me.earthme.luminol.config.modules.optimizations.ProjectileChunkReduceConfig.maxProjectileLoadsPerTick) {
-+                        if (++this.loadedLifetime > me.earthme.luminol.config.modules.optimizations.ProjectileChunkReduceConfig.maxProjectileLoadsPerProjectile) {
++                    if (Projectile.loadedThisTick > me.earthme.isotope.config.modules.optimizations.ProjectileChunkReduceConfig.maxProjectileLoadsPerTick) {
++                        if (++this.loadedLifetime > me.earthme.isotope.config.modules.optimizations.ProjectileChunkReduceConfig.maxProjectileLoadsPerProjectile) {
 +                            this.discard();
 +                        }
 +                        return;

@@ -17,7 +17,7 @@ index 485ca9a13a04ee47b27f1d23c6323583139865a1..2072664329f68552f43db55dee283ba9
      public boolean horizontalCollision;
      public boolean verticalCollision;
 @@ -1102,6 +1103,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource, S
-     //Luminol end
+     //isotope end
  
      public void move(MoverType movementType, Vec3 movement) {
 +        // Gale start - VMP - skip entity move if movement is zero

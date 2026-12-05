@@ -15,9 +15,9 @@ index 4938d86f62071f578822684f576b838296d4070f..654eaae20ccddd6d6ffa6f431472e28f
 -                org.purpurmc.purpur.region.RegionFileFormat formatName = ((org.bukkit.craftbukkit.CraftWorld) org.bukkit.Bukkit.getWorld(worldName)).getHandle().purpurConfig.regionFormatName;
 -                int linearCompression = ((org.bukkit.craftbukkit.CraftWorld) org.bukkit.Bukkit.getWorld(worldName)).getHandle().purpurConfig.regionFormatLinearCompressionLevel;
 -                boolean linearCrashOnBrokenSymlink = ((org.bukkit.craftbukkit.CraftWorld) org.bukkit.Bukkit.getWorld(worldName)).getHandle().purpurConfig.linearCrashOnBrokenSymlink;
-+                org.purpurmc.purpur.region.RegionFileFormat formatName = me.earthme.luminol.config.modules.misc.RegionFormatConfig.regionFormatType;
-+                int linearCompression = me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel;
-+                boolean linearCrashOnBrokenSymlink = me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink;
++                org.purpurmc.purpur.region.RegionFileFormat formatName = me.earthme.isotope.config.modules.misc.RegionFormatConfig.regionFormatType;
++                int linearCompression = me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel;
++                boolean linearCrashOnBrokenSymlink = me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCrashOnBrokenSymlink;
                  builder1.put(resourcekey1, new ChunkStorage(formatName, linearCompression, linearCrashOnBrokenSymlink, path.resolve("region"), this.dataFixer, true));
                  // LinearPurpur end
              }
@@ -26,7 +26,7 @@ index 4938d86f62071f578822684f576b838296d4070f..654eaae20ccddd6d6ffa6f431472e28f
                          // LinearPurpur start
                          String worldName = this.levelStorage.getLevelId();
 -                        int linearCompression = ((org.bukkit.craftbukkit.CraftWorld) org.bukkit.Bukkit.getWorld(worldName)).getHandle().purpurConfig.regionFormatLinearCompressionLevel;
-+                        int linearCompression = me.earthme.luminol.config.modules.misc.RegionFormatConfig.linearCompressionLevel;
++                        int linearCompression = me.earthme.isotope.config.modules.misc.RegionFormatConfig.linearCompressionLevel;
                          org.purpurmc.purpur.region.AbstractRegionFile regionfile = org.purpurmc.purpur.region.AbstractRegionFileFactory.getAbstractRegionFile(linearCompression, file2.toPath(), file1.toPath(), true);
                          // LinearPurpur end
  

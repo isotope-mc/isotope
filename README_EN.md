@@ -1,11 +1,11 @@
-# Luminol
-<h4>Luminol is a Folia fork with many useful optimizations, configurable vanilla features, and more API supports, and it was designed for survival and anarchy servers</h4>
+# isotope
+<h4>isotope is a Folia fork with many useful optimizations, configurable vanilla features, and more API supports, and it was designed for survival and anarchy servers</h4>
 
-[![MIT License](https://img.shields.io/github/license/fuzhulike/luminol?style=flat-square)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/fuzhulike/luminol?style=flat-square)](https://github.com/fuzhulike/luminol/issues)
-![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/luminol?style=flat-square)
-![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/luminol?style=flat-square)
-![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/luminol/total?style=flat-square)
+[![MIT License](https://img.shields.io/github/license/fuzhulike/isotope?style=flat-square)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=flat-square)](https://github.com/fuzhulike/isotope/issues)
+![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=flat-square)
+![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=flat-square)
+![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=flat-square)
 
 **English** | [中文](./README.md)
 
@@ -16,7 +16,7 @@
 - More API support for plugin development (W.I.P)
 
 ## Download
-Any versions are available in the [release](https://github.com/fuzhulike/luminol/releases), also you can build it by yourself through [the following steps](./README_EN.md#build).
+Any versions are available in the [release](https://github.com/fuzhulike/isotope/releases), also you can build it by yourself through [the following steps](./README_EN.md#build).
 
 ## Build
 To build a paperclip jar, you need to run the following command. You can find the jar in build/libs(Note: JDK17 is needed)
@@ -36,7 +36,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("me.earthme.luminol:luminol-api:1.20.4-R0.1-20241001.135101-1")
+    compileOnly("me.earthme.isotope:isotope-api:1.20.4-R0.1-20241001.135101-1")
 }
  ```
 
@@ -52,8 +52,8 @@ For maven
 
 <dependencies>
     <dependency>
-        <groupId>me.earthme.luminol</groupId>
-        <artifactId>luminol-api</artifactId>
+        <groupId>me.earthme.isotope</groupId>
+        <artifactId>isotope-api</artifactId>
         <version>1.20.4-R0.1-20241001.135101-1</version>
     </dependency>
 </dependencies>
@@ -62,7 +62,7 @@ For maven
 ## Contact
 > If you are interested in this project or have any issue, feel free to ask us.
 
-**GitHub Issues: [Click to go](https://github.com/fuzhulike/luminol/issues)**
+**GitHub Issues: [Click to go](https://github.com/fuzhulike/isotope/issues)**
 
 ## About Issue
 When you meet any problems, just ask us, we will do our best to solve it, but remember to state your problem clear and provide enough logs etc.</br>
@@ -71,13 +71,13 @@ When you meet any problems, just ask us, we will do our best to solve it, but re
 See [Contributing](./docs/CONTRIBUTING_EN.md)
 
 ## BStats
-![bStats](https://bstats.org/signatures/server-implementation/Luminol.svg "bStats")
+![bStats](https://bstats.org/signatures/server-implementation/isotope.svg "bStats")
 
 ## Please ⭐star us!
-<a href="https://star-history.com/#fuzhulike/luminol&Date">
+<a href="https://star-history.com/#fuzhulike/isotope&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/luminol&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/luminol&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=fuzhulike/luminol&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=fuzhulike/isotope&type=Date" />
   </picture>
 </a>

@@ -13,14 +13,14 @@ index 2d20b2c1f58beb1ad8c9012d8124e476899e6be6..8f7f53a355a5db5f32cae511484c1cf4
      @Override
      public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
 -        if (!(target instanceof Creeper) && !(target instanceof Ghast)) {
-+        if (!(target instanceof Creeper) && !(target instanceof Ghast) && !(target instanceof net.minecraft.world.entity.decoration.ArmorStand)) { // Luminol - Fix MC-172047
++        if (!(target instanceof Creeper) && !(target instanceof Ghast) && !(target instanceof net.minecraft.world.entity.decoration.ArmorStand)) { // isotope - Fix MC-172047
              if (target instanceof Wolf) {
                  Wolf entitywolf = (Wolf) target;
  
                  return !entitywolf.isTame() || entitywolf.getOwner() != owner;
              } else {
 -                return target instanceof Player && owner instanceof Player && !((Player) owner).canHarmPlayer((Player) target) ? false : (target instanceof AbstractHorse && ((AbstractHorse) target).isTamed() ? false : !(target instanceof TamableAnimal) || !((TamableAnimal) target).isTame());
-+                // Luminol start
++                // isotope start
 +                if (target instanceof Player) {
 +                    Player targetPlayer = (Player) target;
 +                    if (owner instanceof Player) {
@@ -41,7 +41,7 @@ index 2d20b2c1f58beb1ad8c9012d8124e476899e6be6..8f7f53a355a5db5f32cae511484c1cf4
 +                    return !tamableAnimalTarget.isTame();
 +                }
 +                return true;
-+                // Luminol end
++                // isotope end
              }
          } else {
              return false;

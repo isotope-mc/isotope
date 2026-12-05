@@ -17,13 +17,13 @@ index 906f1c9e619a924c622acc76652a4569305edc8d..620e12a38c67230ad8591a4a32bcb932
              ServerGamePacketListenerImpl conn = serverPlayer.connection;
              return conn != null && worldData.connections.contains(conn.connection);
          } else {
-diff --git a/src/main/java/me/earthme/luminol/utils/NullStatsCounter.java b/src/main/java/me/earthme/luminol/utils/NullStatsCounter.java
+diff --git a/src/main/java/me/earthme/isotope/utils/NullStatsCounter.java b/src/main/java/me/earthme/isotope/utils/NullStatsCounter.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..2b1354bb249bfc373a25b25e5a9c05f012e7edee
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/utils/NullStatsCounter.java
++++ b/src/main/java/me/earthme/isotope/utils/NullStatsCounter.java
 @@ -0,0 +1,37 @@
-+package me.earthme.luminol.utils;
++package me.earthme.isotope.utils;
 +
 +import com.mojang.datafixers.DataFixer;
 +import net.minecraft.server.MinecraftServer;
@@ -1379,7 +1379,7 @@ index 0000000000000000000000000000000000000000..438651c02b371f9f85cd97fe0fefb14d
 +
 +import com.mojang.authlib.GameProfile;
 +import io.papermc.paper.threadedregions.TickRegionScheduler;
-+import me.earthme.luminol.utils.NullStatsCounter;
++import me.earthme.isotope.utils.NullStatsCounter;
 +import net.minecraft.network.Connection;
 +import net.minecraft.server.MinecraftServer;
 +import net.minecraft.server.level.ClientInformation;

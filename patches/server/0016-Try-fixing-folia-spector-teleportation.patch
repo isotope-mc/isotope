@@ -4,17 +4,17 @@ Date: Wed, 7 Feb 2024 06:30:03 +0000
 Subject: [PATCH] Try fixing folia spector teleportation
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaSpectorTeleportationFixConfig.java b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaSpectorTeleportationFixConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaSpectorTeleportationFixConfig.java b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaSpectorTeleportationFixConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..01f8c6ff3662569be5a4ff998bcd4fbbcb555105
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaSpectorTeleportationFixConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaSpectorTeleportationFixConfig.java
 @@ -0,0 +1,25 @@
-+package me.earthme.luminol.config.modules.fixes;
++package me.earthme.isotope.config.modules.fixes;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class FoliaSpectorTeleportationFixConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled", comments =
@@ -43,11 +43,11 @@ index 4e500aea07278535467ab6a9eba5b4269e1bd6ac..25978b9c25096f252acd60a0924bac40
          }
  
          Entity entity = this.getCamera();
-+        //Luminol start - Fix folia spector teleportation
-+        if (!io.papermc.paper.util.TickThread.isTickThreadFor(entity) && me.earthme.luminol.config.modules.fixes.FoliaSpectorTeleportationFixConfig.fixSpectorTeleportFolia){
++        //isotope start - Fix folia spector teleportation
++        if (!io.papermc.paper.util.TickThread.isTickThreadFor(entity) && me.earthme.isotope.config.modules.fixes.FoliaSpectorTeleportationFixConfig.fixSpectorTeleportFolia){
 +            this.setCamera(this);
 +        }
-+        //Luminol end
++        //isotope end
  
          if (entity != this) {
              if (entity.isAlive()) {

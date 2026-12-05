@@ -187,7 +187,7 @@ index 6357440e89ffddfc61de767e4a1bfdbbb9d854b3..c25261e2c5313aedeae813b5f439a5b2
 +++ b/src/main/java/net/minecraft/server/level/ServerPlayer.java
 @@ -335,6 +335,25 @@ public class ServerPlayer extends Player {
      public boolean handlingMoveEvent = false;
-     //Luminol end
+     //isotope end
  
 +    // KioCG start - ChunkHot
 +    private long nearbyChunkHot = 0;

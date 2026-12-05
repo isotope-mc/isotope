@@ -13,25 +13,25 @@ index 6ed2114f577ce12d2d493985e798609c7d83f15e..7a5dcf3b7108794b9a224004730eb396
      PaperServerListPingEventImpl(MinecraftServer server, StatusClient client, int protocolVersion, @Nullable CachedServerIcon icon) {
          super(client, server.motd(), server.getPlayerCount(), server.getMaxPlayers(),
 -                server.getServerModName() + ' ' + server.getServerVersion(), protocolVersion, icon);
-+                me.earthme.luminol.config.modules.misc.ServerModNameConfig.fakeVanilla ? server.getServerVersion() : server.getServerModName() + ' ' + server.getServerVersion(), protocolVersion, icon);//Luminol - Fake vanilla mode
++                me.earthme.isotope.config.modules.misc.ServerModNameConfig.fakeVanilla ? server.getServerVersion() : server.getServerModName() + ' ' + server.getServerVersion(), protocolVersion, icon);//isotope - Fake vanilla mode
          this.server = server;
      }
  
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/ServerModNameConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/ServerModNameConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/ServerModNameConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/ServerModNameConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..94e7c8910e3623163528a844fd7a08b3ffe5826b
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/ServerModNameConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/ServerModNameConfig.java
 @@ -0,0 +1,23 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class ServerModNameConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "name")
-+    public static String serverModName = "Luminol";
++    public static String serverModName = "isotope";
 +
 +    @ConfigInfo(baseName = "vanilla_spoof")
 +    public static boolean fakeVanilla = false;
@@ -54,8 +54,8 @@ index 8c9a80197247a384dd80747bf23fdd809d08b341..0d756dd5181a2444175184227bef648d
  
      @DontObfuscate
      public String getServerModName() {
--        return "Luminol"; // Paper // Folia - Folia //Luminol - Luminol
-+        return me.earthme.luminol.config.modules.misc.ServerModNameConfig.fakeVanilla ? "vanilla" : me.earthme.luminol.config.modules.misc.ServerModNameConfig.serverModName; // Paper // Folia - Folia //Luminol - Luminol //Luminol - Add config for this
+-        return "isotope"; // Paper // Folia - Folia //isotope - isotope
++        return me.earthme.isotope.config.modules.misc.ServerModNameConfig.fakeVanilla ? "vanilla" : me.earthme.isotope.config.modules.misc.ServerModNameConfig.serverModName; // Paper // Folia - Folia //isotope - isotope //isotope - Add config for this
      }
  
      public SystemReport fillSystemReport(SystemReport details) {
