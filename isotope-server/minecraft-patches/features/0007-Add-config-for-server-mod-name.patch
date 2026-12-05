@@ -1,0 +1,19 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: MrHua269 <wangxyper@163.com>
+Date: Sun, 12 Jan 2025 10:17:52 +0800
+Subject: [PATCH] Add config for server mod name
+
+
+diff --git a/net/minecraft/server/MinecraftServer.java b/net/minecraft/server/MinecraftServer.java
+index 196996aa8094bd53b61f2797b4ff3b9bcae16132..11aa4ca77f4868af16e8f965086fb0acbce1c64a 100644
+--- a/net/minecraft/server/MinecraftServer.java
++++ b/net/minecraft/server/MinecraftServer.java
+@@ -1968,7 +1968,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
+ 
+     @DontObfuscate
+     public String getServerModName() {
+-        return io.papermc.paper.ServerBuildInfo.buildInfo().brandName(); // Paper
++        return me.earthme.isotope.config.modules.misc.ServerModNameConfig.fakeVanilla ? "vanilla" : me.earthme.isotope.config.modules.misc.ServerModNameConfig.serverModName; // Paper // Isotope - Add config for this
+     }
+ 
+     public SystemReport fillSystemReport(SystemReport systemReport) {

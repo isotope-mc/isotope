@@ -1,4 +1,4 @@
-name: Luminol CI
+name: Isotope CI
 
 on:
   push:
@@ -42,7 +42,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v5
 
       - name: Configure Git User Details
-        run: git config --global user.email "ci@luminolmc.com" && git config --global user.name "LuminolMC CI"
+        run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "IsotopeMC CI"
 
       - name: Build Toolchain (Hyacinthusweight + Hyacinthusclip)
         run: sh scripts/build_toolchain.sh
@@ -57,7 +57,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: ${{ env.project_id_b }} CI Artifacts
-          path: luminol-server/build/libs/*-paperclip-*-mojmap.jar
+          path: isotope-server/build/libs/*-paperclip-*-mojmap.jar
 
       - name: Set Environment
         if: github.event_name != 'pull_request'
