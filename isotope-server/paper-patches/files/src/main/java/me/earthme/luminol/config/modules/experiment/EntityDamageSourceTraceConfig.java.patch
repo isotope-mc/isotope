@@ -1,0 +1,27 @@
+--- /dev/null
++++ b/src/main/java/me/earthme/isotope/config/modules/experiment/EntityDamageSourceTraceConfig.java
+@@ -1,0 +_,24 @@
++package me.earthme.isotope.config.modules.experiment;
++
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
++import me.earthme.isotope.config.TransformedConfig;
++
++public class EntityDamageSourceTraceConfig implements IConfigModule {
++    @TransformedConfig(name = "enabled", category = {"experiment", "entity-damage-source-trace"})
++    @ConfigInfo(baseName = "enabled", comments =
++            """
++                    Allow trace damage source cross different Region Scheduler.""")
++    public static boolean enabled = false;
++
++    @Override
++    public EnumConfigCategory getCategory() {
++        return EnumConfigCategory.EXPERIMENT;
++    }
++
++    @Override
++    public String getBaseName() {
++        return "entity_damage_source_trace";
++    }
++}
