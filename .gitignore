@@ -21,35 +21,15 @@ build
 /apply_patches.log
 run.log
 
-# Build-generated source files (decompiled Minecraft + Paper/Folia generated code)
-# These are produced during the build process and must NOT be committed.
+# This is a pure patch repository — all Java source files are excluded.
+# Java sources are either build-generated (decompiled Minecraft, Paper/Folia code)
+# or project-owned sources that belong in a separate source repository.
 
-# isotope-server: build-generated Java packages
-/isotope-server/src/main/java/net/
-/isotope-server/src/main/java/alternate/
-/isotope-server/src/main/java/ca/
-/isotope-server/src/main/java/co/
-/isotope-server/src/main/java/io/
-/isotope-server/src/main/java/top/
-/isotope-server/src/main/java/com/destroystokyo/
-/isotope-server/src/main/java/com/mojang/
-/isotope-server/src/main/java/gg/airplane/
-/isotope-server/src/main/java/me/jellysquid/
-/isotope-server/src/main/java/org/bukkit/
-/isotope-server/src/main/java/org/purpurmc/
-/isotope-server/src/main/java/org/spigotmc/
-
-# isotope-api: build-generated Java packages
-/isotope-api/src/main/java/co/
-/isotope-api/src/main/java/com/
-/isotope-api/src/main/java/io/
-/isotope-api/src/main/java/top/
-/isotope-api/src/main/java/org/bukkit/
-/isotope-api/src/main/java/org/spigotmc/
-
-# Build-generated test / resource / misc sources
-/isotope-api/src/test/
+# All Java source directories
+/isotope-server/src/main/java/
+/isotope-api/src/main/java/
 /isotope-server/src/test/
+/isotope-api/src/test/
 /isotope-server/src/main/resources/
 /isotope-server/src/log4jPlugins/
 /isotope-server/src/assembly/
