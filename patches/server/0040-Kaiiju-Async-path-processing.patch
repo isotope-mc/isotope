@@ -307,7 +307,7 @@ index 0000000000000000000000000000000000000000..b4c27b33dffa8dce19c9db25d15bc57f
 +
 +import com.google.common.util.concurrent.ThreadFactoryBuilder;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
 +import net.minecraft.world.level.pathfinder.Path;
 +import net.minecraft.world.entity.Entity;
 +
@@ -324,8 +324,8 @@ index 0000000000000000000000000000000000000000..b4c27b33dffa8dce19c9db25d15bc57f
 +
 +    private static final Executor pathProcessingExecutor = new ThreadPoolExecutor(
 +        1,
-+         LuminolConfig.asyncPathProcessingMaxThreads,
-+         LuminolConfig.asyncPathProcessingKeepalive, TimeUnit.SECONDS,
++         isotopeConfig.asyncPathProcessingMaxThreads,
++         isotopeConfig.asyncPathProcessingKeepalive, TimeUnit.SECONDS,
 +         new LinkedBlockingQueue<>(),
 +         new ThreadFactoryBuilder()
 +             .setNameFormat("petal-path-processor-%d")
@@ -474,10 +474,10 @@ index 0000000000000000000000000000000000000000..130d61324679c8600faa52255f3ad99f
 +        return WALK;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 7ada58f2fa83a47908723bdf1e5c5fbbc2f5ffa9..dee892ef5f999b693507e7de909d639ce7875780 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
 @@ -11,6 +11,7 @@ import org.apache.logging.log4j.LogManager;
  import org.apache.logging.log4j.Logger;
  import org.bukkit.Bukkit;
@@ -486,7 +486,7 @@ index 7ada58f2fa83a47908723bdf1e5c5fbbc2f5ffa9..dee892ef5f999b693507e7de909d639c
  import java.util.*;
  import java.io.File;
  import java.io.IOException;
-@@ -58,7 +59,9 @@ public class LuminolConfig {
+@@ -58,7 +59,9 @@ public class isotopeConfig {
      public static double entityWakeUpDurationRatioStandardDeviation = 0.2;
      public static boolean loadChunksToActiveClimbingEntities = false;
      public static int acquirePoiForStuckEntityInterval = 60;
@@ -497,7 +497,7 @@ index 7ada58f2fa83a47908723bdf1e5c5fbbc2f5ffa9..dee892ef5f999b693507e7de909d639c
  
      public static void init() throws IOException {
          PARENT_FOLDER.mkdir();
-@@ -175,6 +178,16 @@ public class LuminolConfig {
+@@ -175,6 +178,16 @@ public class isotopeConfig {
          entityWakeUpDurationRatioStandardDeviation = get("optimizations.entity_wakeup_duration_ratio_standard_deviation",entityWakeUpDurationRatioStandardDeviation);
          loadChunksToActiveClimbingEntities = get("optimizations.load_chunks_to_active_climbing_entities",loadChunksToActiveClimbingEntities);
          acquirePoiForStuckEntityInterval = get("optimizations.acquire_poi_for_stuck_entity_interval", acquirePoiForStuckEntityInterval);
@@ -535,7 +535,7 @@ index ba4cdaf499c7ffef0c7fbdd575bdba841bcb7282..6e8e0afb5ec86358f4e3eb929b590fde
                          Set<Pair<Holder<PoiType>, BlockPos>> set = new java.util.HashSet<>(poiposes);
                          // Paper end - optimise POI access
 +                        // Kaiiju start - petal - Async path processing
-+                        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing) {
++                        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing) {
 +                            // await on path async
 +                            Path possiblePath = findPathToPois(entity, set);
 +
@@ -596,10 +596,10 @@ index 98bf17441da3169d49de55fe89d79ebe250a2b7e..a93457a4c0f4ec8be3a105c6feeb5a18
              WalkTarget walkTarget = brain.getMemory(MemoryModuleType.WALK_TARGET).get();
              boolean bl = this.reachedTarget(entity, walkTarget);
 -            if (!bl && this.tryComputePath(entity, walkTarget, world.getGameTime())) {
-+            if (!me.earthme.luminol.LuminolConfig.asyncPathProcessing && !bl && this.tryComputePath(entity, walkTarget, world.getGameTime())) { // Kaiiju - petal - async path processing means we can't know if the path is reachable here
++            if (!me.earthme.isotope.isotopeConfig.asyncPathProcessing && !bl && this.tryComputePath(entity, walkTarget, world.getGameTime())) { // Kaiiju - petal - async path processing means we can't know if the path is reachable here
                  this.lastTargetPos = walkTarget.getTarget().currentBlockPosition();
                  return true;
-+            } else if (me.earthme.luminol.LuminolConfig.asyncPathProcessing && !bl) { return true; // Kaiiju - async pathfinding
++            } else if (me.earthme.isotope.isotopeConfig.asyncPathProcessing && !bl) { return true; // Kaiiju - async pathfinding
              } else {
                  brain.eraseMemory(MemoryModuleType.WALK_TARGET);
                  if (bl) {
@@ -607,7 +607,7 @@ index 98bf17441da3169d49de55fe89d79ebe250a2b7e..a93457a4c0f4ec8be3a105c6feeb5a18
  
      @Override
      protected boolean canStillUse(ServerLevel world, Mob entity, long time) {
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing && !this.finishedProcessing) return true; // Kaiiju - petal - wait for processing
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing && !this.finishedProcessing) return true; // Kaiiju - petal - wait for processing
          if (this.path != null && this.lastTargetPos != null) {
              Optional<WalkTarget> optional = entity.getBrain().getMemory(MemoryModuleType.WALK_TARGET);
              boolean bl = optional.map(MoveToTargetSink::isWalkTargetSpectator).orElse(false);
@@ -616,7 +616,7 @@ index 98bf17441da3169d49de55fe89d79ebe250a2b7e..a93457a4c0f4ec8be3a105c6feeb5a18
      @Override
      protected void start(ServerLevel serverLevel, Mob mob, long l) {
 +        // Kaiiju start - petal - start processing
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing) {
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing) {
 +            Brain<?> brain = mob.getBrain();
 +            WalkTarget walkTarget = brain.getMemory(MemoryModuleType.WALK_TARGET).get();
 +
@@ -633,7 +633,7 @@ index 98bf17441da3169d49de55fe89d79ebe250a2b7e..a93457a4c0f4ec8be3a105c6feeb5a18
      @Override
      protected void tick(ServerLevel serverLevel, Mob mob, long l) {
 +        // Kaiiju start - petal - Async path processing
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing) {
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing) {
 +            if (this.path != null && !this.path.isProcessed()) return; // wait for processing
 +
 +            if (!this.finishedProcessing) {
@@ -713,7 +713,7 @@ index 271efbb027f6f5d69ac5bc5dc51102a1eb00ab31..a64be68194fb0fa205b3f3cb87406056
                                  return poiType.is(PoiTypes.HOME);
                              }, predicate, entity.blockPosition(), 48, PoiManager.Occupancy.ANY).collect(Collectors.toSet());
 +                            // Kaiiju start - petal - Async path processing
-+                            if (me.earthme.luminol.LuminolConfig.asyncPathProcessing) {
++                            if (me.earthme.isotope.isotopeConfig.asyncPathProcessing) {
 +                                // await on path async
 +                                Path possiblePath = AcquirePoi.findPathToPois(entity, set);
 +
@@ -780,7 +780,7 @@ index 9d3b32c852d660356e0f16d4cc10072b1c603e64..545f578d77398a00fbc626e048eac566
          this.nodeEvaluator = new AmphibiousNodeEvaluator(false);
          this.nodeEvaluator.setCanPassDoors(true);
 +        // Kaiiju start - petal - async path processing
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +            return new PathFinder(this.nodeEvaluator, range, nodeEvaluatorGenerator);
 +        else
 +        // Kaiiju end
@@ -811,7 +811,7 @@ index 027eef4ace908147285c8d72b612d16e4f925672..6ba693159dcc0827563b5141d12a15ed
          this.nodeEvaluator = new FlyNodeEvaluator();
          this.nodeEvaluator.setCanPassDoors(true);
 +        // Kaiiju start - petal - async path processing
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +            return new PathFinder(this.nodeEvaluator, range, nodeEvaluatorGenerator);
 +        else
 +        // Kaiiju end
@@ -850,7 +850,7 @@ index c065d372ac5f1663db3c521e996ee03669d0bc31..c560435f92d770f1ad7869abaaf7d680
          this.nodeEvaluator = new WalkNodeEvaluator();
          this.nodeEvaluator.setCanPassDoors(true);
 +        // Kaiiju start - petal - async path processing
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +            return new PathFinder(this.nodeEvaluator, range, nodeEvaluatorGenerator);
 +        else
 +        // Kaiiju end
@@ -877,7 +877,7 @@ index 147057bfd67d56857b5d3ab1ebd0f0a0c1793a9c..4e104f7ab240ffb53823b14ad6c2506c
              Path path = this.pathFinder.findPath(pathNavigationRegion, this.mob, positions, followRange, distance, this.maxVisitedNodesMultiplier);
              this.level.getProfiler().pop();
 +            // Kaiiju start - petal - async path processing
-+            if (me.earthme.luminol.LuminolConfig.asyncPathProcessing) {
++            if (me.earthme.isotope.isotopeConfig.asyncPathProcessing) {
 +                // assign early a target position. most calls will only have 1 position
 +                if (!positions.isEmpty()) this.targetPos = positions.iterator().next();
 +
@@ -962,7 +962,7 @@ index ee8543afbbd681bf327a353530a7a635aa5ef592..0e6fd5c6d31e6b39e693866165f3dab3
          this.allowBreaching = this.mob.getType() == EntityType.DOLPHIN;
          this.nodeEvaluator = new SwimNodeEvaluator(this.allowBreaching);
 +        // Kaiiju start - async path processing
-+        if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++        if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +            return new PathFinder(this.nodeEvaluator, range, nodeEvaluatorGenerator);
 +        else
 +        // Kaiiju end
@@ -978,7 +978,7 @@ index 8db20db72cd51046213625fac46c35854c59ec5d..d40e00a0a8726c920ea43aaa1ed68005
              // don't ask me why it's unbounded. ask mojang.
              io.papermc.paper.util.PoiAccess.findAnyPoiPositions(poiManager, type -> type.is(PoiTypes.HOME), predicate, entity.blockPosition(), 48, PoiManager.Occupancy.ANY, false, Integer.MAX_VALUE, poiposes);
 +            // Kaiiju start - await on async path processing
-+            if (me.earthme.luminol.LuminolConfig.asyncPathProcessing) {
++            if (me.earthme.isotope.isotopeConfig.asyncPathProcessing) {
 +                Path possiblePath = AcquirePoi.findPathToPois(entity, new java.util.HashSet<>(poiposes));
 +                dev.kaiijumc.kaiiju.path.AsyncPathProcessor.awaitProcessing(entity, possiblePath, path -> {
 +                    // read canReach check
@@ -1056,7 +1056,7 @@ index c8e3d47b3f2dc919cca8ad397095437f1da6c762..dc7c35492c9481a45891ad32b45d7d46
              this.nodeEvaluator = new Frog.FrogNodeEvaluator(true);
              this.nodeEvaluator.setCanPassDoors(true);
 +            // Kaiiju start - petal - async path processing
-+            if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++            if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +                return new PathFinder(this.nodeEvaluator, range, nodeEvaluatorGenerator);
 +            else
 +            // Kaiiju end
@@ -1108,7 +1108,7 @@ index 61162ecd43dc5e6f7898daecdec49f444e6d869b..26cdfe0dcf16c252648561f83e4d6a67
              this.nodeEvaluator = new WalkNodeEvaluator();
              this.nodeEvaluator.setCanPassDoors(true);
 +            // Kaiiju start - async path processing
-+            if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++            if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +                return new PathFinder(this.nodeEvaluator, range, nodeEvaluatorGenerator);
 +            else
 +            // Kaiiju end
@@ -1124,7 +1124,7 @@ index 5e43912708f9074dee1bb351efa737a7e6796fc3..6b3279c74148e3e93364fe0859b543fb
                  this.nodeEvaluator = new WalkNodeEvaluator();
                  this.nodeEvaluator.setCanPassDoors(true);
 +                // Kaiiju start - petal - async path processing
-+                if (me.earthme.luminol.LuminolConfig.asyncPathProcessing)
++                if (me.earthme.isotope.isotopeConfig.asyncPathProcessing)
 +                    return new PathFinder(this.nodeEvaluator, range, GroundPathNavigation.nodeEvaluatorGenerator) {
 +                        @Override
 +                        protected float distance(Node a, Node b) {
@@ -1218,7 +1218,7 @@ index d23481453717f715124156b5d83f6448f720d049..d806d941fe0610d84a50cf4c2051fb26
 -        this.openSet.clear();
 -        this.nodeEvaluator.prepare(world, mob);
 -        Node node = this.nodeEvaluator.getStart();
-+        if(!me.earthme.luminol.LuminolConfig.asyncPathProcessing) this.openSet.clear(); // Kaiiju - petal - it's always cleared in processPath
++        if(!me.earthme.isotope.isotopeConfig.asyncPathProcessing) this.openSet.clear(); // Kaiiju - petal - it's always cleared in processPath
 +        // Kaiiju start - petal - use a generated evaluator if we have one otherwise run sync
 +        NodeEvaluator nodeEvaluator = this.nodeEvaluatorGenerator == null
 +                      ? this.nodeEvaluator

@@ -13,7 +13,7 @@ index 3a5c8f1f9a8173777b00d43c15e8e313526d3e28..9bd6d4881280196a437161a9375ac8ee
              return movement;
          } else {
 -            long i = this.level().getGameTime();
-+            long i = this.level().getRedstoneGameTime(); //Luminol - Piston fixes from molean server
++            long i = this.level().getRedstoneGameTime(); //isotope - Piston fixes from molean server
  
              if (i != this.pistonDeltasGameTime) {
                  Arrays.fill(this.pistonDeltas, 0.0D);
@@ -26,7 +26,7 @@ index cdcf11fb9e4690d74b30fe0ade842d6574464624..141b806493f25854fc49f90816cd22e7
                      PistonMovingBlockEntity tileentitypiston = (PistonMovingBlockEntity) tileentity;
  
 -                    if (tileentitypiston.isExtending() && (tileentitypiston.getProgress(0.0F) < 0.5F || world.getGameTime() == tileentitypiston.getLastTicked() || ((ServerLevel) world).isHandlingTick())) {
-+                    if (tileentitypiston.isExtending() && (tileentitypiston.getProgress(0.0F) < 0.5F || world.getRedstoneGameTime() == tileentitypiston.getLastTicked() || ((ServerLevel) world).isHandlingTick())) {  //Luminol - Piston fixes from molean server
++                    if (tileentitypiston.isExtending() && (tileentitypiston.getProgress(0.0F) < 0.5F || world.getRedstoneGameTime() == tileentitypiston.getLastTicked() || ((ServerLevel) world).isHandlingTick())) {  //isotope - Piston fixes from molean server
                          b0 = 2;
                      }
                  }
@@ -39,7 +39,7 @@ index a595abb43853cd4c3f5886a83527c6cbe4a3e8f7..2284dfcb09d9a7c6f670e5266a3f2856
  
      public static void tick(Level world, BlockPos pos, BlockState state, PistonMovingBlockEntity blockEntity) {
 -        blockEntity.lastTicked = world.getGameTime();
-+        blockEntity.lastTicked = world.getRedstoneGameTime(); //Luminol - Piston fixes from molean server
++        blockEntity.lastTicked = world.getRedstoneGameTime(); //isotope - Piston fixes from molean server
          blockEntity.progressO = blockEntity.progress;
          if (blockEntity.progressO >= 1.0F) {
              if (world.isClientSide && blockEntity.deathTicks < 5) {

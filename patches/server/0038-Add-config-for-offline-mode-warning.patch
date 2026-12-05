@@ -4,11 +4,11 @@ Date: Wed, 29 Nov 2023 21:15:32 +0800
 Subject: [PATCH] Add config for offline mode warning
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index dcc52141b34b87a67c3d6070b68b58af4a7c4f26..8bf7a0235ed292d6cb3beca9b786a69148e0b4d9 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -31,6 +31,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -31,6 +31,7 @@ public class isotopeConfig {
      public static String[] tpsColors = new String[]{"GREEN","YELLOW","RED","PURPLE"};
      public static String[] pingColors = new String[]{"GREEN","YELLOW","RED","PURPLE"};
      public static boolean disableUsernameCheck = false;
@@ -16,7 +16,7 @@ index dcc52141b34b87a67c3d6070b68b58af4a7c4f26..8bf7a0235ed292d6cb3beca9b786a691
      public static boolean fixSpectorTeleportFolia = false;
  
      public static boolean safeTeleportation = true;
-@@ -132,6 +133,7 @@ public class LuminolConfig {
+@@ -132,6 +133,7 @@ public class isotopeConfig {
          pingColors = get("misc.tpsbar_ping_range_colors",List.of(pingColors),"As same as the tpsColors").toArray(String[]::new);
          disableUsernameCheck = get("misc.disable_username_check",disableUsernameCheck,"Disable username check that can accept usernames with other characters(such as Chinese).Not recommended to use");
          fixSpectorTeleportFolia = get("misc.fix_folia_spector_teleport",fixSpectorTeleportFolia);
@@ -33,7 +33,7 @@ index 4a1e068c27853a38db0641806626e7ac740bd8de..4cc62104942e58ededd5c838f4bd5c4d
          String proxyLink = (io.papermc.paper.configuration.GlobalConfiguration.get().proxies.velocity.enabled) ? "https://docs.papermc.io/velocity/security" : "http://www.spigotmc.org/wiki/firewall-guide/";
          // Paper end
 -        if (!this.usesAuthentication()) {
-+        if (!this.usesAuthentication() && !LuminolConfig.disableOfflineModeWarning) { //Luminol - Add config for offline mod warning
++        if (!this.usesAuthentication() && !isotopeConfig.disableOfflineModeWarning) { //isotope - Add config for offline mod warning
              DedicatedServer.LOGGER.warn("**** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!");
              DedicatedServer.LOGGER.warn("The server will make no attempt to authenticate usernames. Beware.");
              // Spigot start

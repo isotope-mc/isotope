@@ -60,7 +60,7 @@ subprojects {
 }
 
 tasks.generateDevelopmentBundle {
-    apiCoordinates.set("me.earthme.luminol:luminol-api")
+    apiCoordinates.set("me.earthme.isotope:isotope-api")
     mojangApiCoordinates.set("io.papermc.paper:paper-mojangapi")
     libraryRepositories.set(
         listOf(
@@ -71,7 +71,7 @@ tasks.generateDevelopmentBundle {
 }
 
 paperweight {
-    serverProject.set(project(":luminol-server"))
+    serverProject.set(project(":isotope-server"))
 
     remapRepo.set("https://maven.fabricmc.net/")
     decompileRepo.set("https://maven.quiltmc.org/")
@@ -86,10 +86,10 @@ paperweight {
 
 
             apiPatchDir.set(layout.projectDirectory.dir("patches/api"))
-            apiOutputDir.set(layout.projectDirectory.dir("Luminol-API"))
+            apiOutputDir.set(layout.projectDirectory.dir("isotope-API"))
 
             serverPatchDir.set(layout.projectDirectory.dir("patches/server"))
-            serverOutputDir.set(layout.projectDirectory.dir("Luminol-Server"))
+            serverOutputDir.set(layout.projectDirectory.dir("isotope-Server"))
         }
     }
 }
@@ -99,7 +99,7 @@ allprojects {
         repositories {
             maven {
                 name = "githubPackage"
-                url = uri("https://maven.pkg.github.com/fuzhulike/luminol")
+                url = uri("https://maven.pkg.github.com/fuzhulike/isotope")
 
                 credentials.username = System.getenv("GITHUB_USERNAME")
                 credentials.password = System.getenv("GITHUB_TOKEN")

@@ -4,11 +4,11 @@ Date: Thu, 21 Dec 2023 19:50:41 +0800
 Subject: [PATCH] Leaves Bladeren protocol
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index cfe9a8eb705039ee7e2dc9262e1355c4b0f664bb..a0fd4fec133617893487586fd52e3a3a864871b4 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -68,6 +68,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -68,6 +68,7 @@ public class isotopeConfig {
  
      public static boolean pcaSyncProtocol = false;
      public static String pcaSyncPlayerEntity = "NOBODY";
@@ -16,7 +16,7 @@ index cfe9a8eb705039ee7e2dc9262e1355c4b0f664bb..a0fd4fec133617893487586fd52e3a3a
  
  
      public static void init() throws IOException {
-@@ -201,6 +202,7 @@ public class LuminolConfig {
+@@ -201,6 +202,7 @@ public class isotopeConfig {
  
          pcaSyncProtocol = get("gameplay.enable_pca_sync_protocol",pcaSyncProtocol);
          pcaSyncPlayerEntity = get("gameplay.pca_sync_player_entity",pcaSyncPlayerEntity,"Available values: NOBODY,EVERYBODY,OPS,OPS_AND_SELF");
@@ -40,7 +40,7 @@ index 0000000000000000000000000000000000000000..cf344ad5e928f1bf23953d7b25c46367
 +import net.minecraft.server.level.ServerPlayer;
 +import org.jetbrains.annotations.Contract;
 +import org.jetbrains.annotations.NotNull;
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
 +import top.leavesmc.leaves.protocol.core.LeavesProtocol;
 +import top.leavesmc.leaves.protocol.core.ProtocolHandler;
 +import top.leavesmc.leaves.protocol.core.ProtocolUtils;
@@ -67,7 +67,7 @@ index 0000000000000000000000000000000000000000..cf344ad5e928f1bf23953d7b25c46367
 +
 +    @ProtocolHandler.PayloadReceiver(payload = BladerenHelloPayload.class, payloadId = "hello")
 +    private static void handleHello(@NotNull ServerPlayer player, @NotNull BladerenHelloPayload payload) {
-+        if (LuminolConfig.bladerenLeavesProtocol) {
++        if (isotopeConfig.bladerenLeavesProtocol) {
 +            String clientVersion = payload.version;
 +            CompoundTag tag = payload.nbt;
 +
@@ -87,7 +87,7 @@ index 0000000000000000000000000000000000000000..cf344ad5e928f1bf23953d7b25c46367
 +
 +    @ProtocolHandler.PayloadReceiver(payload = BladerenFeatureModifyPayload.class, payloadId = "feature_modify")
 +    private static void handleModify(@NotNull ServerPlayer player, @NotNull BladerenFeatureModifyPayload payload) {
-+        if (LuminolConfig.bladerenLeavesProtocol) {
++        if (isotopeConfig.bladerenLeavesProtocol) {
 +            String name = payload.name;
 +            CompoundTag tag = payload.nbt;
 +
@@ -101,7 +101,7 @@ index 0000000000000000000000000000000000000000..cf344ad5e928f1bf23953d7b25c46367
 +
 +    @ProtocolHandler.PlayerJoin
 +    public static void onPlayerJoin(@NotNull ServerPlayer player) {
-+        if (LuminolConfig.bladerenLeavesProtocol) {
++        if (isotopeConfig.bladerenLeavesProtocol) {
 +            CompoundTag tag = new CompoundTag();
 +            LeavesFeatureSet.writeNBT(tag);
 +            ProtocolUtils.sendPayloadPacket(player, new BladerenHelloPayload(PROTOCOL_VERSION, tag));

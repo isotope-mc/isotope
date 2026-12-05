@@ -17,11 +17,11 @@ index 2b48833023771fa965f131890ade98e9da3f5976..75c16116f684d434c1aa554d8ed13a63
          // await scheduler termination
          LOGGER.info("Awaiting scheduler termination for 60s");
          if (TickRegions.getScheduler().halt(true, TimeUnit.SECONDS.toNanos(60L))) {
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index e531453e3d25700e38ff41548c7e32e278a6304d..610642b0a0c3f17c66ec27ed812b97c68cee1be6 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -78,7 +78,17 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -78,7 +78,17 @@ public class isotopeConfig {
      public static boolean syncmaticaProtocol = false;
      public static boolean syncmaticaQuota = false;
      public static int syncmaticaQuotaLimit = 32767;
@@ -40,7 +40,7 @@ index e531453e3d25700e38ff41548c7e32e278a6304d..610642b0a0c3f17c66ec27ed812b97c6
  
  
      public static void init() throws IOException {
-@@ -95,6 +105,23 @@ public class LuminolConfig {
+@@ -95,6 +105,23 @@ public class isotopeConfig {
          MAIN_CONFIG.save();
      }
  
@@ -64,7 +64,7 @@ index e531453e3d25700e38ff41548c7e32e278a6304d..610642b0a0c3f17c66ec27ed812b97c6
      public static void initTpsbar(){
          if (tpsbarEnabled){
              GlobalServerTpsBar.init();
-@@ -222,6 +249,7 @@ public class LuminolConfig {
+@@ -222,6 +249,7 @@ public class isotopeConfig {
          syncmaticaProtocol = get("gameplay.syncmatica_protocol",syncmaticaProtocol);
          syncmaticaQuota = get("gameplay.syncmatica_protocol_quota",syncmaticaQuota);
          syncmaticaQuotaLimit = get("gameplay.syncmatica_protocol_quota_limit",syncmaticaQuotaLimit);
@@ -146,7 +146,7 @@ index 3cba356b74362c2fc010d0c1bfb6eeecb449908e..afcf83aea7e1b43cb925856076d6c09a
                      this.serverEntity.removePairing(player);
 +                    // Leaves start - render bot
 +                    if (entity instanceof top.leavesmc.leaves.bot.ServerBot bot) {
-+                        if (me.earthme.luminol.LuminolConfig.alwaysSendFakeplayerData) {
++                        if (me.earthme.isotope.isotopeConfig.alwaysSendFakeplayerData) {
 +                            bot.sendFakeData(player.connection, false);
 +                        }
 +                    }
@@ -202,7 +202,7 @@ index 755294e3f5b3fbcfbdc0cc85627b2487663ce591..ea409d2a03c35990c6857c24305346a6
  
          Entity entity = this.getCamera();
  
-         //Luminol - move up
+         //isotope - move up
 -        CriteriaTriggers.TICK.trigger(this);
 +        if (!(this instanceof ServerBot)) CriteriaTriggers.TICK.trigger(this); // Leaves - skip bot
          if (this.levitationStartPos != null) {
@@ -222,7 +222,7 @@ index 755294e3f5b3fbcfbdc0cc85627b2487663ce591..ea409d2a03c35990c6857c24305346a6
                  this.lastSentFood = -1;
  
 +                // Leaves start - bot support
-+                if (me.earthme.luminol.LuminolConfig.fakeplayerSupport) {
++                if (me.earthme.isotope.isotopeConfig.fakeplayerSupport) {
 +                    ServerBot.getBots().forEach(bot1 ->
 +                        bot1.sendFakeDataIfNeed(this, true)); // Leaves - render bot
 +                }
@@ -267,7 +267,7 @@ index 3f366ad035ada0ac8170d2925bbfe86b80bd84cb..c90fc6a926e19c74358bda6c6f3fa11d
          top.leavesmc.leaves.protocol.core.LeavesProtocolManager.handlePlayerJoin(player); // Leaves - protocol
  
 +        // Leaves start - bot support
-+        if (me.earthme.luminol.LuminolConfig.fakeplayerSupport) {
++        if (me.earthme.isotope.isotopeConfig.fakeplayerSupport) {
 +            ServerBot bot = ServerBot.getBot(player.getScoreboardName().toLowerCase(java.util.Locale.ROOT));
 +            if (bot != null) {
 +                bot.die(bot.damageSources().fellOutOfWorld()); // Leaves - remove bot with the same name
@@ -289,7 +289,7 @@ index 3f366ad035ada0ac8170d2925bbfe86b80bd84cb..c90fc6a926e19c74358bda6c6f3fa11d
          // Paper end
  
 +        // Leaves start - bot support
-+        if (me.earthme.luminol.LuminolConfig.fakeplayerSupport) {
++        if (me.earthme.isotope.isotopeConfig.fakeplayerSupport) {
 +            top.leavesmc.leaves.bot.ServerBot.getBots().forEach(bot1 ->
 +                bot1.sendFakeDataIfNeed(entityplayer1, true)); // Leaves - render bot
 +        }
@@ -406,7 +406,7 @@ index a127b6cbaab211d324d42b3bddcd6ebd84c250e3..6898de0b40e00125ba3153cacfc60a98
                                      int j = Mth.clamp(serverstatisticmanager.getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST)), 1, Integer.MAX_VALUE);
                                      boolean flag2 = true;
 +                                    // Leaves start - fakeplayer spawn
-+                                    if (me.earthme.luminol.LuminolConfig.fakeplayerSpawnPhantom && entityplayer instanceof top.leavesmc.leaves.bot.ServerBot) {
++                                    if (me.earthme.isotope.isotopeConfig.fakeplayerSpawnPhantom && entityplayer instanceof top.leavesmc.leaves.bot.ServerBot) {
 +                                        j = world.paperConfig().entities.behavior.playerInsomniaStartTicks + 1;
 +                                    }
 +                                    // Leaves end - fakeplayer spawn
@@ -625,12 +625,12 @@ index 0000000000000000000000000000000000000000..9aa304d4709149ce1104d05bb375d3cf
 +            return false;
 +        }
 +
-+        if (me.earthme.luminol.LuminolConfig.unableFakeplayerNames.contains(name)) {
++        if (me.earthme.isotope.isotopeConfig.unableFakeplayerNames.contains(name)) {
 +            sender.sendMessage(ChatColor.RED + "This name is not allowed");
 +            return false;
 +        }
 +
-+        if (ServerBot.getBots().size() >= me.earthme.luminol.LuminolConfig.fakeplayerLimit) {
++        if (ServerBot.getBots().size() >= me.earthme.isotope.isotopeConfig.fakeplayerLimit) {
 +            sender.sendMessage(ChatColor.RED + "Fakeplayer limit is full");
 +            return false;
 +        }
@@ -719,7 +719,7 @@ index 0000000000000000000000000000000000000000..9aa304d4709149ce1104d05bb375d3cf
 +                botMap.get(bukkitBot.getWorld()).add(bukkitBot.getName());
 +            }
 +
-+            sender.sendMessage("Total number: (" + ServerBot.getBots().size() + "/" + me.earthme.luminol.LuminolConfig.fakeplayerLimit + ")");
++            sender.sendMessage("Total number: (" + ServerBot.getBots().size() + "/" + me.earthme.isotope.isotopeConfig.fakeplayerLimit + ")");
 +            for (World world : botMap.keySet()) {
 +                sender.sendMessage(world.getName() + "(" + botMap.get(world).size() + "): " + formatPlayerNameList(botMap.get(world)));
 +            }
@@ -1341,7 +1341,7 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +        this.removeOnDeath = true;
 +        this.stats = new BotStatsCounter(server);
 +        this.container = new BotInventoryContainer(this);
-+        this.fauxSleeping = me.earthme.luminol.LuminolConfig.fakeplayerSkipSleep;
++        this.fauxSleeping = me.earthme.isotope.isotopeConfig.fakeplayerSkipSleep;
 +        this.waterSwim = true;
 +        this.knockback = Vec3.ZERO;
 +        this.tracingRange = world.spigotConfig.playerTrackingRange * world.spigotConfig.playerTrackingRange;
@@ -1404,11 +1404,11 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +            return false;
 +        }
 +
-+        if (me.earthme.luminol.LuminolConfig.unableFakeplayerNames.contains(name)) {
++        if (me.earthme.isotope.isotopeConfig.unableFakeplayerNames.contains(name)) {
 +            return false;
 +        }
 +
-+        return ServerBot.getBots().size() < me.earthme.luminol.LuminolConfig.fakeplayerLimit;
++        return ServerBot.getBots().size() < me.earthme.isotope.isotopeConfig.fakeplayerLimit;
 +    }
 +
 +    public void renderAll() {
@@ -1425,7 +1425,7 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +    }
 +
 +    public boolean needSendFakeData(ServerPlayer player) {
-+        return me.earthme.luminol.LuminolConfig.alwaysSendFakeplayerData && (player.level() == this.level() && player.position().distanceToSqr(this.position()) > this.tracingRange);
++        return me.earthme.isotope.isotopeConfig.alwaysSendFakeplayerData && (player.level() == this.level() && player.position().distanceToSqr(this.position()) > this.tracingRange);
 +    }
 +
 +    public void sendFakeDataIfNeed(ServerPlayer player, boolean login) {
@@ -1764,7 +1764,7 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +
 +    @Override
 +    public @NotNull InteractionResult interact(@NotNull Player player, @NotNull InteractionHand hand) {
-+        if (me.earthme.luminol.LuminolConfig.openFakeplayerInventory) {
++        if (me.earthme.isotope.isotopeConfig.openFakeplayerInventory) {
 +            if (player.getMainHandItem().isEmpty()) {
 +                player.openMenu(new SimpleMenuProvider((i, inventory, p) -> ChestMenu.sixRows(i, inventory, container), getDisplayName()));
 +                return InteractionResult.SUCCESS;
@@ -1807,7 +1807,7 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +    }
 +
 +    public static void saveOrRemoveAllBot() {
-+        if (me.earthme.luminol.LuminolConfig.fakeplayerSupport && me.earthme.luminol.LuminolConfig.fakeplayerResident) {
++        if (me.earthme.isotope.isotopeConfig.fakeplayerSupport && me.earthme.isotope.isotopeConfig.fakeplayerResident) {
 +            JsonObject fakePlayerList = new JsonObject();
 +            bots.forEach(bot -> fakePlayerList.add(bot.createState.realName, BotUtil.saveBot(bot)));
 +            File file = MinecraftServer.getServer().getWorldPath(LevelResource.ROOT).resolve("fake_player.leaves.json").toFile();
@@ -1829,7 +1829,7 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +    }
 +
 +    public static void loadAllBot() {
-+        if (me.earthme.luminol.LuminolConfig.fakeplayerSupport && me.earthme.luminol.LuminolConfig.fakeplayerResident) {
++        if (me.earthme.isotope.isotopeConfig.fakeplayerSupport && me.earthme.isotope.isotopeConfig.fakeplayerResident) {
 +            JsonObject fakePlayerList = new JsonObject();
 +            File file = MinecraftServer.getServer().getWorldPath(LevelResource.ROOT).resolve("fake_player.leaves.json").toFile();
 +            if (!file.isFile()) {
@@ -1946,7 +1946,7 @@ index 0000000000000000000000000000000000000000..e9101aeae36b919659b865d1cdb800c1
 +
 +        public void setRealName(String realName) {
 +            this.realName = realName;
-+            this.name = me.earthme.luminol.LuminolConfig.fakeplayerPrefix + realName + me.earthme.luminol.LuminolConfig.fakeplayerSuffix;
++            this.name = me.earthme.isotope.isotopeConfig.fakeplayerPrefix + realName + me.earthme.isotope.isotopeConfig.fakeplayerSuffix;
 +        }
 +
 +        public String getName() {

@@ -4,11 +4,11 @@ Date: Thu, 21 Dec 2023 20:06:50 +0800
 Subject: [PATCH] Leaves Bladeren mspt sync protocol
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index a0fd4fec133617893487586fd52e3a3a864871b4..d19f423debbeaedf955977c02aaf5f8e0016bea3 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -69,6 +69,9 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -69,6 +69,9 @@ public class isotopeConfig {
      public static boolean pcaSyncProtocol = false;
      public static String pcaSyncPlayerEntity = "NOBODY";
      public static boolean bladerenLeavesProtocol = false;
@@ -18,7 +18,7 @@ index a0fd4fec133617893487586fd52e3a3a864871b4..d19f423debbeaedf955977c02aaf5f8e
  
  
      public static void init() throws IOException {
-@@ -203,6 +206,8 @@ public class LuminolConfig {
+@@ -203,6 +206,8 @@ public class isotopeConfig {
          pcaSyncProtocol = get("gameplay.enable_pca_sync_protocol",pcaSyncProtocol);
          pcaSyncPlayerEntity = get("gameplay.pca_sync_player_entity",pcaSyncPlayerEntity,"Available values: NOBODY,EVERYBODY,OPS,OPS_AND_SELF");
          bladerenLeavesProtocol = get("gameplay.bladeren_leaves_protocol",bladerenLeavesProtocol);
@@ -40,7 +40,7 @@ index 0000000000000000000000000000000000000000..de92ebdf9d51a4f9a58a7650b09f070e
 +import io.papermc.paper.threadedregions.TickRegions;
 +import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 +import it.unimi.dsi.fastutil.objects.ObjectLists;
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
 +import net.minecraft.resources.ResourceLocation;
 +import net.minecraft.server.level.ServerLevel;
 +import net.minecraft.server.level.ServerPlayer;
@@ -81,19 +81,19 @@ index 0000000000000000000000000000000000000000..de92ebdf9d51a4f9a58a7650b09f070e
 +
 +    @ProtocolHandler.PlayerLeave
 +    public static void onPlayerLoggedOut(@NotNull ServerPlayer player) {
-+        if (LuminolConfig.msptSyncProtocol) {
++        if (isotopeConfig.msptSyncProtocol) {
 +            players.remove(player);
 +        }
 +    }
 +
 +    @ProtocolHandler.Ticker
 +    public static void tick() {
-+        if (LuminolConfig.msptSyncProtocol) {
++        if (isotopeConfig.msptSyncProtocol) {
 +            if (players.isEmpty()) {
 +                return;
 +            }
 +
-+            if (tickCounter++ % LuminolConfig.msptSyncTickInterval == 0) {
++            if (tickCounter++ % isotopeConfig.msptSyncTickInterval == 0) {
 +                for (ServerPlayer player : players){
 +                    final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> region = ((ServerLevel) player.level()).regioniser.getRegionAtUnsynchronised(player.sectionX,player.sectionZ);
 +
@@ -119,7 +119,7 @@ index 0000000000000000000000000000000000000000..de92ebdf9d51a4f9a58a7650b09f070e
 +    }
 +
 +    public static void onPlayerSubmit(@NotNull ServerPlayer player) {
-+        if (LuminolConfig.msptSyncProtocol) {
++        if (isotopeConfig.msptSyncProtocol) {
 +            players.add(player);
 +        }
 +    }

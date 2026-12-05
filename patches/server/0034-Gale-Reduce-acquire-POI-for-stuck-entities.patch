@@ -4,10 +4,10 @@ Date: Sun, 26 Nov 2023 17:30:32 +0800
 Subject: [PATCH] Gale Reduce acquire POI for stuck entities
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index fcd532898e099a809969603941b90fdd415b03c3..d032786938db9725e1be72dae63a1387bcb69d79 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
 @@ -12,14 +12,10 @@ import org.apache.logging.log4j.Logger;
  import org.bukkit.Bukkit;
  
@@ -21,9 +21,9 @@ index fcd532898e099a809969603941b90fdd415b03c3..d032786938db9725e1be72dae63a1387
 -import org.bukkit.configuration.ConfigurationSection;
 -import net.minecraft.world.entity.EntityType;
  
- public class LuminolConfig {
+ public class isotopeConfig {
      private static final Logger logger = LogManager.getLogger();
-@@ -58,6 +54,7 @@ public class LuminolConfig {
+@@ -58,6 +54,7 @@ public class isotopeConfig {
      public static int activationDistanceMod;
      public static double entityWakeUpDurationRatioStandardDeviation = 0.2;
      public static boolean loadChunksToActiveClimbingEntities = false;
@@ -31,7 +31,7 @@ index fcd532898e099a809969603941b90fdd415b03c3..d032786938db9725e1be72dae63a1387
  
  
      public static void init() throws IOException {
-@@ -171,6 +168,7 @@ public class LuminolConfig {
+@@ -171,6 +168,7 @@ public class isotopeConfig {
          initDAB();
          entityWakeUpDurationRatioStandardDeviation = get("optimizations.entity_wakeup_duration_ratio_standard_deviation",entityWakeUpDurationRatioStandardDeviation);
          loadChunksToActiveClimbingEntities = get("optimizations.load_chunks_to_active_climbing_entities",loadChunksToActiveClimbingEntities);
@@ -50,7 +50,7 @@ index 8f8b29f80d1573981ccffd207dd6e0941e71a352..ba4cdaf499c7ffef0c7fbdd575bdba84
 -import java.util.stream.Collectors;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.core.BlockPos;
  import net.minecraft.core.GlobalPos;
  import net.minecraft.core.Holder;
@@ -65,7 +65,7 @@ index 8f8b29f80d1573981ccffd207dd6e0941e71a352..ba4cdaf499c7ffef0c7fbdd575bdba84
  
 +    // Gale start - Airplane - reduce acquire POI for stuck entities
 +    public static void addAdditionalTimeToMutableLongIfEntityIsStuck(MutableLong mutableLong, ServerLevel world, PathfinderMob entity) {
-+        long stuckEntityAdditionalWaitTime = LuminolConfig.acquirePoiForStuckEntityInterval;
++        long stuckEntityAdditionalWaitTime = isotopeConfig.acquirePoiForStuckEntityInterval;
 +        mutableLong.add(stuckEntityAdditionalWaitTime <= 0L ? 0L : entity.getNavigation().isStuck() ? stuckEntityAdditionalWaitTime : 0L);
 +    }
 +    // Gale end - Airplane - reduce acquire POI for stuck entities

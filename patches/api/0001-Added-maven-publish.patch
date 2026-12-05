@@ -13,12 +13,12 @@ index 639651972fddce4dff63a0f0a7e566a15b9e2dd6..890820cb36e4cadeadb4c2d7cd961a73
  }
  // Paper end
 +
-+// Luminol start
++// isotope start
 +publishing {
 +    repositories {
 +        maven {
 +            name = "githubPackage"
-+            url = uri("https://maven.pkg.github.com/fuzhulike/luminol")
++            url = uri("https://maven.pkg.github.com/fuzhulike/isotope")
 +
 +            credentials.username = System.getenv("GITHUB_USERNAME")
 +            credentials.password = System.getenv("GITHUB_TOKEN")
@@ -31,5 +31,5 @@ index 639651972fddce4dff63a0f0a7e566a15b9e2dd6..890820cb36e4cadeadb4c2d7cd961a73
 +        }
 +    }
 +}
-+// Luminol end
++// isotope end
 \ No newline at end of file

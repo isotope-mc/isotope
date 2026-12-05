@@ -26,12 +26,12 @@ index 0000000000000000000000000000000000000000..7164d9cd03186f0657783f83de3d6435
 +        return RegionFileFormat.INVALID;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 74573c50c903cfbe5f9617be5b75c21647f05a91..3d526d7cfb313e419de89be1b275651982be42c7 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
 @@ -1,10 +1,13 @@
- package me.earthme.luminol;
+ package me.earthme.isotope;
  
 +import dev.kaiijumc.kaiiju.region.RegionFileFormat;
  import com.electronwill.nightconfig.core.file.CommentedFileConfig;
@@ -44,7 +44,7 @@ index 74573c50c903cfbe5f9617be5b75c21647f05a91..3d526d7cfb313e419de89be1b2756519
  import java.io.File;
  import java.io.IOException;
  
-@@ -24,6 +27,9 @@ public class LuminolConfig {
+@@ -24,6 +27,9 @@ public class isotopeConfig {
      public static boolean allowIncorrectTripwireUpdating = false;
      public static boolean useVanillaRandomSource = false;
  
@@ -54,20 +54,20 @@ index 74573c50c903cfbe5f9617be5b75c21647f05a91..3d526d7cfb313e419de89be1b2756519
      public static void init() throws IOException {
          PARENT_FOLDER.mkdir();
  
-@@ -48,6 +54,19 @@ public class LuminolConfig {
+@@ -48,6 +54,19 @@ public class isotopeConfig {
          enableVoidTrading = get("fixes.enable_void_trading",enableVoidTrading);
          allowIncorrectTripwireUpdating = get("fixes.allow_incorrect_trip_wire_updaing",allowIncorrectTripwireUpdating);
          useVanillaRandomSource = get("fixes.use_vanilla_random_source",useVanillaRandomSource,"RNG feature related");
 +
 +        regionFormatName = RegionFileFormat.fromString(get("save.region-format.format", regionFormatName.name()));
 +        if (regionFormatName.equals(RegionFileFormat.INVALID)) {
-+            logger.error("Unknown region format in luminol global config: " + regionFormatName);
++            logger.error("Unknown region format in isotope global config: " + regionFormatName);
 +            logger.error("Falling back to ANVIL region file format.");
 +            regionFormatName = RegionFileFormat.ANVIL;
 +        }
 +        regionFormatLinearCompressionLevel = get("save.region-format.linear.compression-level", regionFormatLinearCompressionLevel);
 +        if (regionFormatLinearCompressionLevel > 23 || regionFormatLinearCompressionLevel < 1) {
-+            logger.error("Linear region compression level should be between 1 and 22 in luminol global config: " + regionFormatLinearCompressionLevel);
++            logger.error("Linear region compression level should be between 1 and 22 in isotope global config: " + regionFormatLinearCompressionLevel);
 +            logger.error("Falling back to compression level 1.");
 +            regionFormatLinearCompressionLevel = 1;
 +        }

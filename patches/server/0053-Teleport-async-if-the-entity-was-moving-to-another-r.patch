@@ -4,11 +4,11 @@ Date: Fri, 26 Jan 2024 10:58:48 +0000
 Subject: [PATCH] Teleport async if the entity was moving to another region
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index e91061b96701bc46f5a6ed8315eb6c8da8a74f3a..55d0ae641f1de570a293d1d6fe03da3ab2bba1c4 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -43,6 +43,8 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -43,6 +43,8 @@ public class isotopeConfig {
      public static boolean enableVoidTrading = false;
      public static boolean allowIncorrectTripwireUpdating = false;
      public static boolean useVanillaRandomSource = false;
@@ -17,7 +17,7 @@ index e91061b96701bc46f5a6ed8315eb6c8da8a74f3a..55d0ae641f1de570a293d1d6fe03da3a
  
      public static RegionFileFormat regionFormatName = RegionFileFormat.ANVIL;
      public static int regionFormatLinearCompressionLevel = 1;
-@@ -165,6 +167,8 @@ public class LuminolConfig {
+@@ -165,6 +167,8 @@ public class isotopeConfig {
          enableVoidTrading = get("fixes.enable_void_trading",enableVoidTrading);
          allowIncorrectTripwireUpdating = get("fixes.allow_incorrect_trip_wire_updaing",allowIncorrectTripwireUpdating);
          useVanillaRandomSource = get("fixes.use_vanilla_random_source",useVanillaRandomSource,"RNG feature related");
@@ -42,15 +42,15 @@ index 9bd6d4881280196a437161a9375ac8ee5e0f9231..18fdb265714584d4ee759d86cc8a10b1
      }
      // Paper end - detailed watchdog information
  
-+    //Luminol start - Fix large pos moving
++    //isotope start - Fix large pos moving
 +    private volatile boolean preventMoving = false;
-+    //Luminol end
++    //isotope end
 +
      public void move(MoverType movementType, Vec3 movement) {
          // Paper start - detailed watchdog information
          io.papermc.paper.util.TickThread.ensureTickThread("Cannot move an entity off-main");
-+        //Luminol start - Fix high position moving
-+        if (LuminolConfig.fixLargePosMoving && TickThread.isTickThread()){ //Except the threads because it may be called by the chunk system worker thread
++        //isotope start - Fix high position moving
++        if (isotopeConfig.fixLargePosMoving && TickThread.isTickThread()){ //Except the threads because it may be called by the chunk system worker thread
 +            if (this.preventMoving){
 +                return;
 +            }
@@ -68,13 +68,13 @@ index 9bd6d4881280196a437161a9375ac8ee5e0f9231..18fdb265714584d4ee759d86cc8a10b1
 +                            this.preventMoving = false;
 +                        }
 +                );
-+                if (LuminolConfig.warnOnLargeMovingDetected){
++                if (isotopeConfig.warnOnLargeMovingDetected){
 +                    MinecraftServer.LOGGER.warn("Entity {} with entityId {} has tried moving to another region!",this.type.getCategory().getName(),this.getId());
 +                }
 +                return;
 +            }
 +        }
-+        //Luminol end
++        //isotope end
          synchronized (this.posLock) {
              this.moveStartX = this.getX();
              this.moveStartY = this.getY();

@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: M2ke4U <79621885+MrHua269@users.noreply.github.com>
 Date: Sun, 26 Nov 2023 10:40:56 +0800
-Subject: [PATCH] Added empty luminol config
+Subject: [PATCH] Added empty isotope config
 
 
 diff --git a/build.gradle.kts b/build.gradle.kts
@@ -12,17 +12,17 @@ index d295ee01481b088a376691de7c0927e95d7a68a8..54d761d7e4733c12fbb4957acd509d27
          exclude("io.papermc.paper", "paper-api")
      }
      // Folia end
-+    implementation("com.electronwill.night-config:toml:3.6.0") //Luminol - Night config
++    implementation("com.electronwill.night-config:toml:3.6.0") //isotope - Night config
      // Paper start
      implementation("org.jline:jline-terminal-jansi:3.21.0")
      implementation("net.minecrell:terminalconsoleappender:1.3.0")
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..1f9ff0fc33fa36c90fc4cbbd21b7b790de581632
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
 @@ -0,0 +1,99 @@
-+package me.earthme.luminol;
++package me.earthme.isotope;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import net.minecraft.server.level.ServerLevel;
@@ -30,12 +30,12 @@ index 0000000000000000000000000000000000000000..1f9ff0fc33fa36c90fc4cbbd21b7b790
 +import java.io.File;
 +import java.io.IOException;
 +
-+public class LuminolConfig {
-+    private static final File PARENT_FOLDER = new File("luminol_config");
-+    private static final File MAIN_CONFIG_FILE = new File(PARENT_FOLDER,"luminol_global.toml");
++public class isotopeConfig {
++    private static final File PARENT_FOLDER = new File("isotope_config");
++    private static final File MAIN_CONFIG_FILE = new File(PARENT_FOLDER,"isotope_global.toml");
 +    private static CommentedFileConfig MAIN_CONFIG;
 +
-+    public static String serverModName = "Luminol";
++    public static String serverModName = "isotope";
 +    public static boolean fakeVanillaModeEnabled = false;
 +
 +    public static void init() throws IOException {
@@ -82,7 +82,7 @@ index 0000000000000000000000000000000000000000..1f9ff0fc33fa36c90fc4cbbd21b7b790
 +        private CommentedFileConfig commentedFileConfig;
 +
 +        public LumionalWorldConfig(ServerLevel level) {
-+            this.configFile = new File(PARENT_FOLDER,"luminol_world_"+level.getWorld().getName()+".toml");
++            this.configFile = new File(PARENT_FOLDER,"isotope_world_"+level.getWorld().getName()+".toml");
 +        }
 +
 +        public void init() throws IOException {
@@ -130,7 +130,7 @@ index 05d8cabd2294456e3c8df60265f8b035990dd896..f0bf57a7acd77eeffbeeb6743ba58166
  import java.util.function.BooleanSupplier;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.DefaultUncaughtExceptionHandler;
  import net.minecraft.DefaultUncaughtExceptionHandlerWithName;
  import net.minecraft.SharedConstants;
@@ -138,7 +138,7 @@ index 05d8cabd2294456e3c8df60265f8b035990dd896..f0bf57a7acd77eeffbeeb6743ba58166
          // Spigot end
          // Paper start
          io.papermc.paper.util.ObfHelper.INSTANCE.getClass(); // Paper - load mappings for stacktrace deobf and etc.
-+        LuminolConfig.init(); //Luminol
++        isotopeConfig.init(); //isotope
          paperConfigurations.initializeGlobalConfiguration();
          paperConfigurations.initializeWorldDefaultsConfiguration();
          // Paper start - moved up to right after PlayerList creation but before file load/save
@@ -151,7 +151,7 @@ index 724aa1d8147ea2fb5e46d291adacfb7e1f5b5f62..e274c501e2455845f6f9a46148023362
  import javax.annotation.Nonnull;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.CrashReport;
  import net.minecraft.Util;
  import net.minecraft.core.BlockPos;
@@ -159,7 +159,7 @@ index 724aa1d8147ea2fb5e46d291adacfb7e1f5b5f62..e274c501e2455845f6f9a46148023362
      }
      // Folia end - region threading
  
-+    public final LuminolConfig.LumionalWorldConfig lumionalWorldConfig; //Luminol
++    public final isotopeConfig.LumionalWorldConfig lumionalWorldConfig; //isotope
 +
      // Add env and gen to constructor, IWorldDataServer -> WorldDataServer
      public ServerLevel(MinecraftServer minecraftserver, Executor executor, LevelStorageSource.LevelStorageAccess convertable_conversionsession, PrimaryLevelData iworlddataserver, ResourceKey<Level> resourcekey, LevelStem worlddimension, ChunkProgressListener worldloadlistener, boolean flag, long i, List<CustomSpawner> list, boolean flag1, @Nullable RandomSequences randomsequences, org.bukkit.World.Environment env, org.bukkit.generator.ChunkGenerator gen, org.bukkit.generator.BiomeProvider biomeProvider) {
@@ -168,11 +168,11 @@ index 724aa1d8147ea2fb5e46d291adacfb7e1f5b5f62..e274c501e2455845f6f9a46148023362
          this.chunkTaskScheduler = new io.papermc.paper.chunk.system.scheduling.ChunkTaskScheduler(this, io.papermc.paper.chunk.system.scheduling.ChunkTaskScheduler.workerThreads); // Paper - rewrite chunk system
          this.entityLookup = new io.papermc.paper.chunk.system.entity.EntityLookup(this, new EntityCallbacks()); // Paper - rewrite chunk system
          this.updateTickData(); // Folia - region threading - make sure it is initialised before ticked
-+        this.lumionalWorldConfig = new LuminolConfig.LumionalWorldConfig(this);
++        this.lumionalWorldConfig = new isotopeConfig.LumionalWorldConfig(this);
 +        try {
 +            this.lumionalWorldConfig.init();
 +        } catch (IOException e) {
-+            throw new RuntimeException("Failed to create luminol config for level "+ this.getWorld().getName()+"!",e);
++            throw new RuntimeException("Failed to create isotope config for level "+ this.getWorld().getName()+"!",e);
 +        }
      }
  

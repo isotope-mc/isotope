@@ -5,7 +5,7 @@
 # This workflow will build a Java project with Gradle and cache/restore any dependencies to improve the workflow execution time
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-gradle
 
-name: LuminolCI - Ver/1.20.2
+name: isotopeCI - Ver/1.20.2
 
 on:
   push:
@@ -45,19 +45,19 @@ jobs:
         path: build/libs/
     - name: Publish API
       run: |
-        echo "GITHUB_USERNAME=LuminolCI" >> $GITHUB_ENV
-        export GITHUB_USERNAME=LuminolCI
+        echo "GITHUB_USERNAME=isotopeCI" >> $GITHUB_ENV
+        export GITHUB_USERNAME=isotopeCI
         echo "GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}" >> $GITHUB_ENV
         export GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
         ./gradlew publish
     - name: Rename jar file
-      run: mv build/libs/Luminol-paperclip-1.20.2-R0.1-SNAPSHOT-reobf.jar build/libs/luminol-1.20.2-paperclip.jar
+      run: mv build/libs/isotope-paperclip-1.20.2-R0.1-SNAPSHOT-reobf.jar build/libs/isotope-1.20.2-paperclip.jar
     - name: Release Artifacts
       uses: svenstaro/upload-release-action@v2
       with:
-       release_name: "Luminol MC1.20.2 - ${{ github.event.repository.updated_at}}"
+       release_name: "isotope MC1.20.2 - ${{ github.event.repository.updated_at}}"
        tag: "1.20.2-${{ github.run_id }}"
        repo_token: "${{ secrets.GITHUB_TOKEN }}"
-       file: "build/libs/luminol-1.20.2-paperclip.jar"
+       file: "build/libs/isotope-1.20.2-paperclip.jar"
        file_glob: true
        prerelease: true

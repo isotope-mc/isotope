@@ -4,16 +4,16 @@ Date: Sun, 26 Nov 2023 15:19:16 +0800
 Subject: [PATCH] Add a simple tpsbar
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 90a6cfd011aaefe66fda79f887380ab2d62a07b1..0657fce8aabb956a400b3cead53c28ef52e67fe9 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -2,11 +2,15 @@ package me.earthme.luminol;
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -2,11 +2,15 @@ package me.earthme.isotope;
  
  import dev.kaiijumc.kaiiju.region.RegionFileFormat;
  import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-+import me.earthme.luminol.commands.TpsBarCommand;
-+import me.earthme.luminol.functions.GlobalServerTpsBar;
++import me.earthme.isotope.commands.TpsBarCommand;
++import me.earthme.isotope.functions.GlobalServerTpsBar;
  import net.minecraft.server.level.ServerLevel;
  import org.apache.logging.log4j.LogManager;
  import org.apache.logging.log4j.Logger;
@@ -24,8 +24,8 @@ index 90a6cfd011aaefe66fda79f887380ab2d62a07b1..0657fce8aabb956a400b3cead53c28ef
  import java.util.logging.Level;
  import java.io.File;
  import java.io.IOException;
-@@ -20,6 +24,10 @@ public class LuminolConfig {
-     public static String serverModName = "Luminol";
+@@ -20,6 +24,10 @@ public class isotopeConfig {
+     public static String serverModName = "isotope";
      public static boolean fakeVanillaModeEnabled = false;
      public static boolean disableChatSign = false;
 +    public static boolean tpsbarEnabled = false;
@@ -35,14 +35,14 @@ index 90a6cfd011aaefe66fda79f887380ab2d62a07b1..0657fce8aabb956a400b3cead53c28ef
  
      public static boolean safeTeleportation = true;
      public static boolean enableSandDuping = false;
-@@ -46,10 +54,25 @@ public class LuminolConfig {
+@@ -46,10 +54,25 @@ public class isotopeConfig {
          MAIN_CONFIG.save();
      }
  
 +    public static void initTpsbar(){
 +        if (tpsbarEnabled){
 +            GlobalServerTpsBar.init();
-+            Bukkit.getCommandMap().register("tpsbar","luminol",new TpsBarCommand("tpsbar"));
++            Bukkit.getCommandMap().register("tpsbar","isotope",new TpsBarCommand("tpsbar"));
 +        }
 +    }
 +
@@ -61,15 +61,15 @@ index 90a6cfd011aaefe66fda79f887380ab2d62a07b1..0657fce8aabb956a400b3cead53c28ef
  
          safeTeleportation = get("fixes.enable_safe_teleportation",safeTeleportation,"If this enabled,the end portals will not teleport removed entities.");
          enableSandDuping = get("fixes.enable_sand_duping",enableSandDuping,"If this enabled,The value of safe teleportation will always be false and sand duping will be enabled");
-diff --git a/src/main/java/me/earthme/luminol/commands/TpsBarCommand.java b/src/main/java/me/earthme/luminol/commands/TpsBarCommand.java
+diff --git a/src/main/java/me/earthme/isotope/commands/TpsBarCommand.java b/src/main/java/me/earthme/isotope/commands/TpsBarCommand.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..ac8f0e3bf130ba6dfd7202e2f480352218154cdc
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/commands/TpsBarCommand.java
++++ b/src/main/java/me/earthme/isotope/commands/TpsBarCommand.java
 @@ -0,0 +1,40 @@
-+package me.earthme.luminol.commands;
++package me.earthme.isotope.commands;
 +
-+import me.earthme.luminol.functions.GlobalServerTpsBar;
++import me.earthme.isotope.functions.GlobalServerTpsBar;
 +import org.bukkit.ChatColor;
 +import org.bukkit.command.Command;
 +import org.bukkit.command.CommandSender;
@@ -79,7 +79,7 @@ index 0000000000000000000000000000000000000000..ac8f0e3bf130ba6dfd7202e2f4803522
 +public class TpsBarCommand extends Command {
 +    public TpsBarCommand(@NotNull String name) {
 +        super(name);
-+        this.setPermission("luminol.commands.tpsbar");
++        this.setPermission("isotope.commands.tpsbar");
 +        this.setDescription("Show the tps and mspt through a bossbar");
 +        this.setUsage("/tpsbar");
 +    }
@@ -107,20 +107,20 @@ index 0000000000000000000000000000000000000000..ac8f0e3bf130ba6dfd7202e2f4803522
 +        return true;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
+diff --git a/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..baec715e0c20e920ccb99f2f07d84fcb6f2b434e
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
++++ b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 @@ -0,0 +1,204 @@
-+package me.earthme.luminol.functions;
++package me.earthme.isotope.functions;
 +
 +import com.google.common.collect.Lists;
 +import io.papermc.paper.threadedregions.ThreadedRegionizer;
 +import io.papermc.paper.threadedregions.TickData;
 +import io.papermc.paper.threadedregions.TickRegions;
 +import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
 +import net.kyori.adventure.bossbar.BossBar;
 +import net.kyori.adventure.text.Component;
 +import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -215,7 +215,7 @@ index 0000000000000000000000000000000000000000..baec715e0c20e920ccb99f2f07d84fcb
 +            BossBar targetBossbar = uuid2Bossbars.get(nmsPlayer.getUUID());
 +
 +            if (targetBossbar == null && isPlayerVisible(apiPlayer)){
-+                targetBossbar = BossBar.bossBar(Component.text(""),0.0F, BossBar.Color.valueOf(LuminolConfig.tpsColors[3]), BossBar.Overlay.NOTCHED_20);
++                targetBossbar = BossBar.bossBar(Component.text(""),0.0F, BossBar.Color.valueOf(isotopeConfig.tpsColors[3]), BossBar.Overlay.NOTCHED_20);
 +                uuid2Bossbars.put(nmsPlayer.getUUID(),targetBossbar);
 +                apiPlayer.showBossBar(targetBossbar);
 +            }
@@ -230,7 +230,7 @@ index 0000000000000000000000000000000000000000..baec715e0c20e920ccb99f2f07d84fcb
 +
 +    private static void updateTpsBar(double tps, double mspt, @NotNull BossBar bar, @NotNull Player player){
 +        bar.name(MiniMessage.miniMessage().deserialize(
-+                LuminolConfig.tpsBarFormat,
++                isotopeConfig.tpsBarFormat,
 +                Placeholder.component("tps",getTpsComponent(tps)),
 +                Placeholder.component("mspt",getMsptComponent(mspt)),
 +                Placeholder.component("ping",getPingComponent(player.getPing()))
@@ -251,18 +251,18 @@ index 0000000000000000000000000000000000000000..baec715e0c20e920ccb99f2f07d84fcb
 +
 +    private static BossBar.Color barColorFromPing(int ping){
 +        if (ping == -1){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[3]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[3]);
 +        }
 +
 +        if (ping <= 80){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[0]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[0]);
 +        }
 +
 +        if (ping <= 160){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[1]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[1]);
 +        }
 +
-+        return BossBar.Color.valueOf(LuminolConfig.tpsColors[2]);
++        return BossBar.Color.valueOf(isotopeConfig.tpsColors[2]);
 +    }
 +
 +    private static @NotNull Component getMsptComponent(double mspt){
@@ -277,18 +277,18 @@ index 0000000000000000000000000000000000000000..baec715e0c20e920ccb99f2f07d84fcb
 +
 +    private static BossBar.Color barColorFromMspt(double mspt){
 +        if (mspt == -1){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[3]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[3]);
 +        }
 +
 +        if (mspt <= 25){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[0]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[0]);
 +        }
 +
 +        if (mspt <= 50){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[1]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[1]);
 +        }
 +
-+        return BossBar.Color.valueOf(LuminolConfig.tpsColors[2]);
++        return BossBar.Color.valueOf(isotopeConfig.tpsColors[2]);
 +    }
 +
 +    private static @NotNull Component getTpsComponent(double tps){
@@ -303,18 +303,18 @@ index 0000000000000000000000000000000000000000..baec715e0c20e920ccb99f2f07d84fcb
 +
 +    private static BossBar.Color barColorFromTps(double tps){
 +        if (tps == -1){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[3]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[3]);
 +        }
 +
 +        if (tps >= 18){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[0]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[0]);
 +        }
 +
 +        if (tps >= 15){
-+            return BossBar.Color.valueOf(LuminolConfig.tpsColors[1]);
++            return BossBar.Color.valueOf(isotopeConfig.tpsColors[1]);
 +        }
 +
-+        return BossBar.Color.valueOf(LuminolConfig.tpsColors[2]);
++        return BossBar.Color.valueOf(isotopeConfig.tpsColors[2]);
 +    }
 +}
 diff --git a/src/main/java/net/minecraft/server/dedicated/DedicatedServer.java b/src/main/java/net/minecraft/server/dedicated/DedicatedServer.java
@@ -325,7 +325,7 @@ index f0bf57a7acd77eeffbeeb6743ba58166823022fd..4a1e068c27853a38db0641806626e7ac
  package net.minecraft.server.dedicated;
  
 -import com.google.common.collect.Lists;
-+import me.earthme.luminol.functions.GlobalServerTpsBar;
++import me.earthme.isotope.functions.GlobalServerTpsBar;
  import com.mojang.authlib.GameProfile;
  import com.mojang.datafixers.DataFixer;
  import com.mojang.logging.LogUtils;
@@ -348,7 +348,7 @@ index f0bf57a7acd77eeffbeeb6743ba58166823022fd..4a1e068c27853a38db0641806626e7ac
  
      @Override
      public void stopServer() {
-+        GlobalServerTpsBar.cancelBarUpdateTask(); //Luminol - Tpsbar
++        GlobalServerTpsBar.cancelBarUpdateTask(); //isotope - Tpsbar
          super.stopServer();
          //Util.shutdownExecutors(); // Paper - moved into super
          SkullBlockEntity.clear();
@@ -373,9 +373,9 @@ index 6c8f6e26687b557fcdcd65c657d8b35d3fde805e..06c92a2d3ecb3b747c2303819f72c1c4
                  handle.keepLevel = data.getBoolean("keepLevel");
              }
 +
-+            //Luminol start - Tpsbar
++            //isotope start - Tpsbar
 +            getHandle().isTpsBarVisible = data.getBoolean("tpsbarVisible");
-+            //Luminol end
++            //isotope end
          }
      }
  
@@ -383,9 +383,9 @@ index 6c8f6e26687b557fcdcd65c657d8b35d3fde805e..06c92a2d3ecb3b747c2303819f72c1c4
          data.putLong("lastPlayed", System.currentTimeMillis());
          data.putString("lastKnownName", handle.getScoreboardName());
  
-+        //Luminol start - Tpsbar
++        //isotope start - Tpsbar
 +        data.putBoolean("tpsbarVisible",handle.isTpsBarVisible);
-+        //Luminol end
++        //isotope end
 +
          // Paper start - persist for use in offline save data
          if (!nbttagcompound.contains("Paper")) {

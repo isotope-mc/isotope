@@ -4,11 +4,11 @@ Date: Sun, 28 Jan 2024 10:48:45 +0000
 Subject: [PATCH] Added config for secondary POI optimizations
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 55d0ae641f1de570a293d1d6fe03da3ab2bba1c4..e531453e3d25700e38ff41548c7e32e278a6304d 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -68,6 +68,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -68,6 +68,7 @@ public class isotopeConfig {
      public static int asyncPathProcessingKeepalive = 60;
      public static boolean enableAsyncMobSpawning = false;
      public static boolean useAlternateKeepAlive = false;
@@ -16,7 +16,7 @@ index 55d0ae641f1de570a293d1d6fe03da3ab2bba1c4..e531453e3d25700e38ff41548c7e32e2
  
      public static boolean pcaSyncProtocol = false;
      public static String pcaSyncPlayerEntity = "NOBODY";
-@@ -211,6 +212,7 @@ public class LuminolConfig {
+@@ -211,6 +212,7 @@ public class isotopeConfig {
          enableAsyncMobSpawning = get("optimizations.enable_async_mob_spawning",enableAsyncMobSpawning);
          RegionizedWorldData.initMobSpawningExecutor();
          useAlternateKeepAlive = get("optimizations.enable_alternative_keep_alive_handling",useAlternateKeepAlive,"Enabling this sends a keepalive packet once per second to a player, and only kicks for timeout if none of them were responded to in 30 seconds. Responding to any of them in any order will keep the player connected. AKA, it won't kick your players because one packet gets dropped somewhere along the lines(From purpur)");
@@ -33,7 +33,7 @@ index 75dc06a3041bfdfb08c914eb50cfa282ae9eb2fe..6a95fe3f648a54b3cbb2b38a29402804
  import java.util.List;
  import java.util.Set;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.core.BlockPos;
  import net.minecraft.core.GlobalPos;
  import net.minecraft.resources.ResourceKey;
@@ -45,7 +45,7 @@ index 75dc06a3041bfdfb08c914eb50cfa282ae9eb2fe..6a95fe3f648a54b3cbb2b38a29402804
 -        if (secondaryPoi.isEmpty()) {
 -            entity.getBrain().eraseMemory(MemoryModuleType.SECONDARY_JOB_SITE);
 -            return;
-+        if (LuminolConfig.skipSecondaryPOIIfIsEmpty){
++        if (isotopeConfig.skipSecondaryPOIIfIsEmpty){
 +            var secondaryPoi = entity.getVillagerData().getProfession().secondaryPoi();
 +            if (secondaryPoi.isEmpty()) {
 +                entity.getBrain().eraseMemory(MemoryModuleType.SECONDARY_JOB_SITE);

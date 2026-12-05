@@ -4,11 +4,11 @@ Date: Sat, 25 Nov 2023 18:25:37 +0800
 Subject: [PATCH] Add config for incorrect tripwire updating fixing
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index dffa9db569fcef2feec75072fe86c9a6ded80aa4..a49da370c91211d4e2274f72d62c911a1912296a 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -17,6 +17,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -17,6 +17,7 @@ public class isotopeConfig {
      public static boolean safeTeleportation = true;
      public static boolean enableSandDuping = false;
      public static boolean enableVoidTrading = false;
@@ -16,7 +16,7 @@ index dffa9db569fcef2feec75072fe86c9a6ded80aa4..a49da370c91211d4e2274f72d62c911a
  
      public static void init() throws IOException {
          PARENT_FOLDER.mkdir();
-@@ -39,6 +40,7 @@ public class LuminolConfig {
+@@ -39,6 +40,7 @@ public class isotopeConfig {
          safeTeleportation = get("fixes.enable_safe_teleportation",safeTeleportation,"If this enabled,the end portals will not teleport removed entities.");
          enableSandDuping = get("fixes.enable_sand_duping",enableSandDuping,"If this enabled,The value of safe teleportation will always be false and sand duping will be enabled");
          enableVoidTrading = get("fixes.enable_void_trading",enableVoidTrading);
@@ -33,7 +33,7 @@ index 004dce26ff073f1de52a84cd425c4f60fdab5e50..ef150d50ff076c80ee62c3c413745fa3
  import com.google.common.base.MoreObjects;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.core.BlockPos;
  import net.minecraft.core.Direction;
  import net.minecraft.server.level.ServerLevel;
@@ -42,7 +42,7 @@ index 004dce26ff073f1de52a84cd425c4f60fdab5e50..ef150d50ff076c80ee62c3c413745fa3
  
                  flag5 |= flag6 && flag7;
 -                if (k != i || !tripWireBeingRemoved || !flag6) // Paper - don't update the tripwire again if being removed and not disarmed
-+                if (k != i || !tripWireBeingRemoved || !flag6 || LuminolConfig.allowIncorrectTripwireUpdating) // Paper - don't update the tripwire again if being removed and not disarmed //Luminol - Add config for incorrect tripwire updating fixing
++                if (k != i || !tripWireBeingRemoved || !flag6 || isotopeConfig.allowIncorrectTripwireUpdating) // Paper - don't update the tripwire again if being removed and not disarmed //isotope - Add config for incorrect tripwire updating fixing
                  aiblockdata[k] = iblockdata2;
                  if (k == i) {
                      world.scheduleTick(pos, (Block) this, 10);

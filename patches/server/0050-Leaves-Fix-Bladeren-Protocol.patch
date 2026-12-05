@@ -102,5 +102,5 @@ index 6325f6441e28d915514e6b0ee9b450610e99b2c2..19277aa7b9bd16b3e70d581d38a4c28e
 -    @ProtocolHandler.PayloadReceiver(payload = LeavesProtocolManager.LeavesPayload.class, ignoreId = true)
 +    @ProtocolHandler.PayloadReceiver(payload = LeavesProtocolManager.LeavesPayload.class, ignoreId = true, payloadId = "")
      public static void onPacketGet(ServerPlayer player, LeavesProtocolManager.LeavesPayload payload) {
-         if (!LuminolConfig.syncmaticaProtocol){
+         if (!isotopeConfig.syncmaticaProtocol){
              return;

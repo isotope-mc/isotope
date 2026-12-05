@@ -4,11 +4,11 @@ Date: Sun, 21 Jan 2024 00:27:17 +0000
 Subject: [PATCH] Fix folia #181 on 1.20.2
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 875afb57c7f0c4e3d0bc752d86a8308147eee31a..e91061b96701bc46f5a6ed8315eb6c8da8a74f3a 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -36,6 +36,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -36,6 +36,7 @@ public class isotopeConfig {
      public static boolean disableOfflineModeWarning = false;
      public static boolean fixSpectorTeleportFolia = false;
      public static boolean disableRootUserWarning = false;
@@ -16,7 +16,7 @@ index 875afb57c7f0c4e3d0bc752d86a8308147eee31a..e91061b96701bc46f5a6ed8315eb6c8d
  
      public static boolean safeTeleportation = true;
      public static boolean enableSandDuping = false;
-@@ -153,6 +154,7 @@ public class LuminolConfig {
+@@ -153,6 +154,7 @@ public class isotopeConfig {
          fixSpectorTeleportFolia = get("misc.fix_folia_spector_teleport",fixSpectorTeleportFolia);
          disableOfflineModeWarning = get("misc.disable_offline_mode_warning",disableOfflineModeWarning);
          disableRootUserWarning = get("misc.disable_root_user_warning",disableRootUserWarning);
@@ -33,7 +33,7 @@ index e1ace2ad411b8d54c56660b41e774a1c998b3ac3..5303d92484b4afdc697c79eecb71d5f2
  import java.util.Objects;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.ChatFormatting;
  import net.minecraft.CrashReport;
  import net.minecraft.CrashReportCategory;
@@ -41,9 +41,9 @@ index e1ace2ad411b8d54c56660b41e774a1c998b3ac3..5303d92484b4afdc697c79eecb71d5f2
      protected final ServerPlayer player;
      protected final org.bukkit.craftbukkit.CraftServer cserver;
      public boolean processedDisconnect;
-+    //Luminol start - Fix folia #181
++    //isotope start - Fix folia #181
 +    private boolean handledDisconnect = false;
-+    //Luminol end
++    //isotope end
  
      public CraftPlayer getCraftPlayer() {
          return (this.player == null) ? null : (CraftPlayer) this.player.getBukkitEntity();
@@ -51,12 +51,12 @@ index e1ace2ad411b8d54c56660b41e774a1c998b3ac3..5303d92484b4afdc697c79eecb71d5f2
              ServerCommonPacketListenerImpl.LOGGER.info("Stopping singleplayer server as player logged out");
              this.server.halt(false);
          }
-+        //Luminol start - Fix folia #181
-+        if (this.handledDisconnect && LuminolConfig.fixDoubleEntitySchedulerRetring){
++        //isotope start - Fix folia #181
++        if (this.handledDisconnect && isotopeConfig.fixDoubleEntitySchedulerRetring){
 +            return;
 +        }
 +        this.handledDisconnect = true;
-+        //Luminol end
++        //isotope end
 +
          this.player.getBukkitEntity().taskScheduler.retire(); // Folia - region threading
  
@@ -70,7 +70,7 @@ index 59cd97446b9dace1a887e35761bc94c88348256a..c4652f250e22f33e8505183b4050e08a
  import java.util.stream.Stream;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.ChatFormatting;
  import net.minecraft.SharedConstants;
  import net.minecraft.Util;
@@ -79,7 +79,7 @@ index 59cd97446b9dace1a887e35761bc94c88348256a..c4652f250e22f33e8505183b4050e08a
          // Folia start - region threading
          this.keepConnectionAlive();
 -        if (this.player.wonGame) {
-+        if ((LuminolConfig.fixDoubleEntitySchedulerRetring && this.processedDisconnect) || this.player.wonGame) { //Luminol - Fix folia #181
++        if ((isotopeConfig.fixDoubleEntitySchedulerRetring && this.processedDisconnect) || this.player.wonGame) { //isotope - Fix folia #181
              return;
          }
          // Folia end - region threading

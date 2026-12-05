@@ -12,15 +12,15 @@ index 8a926993088d33983f75071b3320dd67c3e857c3..aa1033e0de7d59c32acd2afa58c0b916
      log4jPlugins.annotationProcessorConfigurationName("org.apache.logging.log4j:log4j-core:2.19.0") // Paper - Needed to generate meta for our Log4j plugins
      runtimeOnly(log4jPlugins.output)
      alsoShade(log4jPlugins.output)
-+    implementation("io.netty.incubator:netty-incubator-transport-native-io_uring:0.0.21.Final:linux-x86_64") //Luminol - io_uring Libraries
++    implementation("io.netty.incubator:netty-incubator-transport-native-io_uring:0.0.21.Final:linux-x86_64") //isotope - io_uring Libraries
      implementation("io.netty:netty-codec-haproxy:4.1.97.Final") // Paper - Add support for proxy protocol
      // Paper end
      implementation("org.apache.logging.log4j:log4j-iostreams:2.19.0") // Paper - remove exclusion
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 610642b0a0c3f17c66ec27ed812b97c68cee1be6..87f5c0fc3f92feecb167c3e28d86a67ba848cb61 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -37,6 +37,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -37,6 +37,7 @@ public class isotopeConfig {
      public static boolean fixSpectorTeleportFolia = false;
      public static boolean disableRootUserWarning = false;
      public static boolean fixDoubleEntitySchedulerRetring = false;
@@ -28,7 +28,7 @@ index 610642b0a0c3f17c66ec27ed812b97c68cee1be6..87f5c0fc3f92feecb167c3e28d86a67b
  
      public static boolean safeTeleportation = true;
      public static boolean enableSandDuping = false;
-@@ -185,6 +186,7 @@ public class LuminolConfig {
+@@ -185,6 +186,7 @@ public class isotopeConfig {
          disableOfflineModeWarning = get("misc.disable_offline_mode_warning",disableOfflineModeWarning);
          disableRootUserWarning = get("misc.disable_root_user_warning",disableRootUserWarning);
          fixDoubleEntitySchedulerRetring = get("misc.fix_folia_double_entity_scheduler_retring",fixDoubleEntitySchedulerRetring,"Fix https://github.com/PaperMC/Folia/pull/181 on Folia");
@@ -58,7 +58,7 @@ index 81090d1b5d67506268a41c6387a1d45302e88a5c..637d321b75dc7b5653ff9aa6134f900c
  import java.util.function.Supplier;
  import javax.annotation.Nullable;
 +
-+import me.earthme.luminol.LuminolConfig;
++import me.earthme.isotope.isotopeConfig;
  import net.minecraft.CrashReport;
  import net.minecraft.ReportedException;
  import net.minecraft.network.BandwidthDebugMonitor;
@@ -66,9 +66,9 @@ index 81090d1b5d67506268a41c6387a1d45302e88a5c..637d321b75dc7b5653ff9aa6134f900c
      }
      // Paper end
  
-+    //Luminol start - io_uring support
++    //isotope start - io_uring support
 +    public static final Supplier<IOUringEventLoopGroup> SERVER_IO_URING_WORKER_GROUP = Suppliers.memoize(() -> new IOUringEventLoopGroup(0, (new ThreadFactoryBuilder()).setNameFormat("Netty IO_URING Server IO #%d").setDaemon(true).setUncaughtExceptionHandler(new net.minecraft.DefaultUncaughtExceptionHandlerWithName(LOGGER)).build()));
-+    //Luminol end
++    //isotope end
 +
      public ServerConnectionListener(MinecraftServer server) {
          this.server = server;
@@ -79,14 +79,14 @@ index 81090d1b5d67506268a41c6387a1d45302e88a5c..637d321b75dc7b5653ff9aa6134f900c
              EventLoopGroup eventloopgroup;
 -
 -            if (Epoll.isAvailable() && this.server.isEpollEnabled()) {
-+            //Luminol start - io_uring support
-+            if (IOUring.isAvailable() && LuminolConfig.enableIoUring){
++            //isotope start - io_uring support
++            if (IOUring.isAvailable() && isotopeConfig.enableIoUring){
 +                eventloopgroup = SERVER_IO_URING_WORKER_GROUP.get();
 +                oclass = IOUringServerSocketChannel.class;
 +                ServerConnectionListener.LOGGER.info("Using io_uring channel type");
 +            }
 +            else if (Epoll.isAvailable() && this.server.isEpollEnabled()) {
-+            //Luminol end
++            //isotope end
                  // Paper start
                  if (address instanceof io.netty.channel.unix.DomainSocketAddress) {
                      oclass = io.netty.channel.epoll.EpollServerDomainSocketChannel.class;

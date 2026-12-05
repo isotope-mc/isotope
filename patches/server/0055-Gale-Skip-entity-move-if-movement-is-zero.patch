@@ -17,7 +17,7 @@ index 18fdb265714584d4ee759d86cc8a10b13742e153..ec255db477e6308cc0fbe336b7bebeac
      public boolean horizontalCollision;
      public boolean verticalCollision;
 @@ -1090,6 +1091,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
-     //Luminol end
+     //isotope end
  
      public void move(MoverType movementType, Vec3 movement) {
 +        // Gale start - VMP - skip entity move if movement is zero
@@ -27,7 +27,7 @@ index 18fdb265714584d4ee759d86cc8a10b13742e153..ec255db477e6308cc0fbe336b7bebeac
 +        // Gale end - VMP - skip entity move if movement is zero
          // Paper start - detailed watchdog information
          io.papermc.paper.util.TickThread.ensureTickThread("Cannot move an entity off-main");
-         //Luminol start - Fix high position moving
+         //isotope start - Fix high position moving
 @@ -4875,6 +4881,11 @@ public abstract class Entity implements Nameable, EntityAccess, CommandSource {
      }
  

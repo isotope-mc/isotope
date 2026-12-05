@@ -4,11 +4,11 @@ Date: Sun, 17 Dec 2023 20:32:49 +0800
 Subject: [PATCH] Purpur use alternative keep alive
 
 
-diff --git a/src/main/java/me/earthme/luminol/LuminolConfig.java b/src/main/java/me/earthme/luminol/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/isotopeConfig.java b/src/main/java/me/earthme/isotope/isotopeConfig.java
 index 6edafcdbc188cd6c78e4c4237363e41d927a665e..a62680768068b611fe723fedeb617d42c643e59e 100644
---- a/src/main/java/me/earthme/luminol/LuminolConfig.java
-+++ b/src/main/java/me/earthme/luminol/LuminolConfig.java
-@@ -64,6 +64,7 @@ public class LuminolConfig {
+--- a/src/main/java/me/earthme/isotope/isotopeConfig.java
++++ b/src/main/java/me/earthme/isotope/isotopeConfig.java
+@@ -64,6 +64,7 @@ public class isotopeConfig {
      public static int asyncPathProcessingMaxThreads = 0;
      public static int asyncPathProcessingKeepalive = 60;
      public static boolean enableAsyncMobSpawning = false;
@@ -16,7 +16,7 @@ index 6edafcdbc188cd6c78e4c4237363e41d927a665e..a62680768068b611fe723fedeb617d42
  
      public static void init() throws IOException {
          PARENT_FOLDER.mkdir();
-@@ -192,6 +193,7 @@ public class LuminolConfig {
+@@ -192,6 +193,7 @@ public class isotopeConfig {
              asyncPathProcessingMaxThreads = 0;
          enableAsyncMobSpawning = get("optimizations.enable_async_mob_spawning",enableAsyncMobSpawning);
          RegionizedWorldData.initMobSpawningExecutor();
@@ -41,7 +41,7 @@ index 2bb944cef9bc8c5e56023ef20921ef13509d4823..9d23285f97ac5d90eb177ddc325281fa
      @Override
      public void handleKeepAlive(ServerboundKeepAlivePacket packet) {
 +        // Purpur start
-+        if (me.earthme.luminol.LuminolConfig.useAlternateKeepAlive) {
++        if (me.earthme.isotope.isotopeConfig.useAlternateKeepAlive) {
 +            long id = packet.getId();
 +            if (keepAlives.size() > 0 && keepAlives.contains(id)) {
 +                int ping = (int) (Util.getMillis() - id);
@@ -58,7 +58,7 @@ index 2bb944cef9bc8c5e56023ef20921ef13509d4823..9d23285f97ac5d90eb177ddc325281fa
          long elapsedTime = currentTime - this.keepAliveTime;
  
 +        // Purpur start
-+        if (me.earthme.luminol.LuminolConfig.useAlternateKeepAlive) {
++        if (me.earthme.isotope.isotopeConfig.useAlternateKeepAlive) {
 +            if (elapsedTime >= 1000L) { // 1 second
 +                if (!processedDisconnect && keepAlives.size() * 1000L >= KEEPALIVE_LIMIT) {
 +                    LOGGER.warn("{} was kicked due to keepalive timeout!", this.player.getScoreboardName());
