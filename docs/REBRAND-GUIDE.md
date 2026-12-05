@@ -13,18 +13,16 @@
   - `isotope-api/paper-patches/`
 - `.java` 源码由构建工具（paperweight 家族插件 `hyacinthusweight`）在 `applyAllPatches` 时生成，这些生成目录**绝对不允许提交**。
 
-## ✅ 参考蓝本
+## ✅ 重命名原则（分支独立）
 
-`ver/1.21.11` 分支已完成完整重命名，以它为样板对照操作。
+仓库的每个版本分支（`ver/*`、`dev/*`、`exp/*`）是**相互独立**的分支，
+各自拥有独立的提交历史，互不依赖、互不干扰。
 
-| 提交 | 用途 |
-|------|------|
-| `89352826` Rebrand Luminol to Isotope | 改名主体 |
-| `6fcad0f6` fix: remove build-generated source files | 修正：移除误提交的构建生成源码 |
-| `7dd34f6b` fix: remove all Java source files | 修正：移除误提交的项目 java 源码 |
-| `b130e6a3` chore: ignore java source residue | 补充 `.gitignore` 规则 |
+因此重命名必须在**当前分支独立完成**：
 
-用 `git show <提交> --stat` 查看各提交改动过的文件清单，逐项对照迁移。
+- ✅ 在**本分支内**逐项执行下方清单
+- ⛔ 不要把其他分支（包括已完成重命名的分支）的提交、补丁或推送到本分支
+- ⛔ 不要 `cherry-pick` / `merge` 其他分支的改动，防引入无关历史
 
 ## 🛠 执行清单
 
@@ -74,8 +72,8 @@ git grep -i luminol -- '.github' '*.kts' '*.properties' '*.md'
 
 ## 🗂 分支状态清单
 
-建议在每个分支维护一张重命名进度登记表（参考 `ver/1.21.11` 分支已建立的处理方式），
-记录各版本分支的迁移状态：✅ 已完成 / ❌ 未处理，逐行更新。
+各分支独立跟踪自身重命名进度，可在各自分支的文档中记录状态：
+✅ 已完成 / ❌ 未处理，逐行更新即可，无需与其他分支同步。
 
 | 字段 | 说明 |
 |------|------|
