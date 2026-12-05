@@ -1,4 +1,4 @@
-name: Luminol CI - dev/1.21.3
+name: isotope CI - dev/1.21.3
 
 on:
     push:
@@ -27,7 +27,7 @@ jobs:
           distribution: 'zulu'
           java-version: '21'
       - name: Configure Git User Details
-        run: git config --global user.email "ci@luminolmc.com" && git config --global user.name "LuminolMC CI"
+        run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
       - name: Apply Patches
         run: gradle applyPatches
       - name: CreateJar

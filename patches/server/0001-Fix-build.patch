@@ -13,7 +13,7 @@ index 142714c7d47eb5de937ad385c81968148a7e4828..a4b74fabc9f5a57c8897794e69855f2f
  
  dependencies {
 -    implementation(project(":folia-api")) // Folia
-+    implementation(project(":luminol-api")) // Folia // Luminol
++    implementation(project(":isotope-api")) // Folia // isotope
      // Paper start
      implementation("org.jline:jline-terminal-ffm:3.27.1") // use ffm on java 22+
      implementation("org.jline:jline-terminal-jni:3.27.1") // fall back to jni on java 21

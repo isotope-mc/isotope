@@ -4,16 +4,16 @@ Date: Wed, 31 Jul 2024 12:05:39 +0800
 Subject: [PATCH] Add a simple tpsbar
 
 
-diff --git a/src/main/java/me/earthme/luminol/commands/TpsBarCommand.java b/src/main/java/me/earthme/luminol/commands/TpsBarCommand.java
+diff --git a/src/main/java/me/earthme/isotope/commands/TpsBarCommand.java b/src/main/java/me/earthme/isotope/commands/TpsBarCommand.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..01677f210fae53a108bfe194189cb4c233e9fa47
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/commands/TpsBarCommand.java
++++ b/src/main/java/me/earthme/isotope/commands/TpsBarCommand.java
 @@ -0,0 +1,50 @@
-+package me.earthme.luminol.commands;
++package me.earthme.isotope.commands;
 +
-+import me.earthme.luminol.config.modules.misc.TpsBarConfig;
-+import me.earthme.luminol.functions.GlobalServerTpsBar;
++import me.earthme.isotope.config.modules.misc.TpsBarConfig;
++import me.earthme.isotope.functions.GlobalServerTpsBar;
 +import net.kyori.adventure.text.Component;
 +import net.kyori.adventure.text.format.TextColor;
 +import net.kyori.adventure.util.RGBLike;
@@ -27,7 +27,7 @@ index 0000000000000000000000000000000000000000..01677f210fae53a108bfe194189cb4c2
 +public class TpsBarCommand extends Command {
 +    public TpsBarCommand(@NotNull String name) {
 +        super(name);
-+        this.setPermission("luminol.commands.tpsbar");
++        this.setPermission("isotope.commands.tpsbar");
 +        this.setDescription("Show the tps and mspt through a bossbar");
 +        this.setUsage("/tpsbar");
 +    }
@@ -60,18 +60,18 @@ index 0000000000000000000000000000000000000000..01677f210fae53a108bfe194189cb4c2
 +        return true;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..aafb2f5052c7c8e5971a47308253badb3027093c
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
 @@ -0,0 +1,49 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-+import me.earthme.luminol.commands.TpsBarCommand;
-+import me.earthme.luminol.config.*;
-+import me.earthme.luminol.functions.GlobalServerTpsBar;
++import me.earthme.isotope.commands.TpsBarCommand;
++import me.earthme.isotope.config.*;
++import me.earthme.isotope.functions.GlobalServerTpsBar;
 +import org.bukkit.Bukkit;
 +
 +import java.util.List;
@@ -110,26 +110,26 @@ index 0000000000000000000000000000000000000000..aafb2f5052c7c8e5971a47308253badb
 +        }
 +
 +        if (!inited){
-+            Bukkit.getCommandMap().register("tpsbar","luminol",new TpsBarCommand("tpsbar"));
++            Bukkit.getCommandMap().register("tpsbar","isotope",new TpsBarCommand("tpsbar"));
 +            inited = true;
 +        }
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
+diff --git a/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..026807e0851d67c6d57e81f573ac1bf8fedc6109
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
++++ b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 @@ -0,0 +1,224 @@
-+package me.earthme.luminol.functions;
++package me.earthme.isotope.functions;
 +
 +import com.mojang.logging.LogUtils;
 +import io.papermc.paper.threadedregions.ThreadedRegionizer;
 +import io.papermc.paper.threadedregions.TickData;
 +import io.papermc.paper.threadedregions.TickRegions;
 +import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-+import me.earthme.luminol.config.modules.misc.TpsBarConfig;
-+import me.earthme.luminol.utils.NullPlugin;
++import me.earthme.isotope.config.modules.misc.TpsBarConfig;
++import me.earthme.isotope.utils.NullPlugin;
 +import net.kyori.adventure.bossbar.BossBar;
 +import net.kyori.adventure.text.Component;
 +import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -353,7 +353,7 @@ index e3c8deea68ef49bcd07359e243a12afb57cbcf52..279bc6eede3a1ae77b810f0553efe36a
  
      @Override
      public void stopServer() {
-+        me.earthme.luminol.functions.GlobalServerTpsBar.cancelBarUpdateTask(); //Luminol - Tpsbar
++        me.earthme.isotope.functions.GlobalServerTpsBar.cancelBarUpdateTask(); //isotope - Tpsbar
          super.stopServer();
          //Util.shutdownExecutors(); // Paper - moved into super
          SkullBlockEntity.clear();
@@ -366,7 +366,7 @@ index 68a88928a3aae9d2ea6cd18088ede0a54c31d0d2..8148cbbea2de545e538ce81b51de3919
      public @Nullable String clientBrandName = null; // Paper - Brand support
      public org.bukkit.event.player.PlayerQuitEvent.QuitReason quitReason = null; // Paper - Add API for quit reason; there are a lot of changes to do if we change all methods leading to the event
 -
-+    public volatile boolean isTpsBarVisible = false; //Luminol - Tps bar
++    public volatile boolean isTpsBarVisible = false; //isotope - Tps bar
      // Paper start - rewrite chunk system
      private ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.PlayerChunkLoaderData chunkLoader;
      private final ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.ViewDistanceHolder viewDistanceHolder = new ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.ViewDistanceHolder();
@@ -378,9 +378,9 @@ index b2ae1de0b18a7b5c684b04e3f81fdf071e013c61..5eb2432cb0a43afee70be081a8e05aaf
                  handle.expToDrop = data.getInt("expToDrop");
                  handle.keepLevel = data.getBoolean("keepLevel");
              }
-+            //Luminol start - Tpsbar
++            //isotope start - Tpsbar
 +            getHandle().isTpsBarVisible = data.getBoolean("tpsbarVisible");
-+            //Luminol end
++            //isotope end
          }
      }
  
@@ -388,9 +388,9 @@ index b2ae1de0b18a7b5c684b04e3f81fdf071e013c61..5eb2432cb0a43afee70be081a8e05aaf
          data.putLong("lastPlayed", System.currentTimeMillis());
          data.putString("lastKnownName", handle.getScoreboardName());
  
-+        //Luminol start - Tpsbar
++        //isotope start - Tpsbar
 +        data.putBoolean("tpsbarVisible",handle.isTpsBarVisible);
-+        //Luminol end
++        //isotope end
          // Paper start - persist for use in offline save data
          if (!nbttagcompound.contains("Paper")) {
              nbttagcompound.put("Paper", new CompoundTag());
