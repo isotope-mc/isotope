@@ -10,7 +10,7 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "0.9.0"
 }
 
-rootProject.name = "luminol"
+rootProject.name = "isotope"
 
-include("luminol-api")
-include("luminol-server")
+include("isotope-api")
+include("isotope-server")
