@@ -13,12 +13,12 @@ index 0ff878a8cfcd6a3e08575b7537d9b7e2b817908f..742662da3497b0042fa0fb6ff3456fc6
                      } else {
                          LivingEntity entityageable1 = (AgeableMob) behaviorbuilder_b.get(memoryaccessor); // CraftBukkit - type
  
-+                        // Luminol start - Fix off world entity following which caused async issue
++                        // isotope start - Fix off world entity following which caused async issue
 +                        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(entityageable1)) {
 +                            memoryaccessor.erase();
 +                            return true;
 +                        }
-+                        // Luminol end
++                        // isotope end
 +
                          if (entityageable.closerThan(entityageable1, (double) (executionRange.getMaxValue() + 1)) && !entityageable.closerThan(entityageable1, (double) executionRange.getMinValue())) {
                              // CraftBukkit start

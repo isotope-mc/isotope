@@ -17,18 +17,18 @@ index fbf51f738e98ac6e8358a7fa81b7fc545469a5a6..6e1a9ee0ebea5c313d568ac276db1f38
      /*
            Required to add the missing Log4j2Plugins.dat file from log4j-core
            which has been removed by Mojang. Without it, log4j has to classload
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/SecureSeedConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/SecureSeedConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/SecureSeedConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/SecureSeedConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..ae3014ddee1994c551e206ac9a94b414cf6bc94b
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/SecureSeedConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/SecureSeedConfig.java
 @@ -0,0 +1,25 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.HotReloadUnsupported;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.HotReloadUnsupported;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class SecureSeedConfig implements IConfigModule {
 +
@@ -59,7 +59,7 @@ index 0b500b19a99fa6c2740c0db350a166462668df9c..1b82a5cc73cf7916146d6687a2252566
              context.getSource().sendSuccess(() -> Component.translatable("commands.seed.success", component), false);
 +
 +            // Leaf start - Matter - SecureSeed Command
-+            if (me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++            if (me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
 +                su.plo.matter.Globals.setupGlobals(context.getSource().getLevel());
 +                String seedStr = su.plo.matter.Globals.seedToString(su.plo.matter.Globals.worldSeed);
 +                Component featureSeedComponent = ComponentUtils.copyOnClickText(seedStr);
@@ -81,7 +81,7 @@ index c3ec370b83b895be0f03662e3884fa4a2442a2a6..d53679891422a4a9cd13382869469c48
  
 -        this.worldOptions = new WorldOptions(i, flag, false);
 +        // Leaf start - Matter - Feature Secure Seed
-+        if (me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++        if (me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
 +            String featureSeedStr = this.get("feature-level-seed", "");
 +            long[] featureSeed = su.plo.matter.Globals.parseSeed(featureSeedStr)
 +                    .orElse(su.plo.matter.Globals.createRandomWorldSeed());
@@ -128,7 +128,7 @@ index 72346a7e5269c91e3143933ac37e65ad9639b791..2103769c0a3171e594181308510aedf7
              ChunkPos chunkcoordintpair = new ChunkPos(pos);
 -                boolean flag = world.getMinecraftWorld().paperConfig().entities.spawning.allChunksAreSlimeChunks || WorldgenRandom.seedSlimeChunk(chunkcoordintpair.x, chunkcoordintpair.z, ((WorldGenLevel) world).getSeed(), world.getMinecraftWorld().spigotConfig.slimeSeed).nextInt(10) == 0; // Spigot // Paper
 +                // Leaf start - Matter - Feature Secure Seed
-+                boolean isSlimeChunk = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++                boolean isSlimeChunk = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                        ? world.getChunk(chunkcoordintpair.x, chunkcoordintpair.z).isSlimeChunk()
 +                        : WorldgenRandom.seedSlimeChunk(chunkcoordintpair.x, chunkcoordintpair.z, ((WorldGenLevel) world).getSeed(), world.getMinecraftWorld().spigotConfig.slimeSeed).nextInt(10) == 0; // Spigot // Paper
 +                boolean flag = world.getMinecraftWorld().paperConfig().entities.spawning.allChunksAreSlimeChunks || isSlimeChunk;
@@ -180,7 +180,7 @@ index 7f6dd454e0794739dc1861f768aaed86c484afe7..bf5dce738e84e6b19743bf46b35e6116
              List<FeatureSorter.StepFeatureData> list = (List) this.featuresPerStep.get();
 -            WorldgenRandom seededrandom = new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
 +            // Leaf start - Matter - Feature Secure Seed
-+            WorldgenRandom seededrandom = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++            WorldgenRandom seededrandom = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                    ? new su.plo.matter.WorldgenCryptoRandom(blockposition.getX(), blockposition.getZ(), su.plo.matter.Globals.Salt.UNDEFINED, 0)
 +                    : new WorldgenRandom(new XoroshiroRandomSource(RandomSupport.generateUniqueSeed()));
 +            // Leaf end - Matter - Feature Secure Seed
@@ -196,7 +196,7 @@ index 7f6dd454e0794739dc1861f768aaed86c484afe7..bf5dce738e84e6b19743bf46b35e6116
 -                    seededrandom.setLargeFeatureSeed(placementCalculator.getLevelSeed(), chunkcoordintpair.x, chunkcoordintpair.z);
 +                    // Leaf start - Matter - Feature Secure Seed
 +                    WorldgenRandom seededrandom;
-+                    if (me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++                    if (me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
 +                        seededrandom = new su.plo.matter.WorldgenCryptoRandom(
 +                                chunkcoordintpair.x, chunkcoordintpair.z, su.plo.matter.Globals.Salt.GENERATE_FEATURE, 0
 +                        );
@@ -219,11 +219,11 @@ index a20520a6bd28bae1cee82258ac49d9753faba2bd..2dba92926251c0c123d4dc9beb473a70
              HolderSet<Biome> holderset = placement.preferredBiomes();
 -            RandomSource randomsource = RandomSource.create();
 +            // Leaf start - Matter - Feature Secure Seed
-+            RandomSource randomsource = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++            RandomSource randomsource = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                    ? new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.STRONGHOLDS, 0)
 +                    : RandomSource.create();
  
-+            if (!me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++            if (!me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
              // Paper start - Add missing structure set seed configs
              if (this.conf.strongholdSeed != null && structureSetEntry.is(net.minecraft.world.level.levelgen.structure.BuiltinStructureSets.STRONGHOLDS)) {
                  randomsource.setSeed(this.conf.strongholdSeed);
@@ -257,7 +257,7 @@ index 41c19e4e7bde4632879da564f52f3d373de27ec4..fd3ebfff98ab67082a4cfe482dc5ef66
  public class WorldOptions {
 +    // Leaf start - Matter - Feature Secure Seed
 +    private static final com.google.gson.Gson gson = new com.google.gson.Gson();
-+    private static final boolean isSecureSeedEnabled = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled;
++    private static final boolean isSecureSeedEnabled = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled;
      public static final MapCodec<WorldOptions> CODEC = RecordCodecBuilder.mapCodec(
 -        instance -> instance.group(
 -                    Codec.LONG.fieldOf("seed").stable().forGetter(WorldOptions::seed),
@@ -388,7 +388,7 @@ index 270db8b29cdf65e9bb932637425214eefeca86b7..c699b671449434355fc23b4c703099ac
          int k = geodeConfiguration.distributionPoints.sample(randomSource);
 -        WorldgenRandom worldgenRandom = new WorldgenRandom(new LegacyRandomSource(worldGenLevel.getSeed()));
 +        // Leaf start - Matter - Feature Secure Seed
-+        WorldgenRandom worldgenRandom = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++        WorldgenRandom worldgenRandom = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                ? new su.plo.matter.WorldgenCryptoRandom(0, 0, su.plo.matter.Globals.Salt.GEODE_FEATURE, 0)
 +                : new WorldgenRandom(new LegacyRandomSource(worldGenLevel.getSeed()));
 +        // Leaf end - Matter - Feature Secure Seed
@@ -404,7 +404,7 @@ index 13f7fce1959c0f44e047616674198176e667067f..11ad7f9e8a050f69b6936d0a31136ece
  
          private static WorldgenRandom makeRandom(long seed, ChunkPos chunkPos) {
 +            // Leaf start - Matter - Feature Secure Seed
-+            if (me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++            if (me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
 +                return new su.plo.matter.WorldgenCryptoRandom(
 +                        chunkPos.x, chunkPos.z, su.plo.matter.Globals.Salt.GENERATE_FEATURE, seed
 +                );
@@ -425,7 +425,7 @@ index f873a0a0734b4fe74ba5b5f8ae0cc3c78fa76b9f..a9724579c41a591462c2b85659433cd4
 -        worldgenRandom.setLargeFeatureWithSalt(seed, i, j, this.salt());
 +        // Leaf start - Matter - Feature Secure Seed
 +        WorldgenRandom worldgenRandom;
-+        if (me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++        if (me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
 +                        worldgenRandom = new su.plo.matter.WorldgenCryptoRandom(
 +                                        i, j, su.plo.matter.Globals.Salt.POTENTIONAL_FEATURE, this.salt
 +                                );
@@ -449,7 +449,7 @@ index cbf13e4f2da6a27619e9bc9a7cd73bb6e69cad2a..47171ec6f2c00c79e66af974ec32bbf1
 -        worldgenRandom.setLargeFeatureWithSalt(seed, salt, chunkX, chunkZ);
 +        // Leaf start - Matter - Feature Secure Seed
 +        WorldgenRandom worldgenRandom;
-+        if (me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) {
++        if (me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) {
 +            worldgenRandom = new su.plo.matter.WorldgenCryptoRandom(
 +                    chunkX, chunkZ, su.plo.matter.Globals.Salt.UNDEFINED, salt
 +            );
@@ -471,7 +471,7 @@ index 65a0d9e7dd742732974774daabce02e9e52039ac..e4aa8f17f3a1fc0bdea43386f2dfdb74
          LevelHeightAccessor levelHeightAccessor = context.heightAccessor();
 -        WorldgenRandom worldgenRandom = context.random();
 +        // Leaf start - Matter - Feature Secure Seed
-+        WorldgenRandom worldgenRandom = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++        WorldgenRandom worldgenRandom = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                ? new su.plo.matter.WorldgenCryptoRandom(context.chunkPos().x, context.chunkPos().z, su.plo.matter.Globals.Salt.JIGSAW_PLACEMENT, 0)
 +                : context.random();
 +        // Leaf end - Matter - Feature Secure Seed
@@ -512,7 +512,7 @@ index 4791e013e8257f57b5db6f974dc05829b911cfa0..f9eb72f761d50c585145c3a43e2c88ae
          // 987234911L is deterimined in EntitySlime when seeing if a slime can spawn in a chunk
 -        return this.worldServer.paperConfig().entities.spawning.allChunksAreSlimeChunks || WorldgenRandom.seedSlimeChunk(this.getX(), this.getZ(), this.getWorld().getSeed(), worldServer.spigotConfig.slimeSeed).nextInt(10) == 0; // Paper
 +        // Leaf start - Matter - Feature Secure Seed
-+        boolean isSlimeChunk = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++        boolean isSlimeChunk = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                ? worldServer.getChunk(this.getX(), this.getZ()).isSlimeChunk()
 +                : WorldgenRandom.seedSlimeChunk(this.getX(), this.getZ(), this.getWorld().getSeed(), worldServer.spigotConfig.slimeSeed).nextInt(10) == 0; // Paper
 +        return this.worldServer.paperConfig().entities.spawning.allChunksAreSlimeChunks || isSlimeChunk;
@@ -530,7 +530,7 @@ index 20cf4ce4f73f681bdbe092d4693812800c953be9..aecd4c5767a5c91ca60db395b6f41295
              LevelSettings worldsettings;
 -            WorldOptions worldoptions = new WorldOptions(creator.seed(), creator.generateStructures(), false);
 +            // Leaf start - Matter - Feature Secure Seed
-+            WorldOptions worldoptions = me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled
++            WorldOptions worldoptions = me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled
 +                    ? new WorldOptions(creator.seed(), su.plo.matter.Globals.createRandomWorldSeed(), creator.generateStructures(), false)
 +                    : new WorldOptions(creator.seed(), creator.generateStructures(), false);
 +            // Leaf end - Matter - Feature Secure Seed
@@ -560,7 +560,7 @@ index 0000000000000000000000000000000000000000..e1db02231b6c10c2da98e24147b5377f
 +    public static final ThreadLocal<Integer> dimension = ThreadLocal.withInitial(() -> 0);
 +
 +    public static void setupGlobals(ServerLevel world) {
-+        if (!me.earthme.luminol.config.modules.misc.SecureSeedConfig.enabled) return;
++        if (!me.earthme.isotope.config.modules.misc.SecureSeedConfig.enabled) return;
 +
 +        long[] seed = world.getServer().getWorldData().worldGenOptions().featureSeed();
 +        System.arraycopy(seed, 0, worldSeed, 0, WORLD_SEED_LONGS);

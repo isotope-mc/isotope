@@ -112,10 +112,10 @@ index 0000000000000000000000000000000000000000..53b4397997bc9b9b9d88e48304b37a25
 +        return total / ((long) TIMES_LENGTH * 20L);
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
 index aafb2f5052c7c8e5971a47308253badb3027093c..9fe7ac7ba83bbcc9a2a851a5cace47641323f4d2 100644
---- a/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
+--- a/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
 @@ -12,11 +12,13 @@ public class TpsBarConfig implements IConfigModule {
      @ConfigInfo(baseName = "enabled")
      public static boolean tpsbarEnabled = false;
@@ -131,10 +131,10 @@ index aafb2f5052c7c8e5971a47308253badb3027093c..9fe7ac7ba83bbcc9a2a851a5cace4764
      @ConfigInfo(baseName = "update_interval_ticks")
      public static int updateInterval = 15;
  
-diff --git a/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
+diff --git a/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 index de2f03d6e771c09e8da2da454b7ec4a16c0a17ab..0b7347e8fdf995900221ee4aa4e97a4d260c6f9f 100644
---- a/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
-+++ b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
+--- a/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
++++ b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 @@ -128,7 +128,8 @@ public class GlobalServerTpsBar {
                  TpsBarConfig.tpsBarFormat,
                  Placeholder.component("tps",getTpsComponent(tps)),

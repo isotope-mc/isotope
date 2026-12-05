@@ -13,7 +13,7 @@ index 89017af09ce32e7a66014fc3aeb50155921252a5..b862779b48176dd7e67a2f1a3e7f24bc
          enabled = false; // Folia - region threading - disable timings
          if (enabled && !warnedAboutDeprecationOnEnable) {
 -            Bukkit.getLogger().severe(PlainTextComponentSerializer.plainText().serialize(deprecationMessage()));
-+            // Bukkit.getLogger().severe(PlainTextComponentSerializer.plainText().serialize(deprecationMessage()));  // Luminol - Disable timings warn msg and commands
++            // Bukkit.getLogger().severe(PlainTextComponentSerializer.plainText().serialize(deprecationMessage()));  // isotope - Disable timings warn msg and commands
              warnedAboutDeprecationOnEnable = true;
          }
      }
@@ -26,7 +26,7 @@ index 5df19bd701c67506689fc7f49d91f99ebfbc83f0..baf0cbd2f995ebe2e4382244eff6e15e
          register("bukkit", new ReloadCommand("reload"));
          //register("bukkit", new PluginsCommand("plugins")); // Paper
 -        register("bukkit", new co.aikar.timings.TimingsCommand("timings")); // Paper
-+        //register("bukkit", new co.aikar.timings.TimingsCommand("timings")); // Paper // Luminol - Disable timings warn msg and commands
++        //register("bukkit", new co.aikar.timings.TimingsCommand("timings")); // Paper // isotope - Disable timings warn msg and commands
      }
  
      public void setFallbackCommands() {
@@ -39,7 +39,7 @@ index 9611e8e254b4fa9579dc9ffd5198182c43819c56..170fefdc50605c0c4d742a606c18d871
      @Deprecated(forRemoval = true)
      public void useTimings(boolean use) {
 -        co.aikar.timings.Timings.setTimingsEnabled(use); // Paper
-+        // co.aikar.timings.Timings.setTimingsEnabled(use); // Paper // Luminol - Disable timings warn msg and commands
++        // co.aikar.timings.Timings.setTimingsEnabled(use); // Paper // isotope - Disable timings warn msg and commands
      }
  
      // Paper start

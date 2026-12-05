@@ -4,17 +4,17 @@ Date: Sat, 30 Nov 2024 12:07:11 +0800
 Subject: [PATCH] Gale Variable entity wake-up duration
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/GaleVariableEntityWakeupConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/GaleVariableEntityWakeupConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/GaleVariableEntityWakeupConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/GaleVariableEntityWakeupConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..fa30e8dc39a2d4bd1399e41230b307b19eeb716a
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/GaleVariableEntityWakeupConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/GaleVariableEntityWakeupConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class GaleVariableEntityWakeupConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "entity_wakeup_duration_ratio_standard_deviation")
@@ -68,7 +68,7 @@ index 820145408fa2150820c4c14ea55bee23e7e9a366..57eb8bfb0e9d4a45d89eca75a2de219b
 +    private static final java.util.concurrent.ThreadLocalRandom wakeUpDurationRandom = java.util.concurrent.ThreadLocalRandom.current();
 +
 +    private static int getWakeUpDurationWithVariance(Entity entity, int wakeUpDuration) {
-+        double deviation = me.earthme.luminol.config.modules.optimizations.GaleVariableEntityWakeupConfig.entityWakeUpDurationRatioStandardDeviation;
++        double deviation = me.earthme.isotope.config.modules.optimizations.GaleVariableEntityWakeupConfig.entityWakeUpDurationRatioStandardDeviation;
 +        if (deviation <= 0) {
 +            return wakeUpDuration;
 +        }

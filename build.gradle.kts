@@ -49,7 +49,7 @@ subprojects {
 }
 
 paperweight {
-    serverProject.set(project(":luminol-server"))
+    serverProject.set(project(":isotope-server"))
 
     remapRepo.set(paperMavenPublicUrl)
     decompileRepo.set(paperMavenPublicUrl)
@@ -64,10 +64,10 @@ paperweight {
 
 
             apiPatchDir.set(layout.projectDirectory.dir("patches/api"))
-            apiOutputDir.set(layout.projectDirectory.dir("Luminol-API"))
+            apiOutputDir.set(layout.projectDirectory.dir("isotope-API"))
 
             serverPatchDir.set(layout.projectDirectory.dir("patches/server"))
-            serverOutputDir.set(layout.projectDirectory.dir("Luminol-Server"))
+            serverOutputDir.set(layout.projectDirectory.dir("isotope-Server"))
         }
 
         patchTasks.register("generatedApi") {
@@ -80,10 +80,10 @@ paperweight {
 }
 
 tasks.generateDevelopmentBundle {
-    apiCoordinates.set("me.earthme.luminol:luminol-api")
+    apiCoordinates.set("me.earthme.isotope:isotope-api")
     libraryRepositories.addAll(
         "https://repo.maven.apache.org/maven2/",
-        "https://maven.pkg.github.com/fuzhulike/luminol",
+        "https://maven.pkg.github.com/fuzhulike/isotope",
         paperMavenPublicUrl,
     )
 }

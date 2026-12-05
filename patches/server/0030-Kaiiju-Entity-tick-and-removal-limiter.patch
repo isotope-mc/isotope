@@ -10,8 +10,8 @@ index 8f23bf19618382ccf5fd10a0b17b57cd445dea58..4b79f96103c98896332113ffe5f0e22c
 +++ b/build.gradle.kts
 @@ -27,6 +27,7 @@ abstract class MockitoAgentProvider : CommandLineArgumentProvider {
  dependencies {
-     implementation(project(":luminol-api")) // Folia // Luminol
-     implementation("com.electronwill.night-config:toml:3.6.6") // Luminol - Night config
+     implementation(project(":isotope-api")) // Folia // isotope
+     implementation("com.electronwill.night-config:toml:3.6.6") // isotope - Night config
 +    implementation("io.github.classgraph:classgraph:4.8.158") // Kaiiju - Entity throttling & Removal
      implementation("ca.spottedleaf:concurrentutil:0.0.2") // Paper - Add ConcurrentUtil dependency
      // Paper start
@@ -46,7 +46,7 @@ index 0000000000000000000000000000000000000000..40e80fc685a42bbaeea3e6e647541211
 +@SuppressWarnings("unused")
 +public class KaiijuEntityLimits {
 +    private static final Logger LOGGER = LogUtils.getLogger();
-+    private static final File CONFIG_FOLDER = new File("luminol_config");
++    private static final File CONFIG_FOLDER = new File("isotope_config");
 +
 +    protected static final String HEADER =
 +        "Per region entity limits for Kaiiju.\n"
@@ -265,18 +265,18 @@ index 1b741d4bccfd45beeec43300f44770516c0d850e..3c37ad27488486f9bb0f972369ccaee2
  
      // block ticking
      private final ObjectLinkedOpenHashSet<BlockEventData> blockEvents = new ObjectLinkedOpenHashSet<>();
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/KaiijuEntityLimiterConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/KaiijuEntityLimiterConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/KaiijuEntityLimiterConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/KaiijuEntityLimiterConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..038d9ab60cfac7e40e7c0c0644fa0a0d035eac01
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/KaiijuEntityLimiterConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/KaiijuEntityLimiterConfig.java
 @@ -0,0 +1,23 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import dev.kaiijumc.kaiiju.KaiijuEntityLimits;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class KaiijuEntityLimiterConfig implements IConfigModule {
 +    @Override

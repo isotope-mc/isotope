@@ -4,17 +4,17 @@ Date: Sat, 30 Nov 2024 12:05:17 +0800
 Subject: [PATCH] Pufferfish Optimize suffocation
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/SuffocationOptimizationConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/SuffocationOptimizationConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/SuffocationOptimizationConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/SuffocationOptimizationConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..3e48cd297b4869e5c89b6abc43c726d3a7511e7f
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/SuffocationOptimizationConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/SuffocationOptimizationConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class SuffocationOptimizationConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")
@@ -56,7 +56,7 @@ index dcdc5ca699832b3c26b33a27f684a4c7dea103b9..f537fd0a6bf689b5804924950d1b7acf
 +    }
 +
 +    public boolean shouldCheckForSuffocation() {
-+        return !me.earthme.luminol.config.modules.optimizations.SuffocationOptimizationConfig.enabled || (tickCount % 10 == 0 && couldPossiblyBeHurt(1.0F));
++        return !me.earthme.isotope.config.modules.optimizations.SuffocationOptimizationConfig.enabled || (tickCount % 10 == 0 && couldPossiblyBeHurt(1.0F));
 +    }
 +    // Pufferfish end
 +

@@ -4,16 +4,16 @@ Date: Wed, 31 Jul 2024 12:18:09 +0800
 Subject: [PATCH] Add a simple membar
 
 
-diff --git a/src/main/java/me/earthme/luminol/commands/MembarCommand.java b/src/main/java/me/earthme/luminol/commands/MembarCommand.java
+diff --git a/src/main/java/me/earthme/isotope/commands/MembarCommand.java b/src/main/java/me/earthme/isotope/commands/MembarCommand.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..a5cbad6b947b1c3e1499bc6d311e17a5eb570c2f
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/commands/MembarCommand.java
++++ b/src/main/java/me/earthme/isotope/commands/MembarCommand.java
 @@ -0,0 +1,47 @@
-+package me.earthme.luminol.commands;
++package me.earthme.isotope.commands;
 +
-+import me.earthme.luminol.config.modules.misc.MembarConfig;
-+import me.earthme.luminol.functions.GlobalServerMemoryBar;
++import me.earthme.isotope.config.modules.misc.MembarConfig;
++import me.earthme.isotope.functions.GlobalServerMemoryBar;
 +import net.kyori.adventure.text.Component;
 +import net.kyori.adventure.text.format.TextColor;
 +import org.bukkit.command.Command;
@@ -24,7 +24,7 @@ index 0000000000000000000000000000000000000000..a5cbad6b947b1c3e1499bc6d311e17a5
 +public class MembarCommand extends Command {
 +    public MembarCommand(@NotNull String name) {
 +        super(name);
-+        this.setPermission("luminol.commands.membar");
++        this.setPermission("isotope.commands.membar");
 +        this.setDescription("Show the memory usage through a bossbar");
 +        this.setUsage("/membar");
 +    }
@@ -57,21 +57,21 @@ index 0000000000000000000000000000000000000000..a5cbad6b947b1c3e1499bc6d311e17a5
 +        return true;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/MembarConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/MembarConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/MembarConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/MembarConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..b632c4a636974535bf001f010de1dcb6b25868c0
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/MembarConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/MembarConfig.java
 @@ -0,0 +1,50 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-+import me.earthme.luminol.commands.MembarCommand;
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.DoNotLoad;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
-+import me.earthme.luminol.functions.GlobalServerMemoryBar;
++import me.earthme.isotope.commands.MembarCommand;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.DoNotLoad;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
++import me.earthme.isotope.functions.GlobalServerMemoryBar;
 +import org.bukkit.Bukkit;
 +
 +import java.util.List;
@@ -108,24 +108,24 @@ index 0000000000000000000000000000000000000000..b632c4a636974535bf001f010de1dcb6
 +        }
 +
 +        if (!inited){
-+            Bukkit.getCommandMap().register("membar","luminol",new MembarCommand("membar"));
++            Bukkit.getCommandMap().register("membar","isotope",new MembarCommand("membar"));
 +            inited = true;
 +        }
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/functions/GlobalServerMemoryBar.java b/src/main/java/me/earthme/luminol/functions/GlobalServerMemoryBar.java
+diff --git a/src/main/java/me/earthme/isotope/functions/GlobalServerMemoryBar.java b/src/main/java/me/earthme/isotope/functions/GlobalServerMemoryBar.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..3535cf03e7855b4d8b312ccf3a7b0564ea753019
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/functions/GlobalServerMemoryBar.java
++++ b/src/main/java/me/earthme/isotope/functions/GlobalServerMemoryBar.java
 @@ -0,0 +1,171 @@
-+package me.earthme.luminol.functions;
++package me.earthme.isotope.functions;
 +
 +import com.google.common.collect.Maps;
 +import com.mojang.logging.LogUtils;
 +import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-+import me.earthme.luminol.config.modules.misc.MembarConfig;
-+import me.earthme.luminol.utils.NullPlugin;
++import me.earthme.isotope.config.modules.misc.MembarConfig;
++import me.earthme.isotope.utils.NullPlugin;
 +import net.kyori.adventure.bossbar.BossBar;
 +import net.kyori.adventure.text.Component;
 +import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -297,8 +297,8 @@ index 279bc6eede3a1ae77b810f0553efe36adeeefaa4..4ff5105d32c41a8ea145e7833ea6a3ce
 @@ -803,6 +803,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
      @Override
      public void stopServer() {
-         me.earthme.luminol.functions.GlobalServerTpsBar.cancelBarUpdateTask(); //Luminol - Tpsbar
-+        me.earthme.luminol.functions.GlobalServerMemoryBar.cancelBarUpdateTask(); //Luminol - Memory bar
+         me.earthme.isotope.functions.GlobalServerTpsBar.cancelBarUpdateTask(); //isotope - Tpsbar
++        me.earthme.isotope.functions.GlobalServerMemoryBar.cancelBarUpdateTask(); //isotope - Memory bar
          super.stopServer();
          //Util.shutdownExecutors(); // Paper - moved into super
          SkullBlockEntity.clear();
@@ -309,8 +309,8 @@ index 0752d13febc5f1831ae58f7216fba89e1290c780..93c038ba1fd216fd11ab8b5cec580745
 @@ -328,6 +328,7 @@ public class ServerPlayer extends net.minecraft.world.entity.player.Player imple
      public @Nullable String clientBrandName = null; // Paper - Brand support
      public org.bukkit.event.player.PlayerQuitEvent.QuitReason quitReason = null; // Paper - Add API for quit reason; there are a lot of changes to do if we change all methods leading to the event
-     public volatile boolean isTpsBarVisible = false; //Luminol - Tps bar
-+    public volatile boolean isMemBarVisible = false; //Luminol - Memory bar
+     public volatile boolean isTpsBarVisible = false; //isotope - Tps bar
++    public volatile boolean isMemBarVisible = false; //isotope - Memory bar
      // Paper start - rewrite chunk system
      private ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.PlayerChunkLoaderData chunkLoader;
      private final ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.ViewDistanceHolder viewDistanceHolder = new ca.spottedleaf.moonrise.patches.chunk_system.player.RegionizedPlayerChunkLoader.ViewDistanceHolder();
@@ -319,22 +319,22 @@ index c39e9ea1ce46864623a6d15027ce337611e6b712..1872b19dfefb40e6673fd2b8ddb8d3c3
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 @@ -2417,6 +2417,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
-             //Luminol start - Tpsbar
+             //isotope start - Tpsbar
              getHandle().isTpsBarVisible = data.getBoolean("tpsbarVisible");
-             //Luminol end
-+            //Luminol start - Membar
+             //isotope end
++            //isotope start - Membar
 +            getHandle().isMemBarVisible = data.getBoolean("membarVisible");
-+            //Luminol end
++            //isotope end
          }
      }
  
 @@ -2441,6 +2444,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
-         //Luminol start - Tpsbar
+         //isotope start - Tpsbar
          data.putBoolean("tpsbarVisible",handle.isTpsBarVisible);
-         //Luminol end
-+        //Luminol start - Membar
+         //isotope end
++        //isotope start - Membar
 +        data.putBoolean("membarVisible", handle.isMemBarVisible);
-+        //Luminol end
++        //isotope end
          // Paper start - persist for use in offline save data
          if (!nbttagcompound.contains("Paper")) {
              nbttagcompound.put("Paper", new CompoundTag());

@@ -23,7 +23,7 @@ index 0000000000000000000000000000000000000000..2b830cb288ceba390ed39cd33fc1ee85
 +
 +import java.util.Map;
 +
-+import me.earthme.luminol.config.modules.misc.SentryConfig;
++import me.earthme.isotope.config.modules.misc.SentryConfig;
 +import org.apache.logging.log4j.Level;
 +import org.apache.logging.log4j.LogManager;
 +import org.apache.logging.log4j.Marker;
@@ -178,7 +178,7 @@ index 0000000000000000000000000000000000000000..c01e5b5de685eca7edbe8a87732efd45
 +            initialized = true;
 +
 +            Sentry.init(options -> {
-+                options.setDsn(me.earthme.luminol.config.modules.misc.SentryConfig.sentryDsn);
++                options.setDsn(me.earthme.isotope.config.modules.misc.SentryConfig.sentryDsn);
 +                options.setMaxBreadcrumbs(100);
 +            });
 +
@@ -193,18 +193,18 @@ index 0000000000000000000000000000000000000000..c01e5b5de685eca7edbe8a87732efd45
 +    }
 +
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/SentryConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/SentryConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/SentryConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/SentryConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..55d6bb635b182d15471bfcd481a2b7c6ce26c00b
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/SentryConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/SentryConfig.java
 @@ -0,0 +1,47 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +import org.apache.logging.log4j.Level;
 +
 +public class SentryConfig implements IConfigModule {

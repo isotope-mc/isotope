@@ -13,7 +13,7 @@ index 8d2b5fec6fe27dca3ce01ba1ce50506179fc3b4d..dd6cc4972a209e58313a2b6c6fe87c36
  
  dependencies {
 -    implementation(project(":folia-api")) // Folia
-+    implementation(project(":luminol-api")) // Folia // Luminol
++    implementation(project(":isotope-api")) // Folia // isotope
      implementation("ca.spottedleaf:concurrentutil:0.0.2") // Paper - Add ConcurrentUtil dependency
      // Paper start
      implementation("org.jline:jline-terminal-ffm:3.27.1") // use ffm on java 22+

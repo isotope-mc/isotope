@@ -4,17 +4,17 @@ Date: Wed, 1 Jan 2025 12:18:18 +0800
 Subject: [PATCH] Set old pos before moving entity by piston
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaPistonIssueFixConfig.java b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaPistonIssueFixConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaPistonIssueFixConfig.java b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaPistonIssueFixConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..6edfb1d36a88d319151d28ba14873269736f84b6
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/fixes/FoliaPistonIssueFixConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/fixes/FoliaPistonIssueFixConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.fixes;
++package me.earthme.isotope.config.modules.fixes;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class FoliaPistonIssueFixConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")
@@ -38,7 +38,7 @@ index c3a04ef842630b3df447dea48b84bccde0c89e83..9545f46c22cb7dcdf2412f9a741dc51b
  
      private static void moveEntityByPiston(Direction direction, Entity entity, double distance, Direction movementDirection) {
          NOCLIP.set(direction);
-+        if (me.earthme.luminol.config.modules.fixes.FoliaPistonIssueFixConfig.enabled) entity.setOldPosAndRot(); // Luminol- Try fixing folia issue #311
++        if (me.earthme.isotope.config.modules.fixes.FoliaPistonIssueFixConfig.enabled) entity.setOldPosAndRot(); // isotope- Try fixing folia issue #311
          entity.move(
              MoverType.PISTON,
              new Vec3(

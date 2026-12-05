@@ -14,7 +14,7 @@ index 3bd0f3ae53eaa22409152d7f41e511e76bdaa265..6e76e4801653d0c84cb811bf72f1e1e8
      }
  
 -    @Override
-+    /*@Override // Luminol - Try fixing folia #315
++    /*@Override // isotope - Try fixing folia #315
      protected void setOwnerThroughUUID(UUID uuid) {
          this.deregisterFromCurrentOwner();
          super.setOwnerThroughUUID(uuid);
@@ -22,7 +22,7 @@ index 3bd0f3ae53eaa22409152d7f41e511e76bdaa265..6e76e4801653d0c84cb811bf72f1e1e8
          super.setOwner(entity);
          this.registerToCurrentOwner();
      }
-+    */ // Luminol - Try fixing folia #315
++    */ // isotope - Try fixing folia #315
  
      private void deregisterFromCurrentOwner() {
          Entity entity = this.getOwner();
@@ -31,7 +31,7 @@ index 3bd0f3ae53eaa22409152d7f41e511e76bdaa265..6e76e4801653d0c84cb811bf72f1e1e8
      public void onRemoval(Entity.RemovalReason reason) {
          if (reason != Entity.RemovalReason.UNLOADED_WITH_PLAYER) {
 -            this.deregisterFromCurrentOwner();
-+            // this.deregisterFromCurrentOwner(); // Luminol - Try fixing folia #315
++            // this.deregisterFromCurrentOwner(); // isotope - Try fixing folia #315
          }
  
          super.onRemoval(reason);

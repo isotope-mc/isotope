@@ -13,14 +13,14 @@ index 3700f7c1893e9ccdcef04ae1fab5d7c97c5a91d7..50cd9a50b773a1c10f58a6c0ccbad1b5
              }
              // Paper end
 +
-+            // Luminol start - Fix MC-2025
++            // isotope start - Fix MC-2025
 +            AABB boundingBox = getBoundingBox();
 +            ListTag boundingBoxList = new ListTag();
 +            for (double coord : new double[]{boundingBox.minX, boundingBox.minY, boundingBox.minZ, boundingBox.maxX, boundingBox.maxY, boundingBox.maxZ}) {
 +                boundingBoxList.add(DoubleTag.valueOf(coord));
 +            }
-+            nbttagcompound.put("Luminol.BoundingBox", boundingBoxList);
-+            // Luminol end
++            nbttagcompound.put("isotope.BoundingBox", boundingBoxList);
++            // isotope end
 +
              return nbttagcompound;
          } catch (Throwable throwable) {
@@ -29,12 +29,12 @@ index 3700f7c1893e9ccdcef04ae1fab5d7c97c5a91d7..50cd9a50b773a1c10f58a6c0ccbad1b5
                          this.reapplyPosition();
                      }
  
-+                    // Luminol start - Fix MC-2025
-+                    if (nbt.contains("Luminol.BoundingBox", net.minecraft.nbt.Tag.TAG_LIST)) {
-+                        ListTag boundingBoxList = nbt.getList("Luminol.BoundingBox", net.minecraft.nbt.Tag.TAG_DOUBLE);
++                    // isotope start - Fix MC-2025
++                    if (nbt.contains("isotope.BoundingBox", net.minecraft.nbt.Tag.TAG_LIST)) {
++                        ListTag boundingBoxList = nbt.getList("isotope.BoundingBox", net.minecraft.nbt.Tag.TAG_DOUBLE);
 +                        setBoundingBox(new AABB(boundingBoxList.getDouble(0), boundingBoxList.getDouble(1), boundingBoxList.getDouble(2), boundingBoxList.getDouble(3), boundingBoxList.getDouble(4), boundingBoxList.getDouble(5)));
 +                    }
-+                    // Luminol end
++                    // isotope end
 +
                  } else {
                      throw new IllegalStateException("Entity has invalid rotation");

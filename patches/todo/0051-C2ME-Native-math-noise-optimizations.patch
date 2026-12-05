@@ -589,7 +589,7 @@ index 0000000000000000000000000000000000000000..ff9bdd2e8b6ca0e3b516650b9cd5ed8e
 +package com.ishland.c2me.opts.natives_math.common;
 +
 +import io.netty.util.internal.SystemPropertyUtil;
-+import me.earthme.luminol.config.modules.optimizations.C2MENativeNoiseMathOptConfig;
++import me.earthme.isotope.config.modules.optimizations.C2MENativeNoiseMathOptConfig;
 +import org.slf4j.Logger;
 +import org.slf4j.LoggerFactory;
 +
@@ -862,18 +862,18 @@ index 0000000000000000000000000000000000000000..95fe54ede762ed84f6123f327299227a
 +    }
 +
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/C2MENativeNoiseMathOptConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/C2MENativeNoiseMathOptConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/C2MENativeNoiseMathOptConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/C2MENativeNoiseMathOptConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..c5e8e817340334f2d2868793cddfe0123fd46381
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/C2MENativeNoiseMathOptConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/C2MENativeNoiseMathOptConfig.java
 @@ -0,0 +1,42 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class C2MENativeNoiseMathOptConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")
@@ -929,7 +929,7 @@ index 90f8360f547ce709fd13ee34f8e67d8bfa94b498..5b9df575f51841e4db239a15c7ca499c
 -        double f = (double)(k & 3) / 4.0;
 -        int o = 0;
 -        double g = Double.POSITIVE_INFINITY;
-+        // Luminol start - C2ME - native optimizations for noise generation
++        // isotope start - C2ME - native optimizations for noise generation
 +        int mask = com.ishland.c2me.opts.natives_math.common.Bindings.c2me_natives_biome_access_sample(this.biomeZoomSeed, pos.getX(), pos.getY(), pos.getZ());
  
 -        for (int p = 0; p < 8; p++) {
@@ -958,7 +958,7 @@ index 90f8360f547ce709fd13ee34f8e67d8bfa94b498..5b9df575f51841e4db239a15c7ca499c
 +                ((pos.getY() - 2) >> 2) + ((mask & 2) != 0 ? 1 : 0),
 +                ((pos.getZ() - 2) >> 2) + ((mask & 1) != 0 ? 1 : 0)
 +        );
-+        // Luminol end
++        // isotope end
      }
  
      public Holder<Biome> getNoiseBiomeAtPosition(double x, double y, double z) {
@@ -970,12 +970,12 @@ index ac8447e20531ad59d5e26c6db541d6e844d56c0f..92baf43518e897e82d0c6f849f756618
  import net.minecraft.world.level.levelgen.synth.NormalNoise;
  import net.minecraft.world.level.levelgen.synth.SimplexNoise;
  import org.slf4j.Logger;
-+// Luminol start - C2ME - native optimizations for noise generation
++// isotope start - C2ME - native optimizations for noise generation
 +import java.lang.foreign.Arena;
 +import java.lang.foreign.MemorySegment;
 +import java.lang.invoke.VarHandle;
 +import com.ishland.c2me.opts.natives_math.common.Bindings;
-+// Luminol end
++// isotope end
  
  public final class DensityFunctions {
      private static final Codec<DensityFunction> CODEC = BuiltInRegistries.DENSITY_FUNCTION_TYPE
@@ -1014,13 +1014,13 @@ index ac8447e20531ad59d5e26c6db541d6e844d56c0f..92baf43518e897e82d0c6f849f756618
          @Override
          public double compute(DensityFunction.FunctionContext pos) {
 -            return ((double)getHeightValue(this.islandNoise, pos.blockX() / 8, pos.blockZ() / 8) - 8.0) / 128.0;
-+            // Luminol start - C2ME - native optimizations for noise generation
++            // isotope start - C2ME - native optimizations for noise generation
 +            if (this.c2me$samplerDataPtr != 0L) {
 +                return ((double) Bindings.c2me_natives_end_islands_sample(this.c2me$samplerDataPtr, pos.blockX() / 8, pos.blockZ() / 8) - 8.0) / 128.0;
 +            } else {
 +                return (this.islandNoise.getValue((double) pos.blockX() / 8, (double) pos.blockZ() / 8) - 8.0) / 128.0;
 +            }
-+            // Luminol end
++            // isotope end
          }
  
          @Override
@@ -1038,7 +1038,7 @@ index ac8447e20531ad59d5e26c6db541d6e844d56c0f..92baf43518e897e82d0c6f849f756618
          @Override
          public void fillArray(double[] densities, DensityFunction.ContextProvider applier) {
 -            applier.fillAllDirectly(densities, this);
-+            // Luminol start - C2ME - native optimizations for noise generation
++            // isotope start - C2ME - native optimizations for noise generation
 +            NormalNoise noise = this.noise.noise();
 +            if (noise == null) {
 +                Arrays.fill(densities, 0.0);
@@ -1066,7 +1066,7 @@ index ac8447e20531ad59d5e26c6db541d6e844d56c0f..92baf43518e897e82d0c6f849f756618
 +                    MemorySegment.ofArray(z),
 +                    densities.length
 +            );
-+            // Luminol end
++            // isotope end
          }
  
          @Override
@@ -1084,7 +1084,7 @@ index ac8447e20531ad59d5e26c6db541d6e844d56c0f..92baf43518e897e82d0c6f849f756618
          @Override
          default void fillArray(double[] densities, DensityFunction.ContextProvider applier) {
 -            applier.fillAllDirectly(densities, this);
-+            // Luminol start - C2ME - native optimizations for noise generation
++            // isotope start - C2ME - native optimizations for noise generation
 +            NormalNoise noise = this.offsetNoise().noise();
 +            if (noise == null) {
 +                Arrays.fill(densities, 0.0);
@@ -1115,7 +1115,7 @@ index ac8447e20531ad59d5e26c6db541d6e844d56c0f..92baf43518e897e82d0c6f849f756618
 +            for (int i = 0; i < densities.length; i++) {
 +                densities[i] *= 4.0;
 +            }
-+            // Luminol end
++            // isotope end
          }
      }
  
@@ -1127,12 +1127,12 @@ index d0eabf6b5993c139d6858ea9c4d93fd60f5d4c2f..91a1f4917f45a1cc3e068059a2a2103d
  import net.minecraft.util.RandomSource;
  import net.minecraft.world.level.levelgen.DensityFunction;
  import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
-+// Luminol start - C2ME - native optimizations for noise generation
++// isotope start - C2ME - native optimizations for noise generation
 +import java.lang.foreign.Arena;
 +import java.lang.foreign.MemorySegment;
 +import com.ishland.c2me.opts.natives_math.common.Bindings;
 +import com.ishland.c2me.opts.natives_math.common.BindingsTemplate;
-+// Luminol end
++// isotope end
  
  public class BlendedNoise implements DensityFunction.SimpleFunction {
      private static final Codec<Double> SCALE_RANGE = Codec.doubleRange(0.001, 1000.0);
@@ -1244,7 +1244,7 @@ index 0da2d816f0497eae0c055f3929b8194a3473a221..64bd333fc94a41476eed26eda943b4a9
  public final class ImprovedNoise {
      private static final float SHIFT_UP_EPSILON = 1.0E-7F;
 -    private final byte[] p;
-+    public final byte[] p; // Luminol - C2ME - native optimizations for noise generation
++    public final byte[] p; // isotope - C2ME - native optimizations for noise generation
      public final double xo;
      public final double yo;
      public final double zo;
@@ -1256,12 +1256,12 @@ index 8bb1874f65d1deb18b98b6746578e1c857cb5311..ea5ef7bbff5d0d8ec738d20bd47ff45b
  import net.minecraft.core.registries.Registries;
  import net.minecraft.resources.RegistryFileCodec;
  import net.minecraft.util.RandomSource;
-+// Luminol start - C2ME - native optimizations for noise generation
++// isotope start - C2ME - native optimizations for noise generation
 +import java.lang.foreign.Arena;
 +import java.lang.foreign.MemorySegment;
 +import com.ishland.c2me.opts.natives_math.common.Bindings;
 +import com.ishland.c2me.opts.natives_math.common.BindingsTemplate;
-+// Luminol end
++// isotope end
  
  public class NormalNoise {
      private static final double INPUT_FACTOR = 1.0181268882175227;
@@ -1269,11 +1269,11 @@ index 8bb1874f65d1deb18b98b6746578e1c857cb5311..ea5ef7bbff5d0d8ec738d20bd47ff45b
      private final PerlinNoise second;
      private final double maxValue;
      private final NormalNoise.NoiseParameters parameters;
-+    // Luminol start - C2ME - native optimizations for noise generation
++    // isotope start - C2ME - native optimizations for noise generation
 +    private final Arena c2me$arena = Arena.ofAuto();
 +    private MemorySegment c2me$samplerData = null;
 +    private long c2me$samplerDataPtr;
-+    // Luminol end
++    // isotope end
  
      @Deprecated
      public static NormalNoise createLegacyNetherBiome(RandomSource random, NormalNoise.NoiseParameters parameters) {
@@ -1281,10 +1281,10 @@ index 8bb1874f65d1deb18b98b6746578e1c857cb5311..ea5ef7bbff5d0d8ec738d20bd47ff45b
  
          this.valueFactor = 0.16666666666666666 / expectedDeviation(k - j);
          this.maxValue = (this.first.maxValue() + this.second.maxValue()) * this.valueFactor;
-+        // Luminol start - C2ME - native optimizations for noise generation
++        // isotope start - C2ME - native optimizations for noise generation
 +        this.c2me$samplerData = BindingsTemplate.double_octave_sampler_data$create(this.c2me$arena, this.first, this.second, this.valueFactor);
 +        this.c2me$samplerDataPtr = this.c2me$samplerData.address();
-+        // Luminol end
++        // isotope end
      }
  
      public double maxValue() {
@@ -1296,7 +1296,7 @@ index 8bb1874f65d1deb18b98b6746578e1c857cb5311..ea5ef7bbff5d0d8ec738d20bd47ff45b
 -        double e = y * 1.0181268882175227;
 -        double f = z * 1.0181268882175227;
 -        return (this.first.getValue(x, y, z) + this.second.getValue(d, e, f)) * this.valueFactor;
-+        // Luminol start - C2ME - native optimizations for noise generation
++        // isotope start - C2ME - native optimizations for noise generation
 +        if (this.c2me$samplerDataPtr != 0L) {
 +            return Bindings.c2me_natives_noise_perlin_double(this.c2me$samplerDataPtr, x, y, z);
 +        } else {
@@ -1305,7 +1305,7 @@ index 8bb1874f65d1deb18b98b6746578e1c857cb5311..ea5ef7bbff5d0d8ec738d20bd47ff45b
 +            double f = z * 1.0181268882175227;
 +            return (this.first.getValue(x, y, z) + this.second.getValue(d, e, f)) * this.valueFactor;
 +        }
-+        // Luminol end
++        // isotope end
      }
  
      public NormalNoise.NoiseParameters parameters() {
@@ -1314,11 +1314,11 @@ index 8bb1874f65d1deb18b98b6746578e1c857cb5311..ea5ef7bbff5d0d8ec738d20bd47ff45b
          }
      }
 +
-+    // Luminol start - C2ME - native optimizations for noise generation
++    // isotope start - C2ME - native optimizations for noise generation
 +    public long c2me$getPointer() {
 +        return this.c2me$samplerDataPtr;
 +    }
-+    // Luminol end
++    // isotope end
  }
 diff --git a/src/main/java/net/minecraft/world/level/levelgen/synth/PerlinNoise.java b/src/main/java/net/minecraft/world/level/levelgen/synth/PerlinNoise.java
 index eb7aef08bd855416902d3e7988d07576ee13a9cb..7fb0db7c40249468c4f108678614ff8e75c9033c 100644
@@ -1329,14 +1329,14 @@ index eb7aef08bd855416902d3e7988d07576ee13a9cb..7fb0db7c40249468c4f108678614ff8e
  public class PerlinNoise {
      private static final int ROUND_OFF = 33554432;
 -    private final ImprovedNoise[] noiseLevels;
-+    public final ImprovedNoise[] noiseLevels; // Luminol - C2ME - native optimizations for noise generation
++    public final ImprovedNoise[] noiseLevels; // isotope - C2ME - native optimizations for noise generation
      private final int firstOctave;
 -    private final DoubleList amplitudes;
 -    private final double lowestFreqValueFactor;
 -    private final double lowestFreqInputFactor;
-+    public final DoubleList amplitudes; // Luminol - C2ME - native optimizations for noise generation
-+    public final double lowestFreqValueFactor; // Luminol - C2ME - native optimizations for noise generation
-+    public final double lowestFreqInputFactor; // Luminol - C2ME - native optimizations for noise generation
++    public final DoubleList amplitudes; // isotope - C2ME - native optimizations for noise generation
++    public final double lowestFreqValueFactor; // isotope - C2ME - native optimizations for noise generation
++    public final double lowestFreqInputFactor; // isotope - C2ME - native optimizations for noise generation
      private final double maxValue;
      // Gale start - C2ME - optimize noise generation
      private final int octaveSamplersCount;
@@ -1349,7 +1349,7 @@ index 3ce13deb36565cf4d002bf8b3640c5086f89aed3..b3d2477873dedef7c1e81927545cf008
      private static final double F2 = 0.5 * (SQRT_3 - 1.0);
      private static final double G2 = (3.0 - SQRT_3) / 6.0;
 -    private final int[] p = new int[512];
-+    public final int[] p = new int[512];  // Luminol - C2ME - native optimizations for noise generation
++    public final int[] p = new int[512];  // isotope - C2ME - native optimizations for noise generation
      public final double xo;
      public final double yo;
      public final double zo;

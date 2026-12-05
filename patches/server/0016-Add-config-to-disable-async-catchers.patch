@@ -13,7 +13,7 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
      @Deprecated
      public static void ensureTickThread(final String reason) {
 -        if (!isTickThread()) {
-+        if (!isTickThread() && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThread() && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
@@ -21,7 +21,7 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
  
      public static void ensureTickThread(final Level world, final BlockPos pos, final String reason) {
 -        if (!isTickThreadFor(world, pos)) {
-+        if (!isTickThreadFor(world, pos) && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThreadFor(world, pos) && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
@@ -29,7 +29,7 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
  
      public static void ensureTickThread(final Level world, final ChunkPos pos, final String reason) {
 -        if (!isTickThreadFor(world, pos)) {
-+        if (!isTickThreadFor(world, pos) && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThreadFor(world, pos) && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
@@ -37,7 +37,7 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
  
      public static void ensureTickThread(final Level world, final int chunkX, final int chunkZ, final String reason) {
 -        if (!isTickThreadFor(world, chunkX, chunkZ)) {
-+        if (!isTickThreadFor(world, chunkX, chunkZ) && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThreadFor(world, chunkX, chunkZ) && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
@@ -45,7 +45,7 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
  
      public static void ensureTickThread(final Entity entity, final String reason) {
 -        if (!isTickThreadFor(entity)) {
-+        if (!isTickThreadFor(entity) && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThreadFor(entity) && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
@@ -53,7 +53,7 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
  
      public static void ensureTickThread(final Level world, final AABB aabb, final String reason) {
 -        if (!isTickThreadFor(world, aabb)) {
-+        if (!isTickThreadFor(world, aabb) && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThreadFor(world, aabb) && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
@@ -61,21 +61,21 @@ index 301cc1c0d91f5e755f74ace60dbe5551240b496d..2befb04b18cbdcc854437dfc534832ae
  
      public static void ensureTickThread(final Level world, final double blockX, final double blockZ, final String reason) {
 -        if (!isTickThreadFor(world, blockX, blockZ)) {
-+        if (!isTickThreadFor(world, blockX, blockZ) && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // Luminol
++        if (!isTickThreadFor(world, blockX, blockZ) && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) { // isotope
              LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable());
              throw new IllegalStateException(reason);
          }
-diff --git a/src/main/java/me/earthme/luminol/config/modules/experiment/DisableAsyncCatcherConfig.java b/src/main/java/me/earthme/luminol/config/modules/experiment/DisableAsyncCatcherConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/experiment/DisableAsyncCatcherConfig.java b/src/main/java/me/earthme/isotope/config/modules/experiment/DisableAsyncCatcherConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..61f653eeca366672ded88c491cf5c59e546e7301
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/experiment/DisableAsyncCatcherConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/experiment/DisableAsyncCatcherConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.experiment;
++package me.earthme.isotope.config.modules.experiment;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class DisableAsyncCatcherConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")
@@ -100,7 +100,7 @@ index 1f23e775eba1c34e01145bd91b0ce26fed6ca9de..3e0dbf379fc1b5baa27936cb902b3c54
      public static void catchOp(String reason)
      {
 -        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThread()) // Paper // Paper - rewrite chunk system
-+        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThread() && !me.earthme.luminol.config.modules.experiment.DisableAsyncCatcherConfig.enabled) // Paper // Paper - rewrite chunk system  // Luminol
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThread() && !me.earthme.isotope.config.modules.experiment.DisableAsyncCatcherConfig.enabled) // Paper // Paper - rewrite chunk system  // isotope
          {
              MinecraftServer.LOGGER.error("Thread " + Thread.currentThread().getName() + " failed main thread check: " + reason, new Throwable()); // Paper
              throw new IllegalStateException( "Asynchronous " + reason + "!" );

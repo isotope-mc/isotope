@@ -17,7 +17,7 @@ index ae3af52c8b6368e40e39bcd9ecd8e2cdcb0b9c5b..b6aaa238626bc747379f991c17c279de
      public boolean horizontalCollision;
      public boolean verticalCollision;
 @@ -1189,6 +1190,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
-     //Luminol end
+     //isotope end
  
      public void move(MoverType type, Vec3 movement) {
 +        // Gale start - VMP - skip entity move if movement is zero
