@@ -11,20 +11,20 @@ index f9919b9da90317bd615d7e57607df73ebcc1d077..ab07c307bea0d3b79a6239bdcca9714e
 @@ -14,6 +14,7 @@ val alsoShade: Configuration by configurations.creating
  
  dependencies {
-     implementation(project(":luminol-api")) // Folia // Luminol
-+    implementation("com.electronwill.night-config:toml:3.6.6") // Luminol - Night config
+     implementation(project(":isotope-api")) // Folia // isotope
++    implementation("com.electronwill.night-config:toml:3.6.6") // isotope - Night config
      // Paper start
      implementation("org.jline:jline-terminal-jansi:3.21.0")
      implementation("net.minecrell:terminalconsoleappender:1.3.0")
-diff --git a/src/main/java/me/earthme/luminol/commands/LuminolConfigCommand.java b/src/main/java/me/earthme/luminol/commands/LuminolConfigCommand.java
+diff --git a/src/main/java/me/earthme/isotope/commands/isotopeConfigCommand.java b/src/main/java/me/earthme/isotope/commands/isotopeConfigCommand.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..5c8745dffa80cf47e856d04d283937bda86881f8
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/commands/LuminolConfigCommand.java
++++ b/src/main/java/me/earthme/isotope/commands/isotopeConfigCommand.java
 @@ -0,0 +1,70 @@
-+package me.earthme.luminol.commands;
++package me.earthme.isotope.commands;
 +
-+import me.earthme.luminol.config.LuminolConfig;
++import me.earthme.isotope.config.isotopeConfig;
 +import net.kyori.adventure.text.Component;
 +import net.kyori.adventure.text.format.TextColor;
 +import org.bukkit.Location;
@@ -36,12 +36,12 @@ index 0000000000000000000000000000000000000000..5c8745dffa80cf47e856d04d283937bd
 +import java.util.ArrayList;
 +import java.util.List;
 +
-+public class LuminolConfigCommand extends Command {
-+    public LuminolConfigCommand(){
-+        super("luminolconfig");
-+        this.setPermission("luminol.commands.luminolconfig");
++public class isotopeConfigCommand extends Command {
++    public isotopeConfigCommand(){
++        super("isotopeconfig");
++        this.setPermission("isotope.commands.isotopeconfig");
 +        this.setDescription("Manage config file");
-+        this.setUsage("/luminolconfig");
++        this.setUsage("/isotopeconfig");
 +    }
 +
 +    @Override
@@ -75,7 +75,7 @@ index 0000000000000000000000000000000000000000..5c8745dffa80cf47e856d04d283937bd
 +
 +        switch (args[0]){
 +            case "reload" -> {
-+                LuminolConfig.reloadAsync().thenAccept(nullValue -> sender.sendMessage(
++                isotopeConfig.reloadAsync().thenAccept(nullValue -> sender.sendMessage(
 +                        Component
 +                                .text("Reloaded config file!")
 +                                .color(TextColor.color(0,255,0))
@@ -92,13 +92,13 @@ index 0000000000000000000000000000000000000000..5c8745dffa80cf47e856d04d283937bd
 +        return true;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/ConfigInfo.java b/src/main/java/me/earthme/luminol/config/ConfigInfo.java
+diff --git a/src/main/java/me/earthme/isotope/config/ConfigInfo.java b/src/main/java/me/earthme/isotope/config/ConfigInfo.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..01b64c2cf6b437114337626c242e1da3fbdb8ead
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/ConfigInfo.java
++++ b/src/main/java/me/earthme/isotope/config/ConfigInfo.java
 @@ -0,0 +1,11 @@
-+package me.earthme.luminol.config;
++package me.earthme.isotope.config;
 +
 +import java.lang.annotation.Retention;
 +import java.lang.annotation.RetentionPolicy;
@@ -109,13 +109,13 @@ index 0000000000000000000000000000000000000000..01b64c2cf6b437114337626c242e1da3
 +
 +    String comments() default "";
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/DoNotLoad.java b/src/main/java/me/earthme/luminol/config/DoNotLoad.java
+diff --git a/src/main/java/me/earthme/isotope/config/DoNotLoad.java b/src/main/java/me/earthme/isotope/config/DoNotLoad.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..fffc5eb4be4b78a886f3c340bd60f3a2b0108a7d
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/DoNotLoad.java
++++ b/src/main/java/me/earthme/isotope/config/DoNotLoad.java
 @@ -0,0 +1,8 @@
-+package me.earthme.luminol.config;
++package me.earthme.isotope.config;
 +
 +import java.lang.annotation.Retention;
 +import java.lang.annotation.RetentionPolicy;
@@ -123,13 +123,13 @@ index 0000000000000000000000000000000000000000..fffc5eb4be4b78a886f3c340bd60f3a2
 +@Retention(RetentionPolicy.RUNTIME)
 +public @interface DoNotLoad {
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/EnumConfigCategory.java b/src/main/java/me/earthme/luminol/config/EnumConfigCategory.java
+diff --git a/src/main/java/me/earthme/isotope/config/EnumConfigCategory.java b/src/main/java/me/earthme/isotope/config/EnumConfigCategory.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..7b75405c468d24ed8aea5aa54ae5ac339118bf60
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/EnumConfigCategory.java
++++ b/src/main/java/me/earthme/isotope/config/EnumConfigCategory.java
 @@ -0,0 +1,19 @@
-+package me.earthme.luminol.config;
++package me.earthme.isotope.config;
 +
 +public enum EnumConfigCategory {
 +    OPTIMIZATIONS("optimizations"),
@@ -148,13 +148,13 @@ index 0000000000000000000000000000000000000000..7b75405c468d24ed8aea5aa54ae5ac33
 +        return this.baseKeyName;
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/HotReloadUnsupported.java b/src/main/java/me/earthme/luminol/config/HotReloadUnsupported.java
+diff --git a/src/main/java/me/earthme/isotope/config/HotReloadUnsupported.java b/src/main/java/me/earthme/isotope/config/HotReloadUnsupported.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..559c11cb523c7cade34a0abfad15c988f5ad87fe
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/HotReloadUnsupported.java
++++ b/src/main/java/me/earthme/isotope/config/HotReloadUnsupported.java
 @@ -0,0 +1,8 @@
-+package me.earthme.luminol.config;
++package me.earthme.isotope.config;
 +
 +import java.lang.annotation.Retention;
 +import java.lang.annotation.RetentionPolicy;
@@ -162,13 +162,13 @@ index 0000000000000000000000000000000000000000..559c11cb523c7cade34a0abfad15c988
 +@Retention(RetentionPolicy.RUNTIME)
 +public @interface HotReloadUnsupported {
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/IConfigModule.java b/src/main/java/me/earthme/luminol/config/IConfigModule.java
+diff --git a/src/main/java/me/earthme/isotope/config/IConfigModule.java b/src/main/java/me/earthme/isotope/config/IConfigModule.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..9f6896711907ac30fe0c00130207b970007e4bb4
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/IConfigModule.java
++++ b/src/main/java/me/earthme/isotope/config/IConfigModule.java
 @@ -0,0 +1,22 @@
-+package me.earthme.luminol.config;
++package me.earthme.isotope.config;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import org.jetbrains.annotations.NotNull;
@@ -190,17 +190,17 @@ index 0000000000000000000000000000000000000000..9f6896711907ac30fe0c00130207b970
 +        return config.get(keyName);
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/LuminolConfig.java b/src/main/java/me/earthme/luminol/config/LuminolConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/isotopeConfig.java b/src/main/java/me/earthme/isotope/config/isotopeConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..2b4e64796bf01b0a5fcb306850cd60837ed4d36b
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/LuminolConfig.java
++++ b/src/main/java/me/earthme/isotope/config/isotopeConfig.java
 @@ -0,0 +1,218 @@
-+package me.earthme.luminol.config;
++package me.earthme.isotope.config;
 +
 +import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 +import io.papermc.paper.threadedregions.RegionizedServer;
-+import me.earthme.luminol.commands.LuminolConfigCommand;
++import me.earthme.isotope.commands.isotopeConfigCommand;
 +import org.bukkit.Bukkit;
 +import org.bukkit.craftbukkit.scheduler.MinecraftInternalPlugin;
 +import org.jetbrains.annotations.Contract;
@@ -223,22 +223,22 @@ index 0000000000000000000000000000000000000000..2b4e64796bf01b0a5fcb306850cd6083
 +import org.apache.logging.log4j.LogManager;
 +import org.apache.logging.log4j.Logger;
 +
-+public class LuminolConfig {
++public class isotopeConfig {
 +    public static final Logger logger = LogManager.getLogger();
-+    private static final File baseConfigFolder = new File("luminol_config");
-+    private static final File baseConfigFile = new File(baseConfigFolder,"luminol_global_config.toml");
++    private static final File baseConfigFolder = new File("isotope_config");
++    private static final File baseConfigFile = new File(baseConfigFolder,"isotope_global_config.toml");
 +    private static final Set<IConfigModule> allInstanced = new HashSet<>();
 +    private static CommentedFileConfig configFileInstance;
 +    public static boolean alreadyInited = false;
 +    private static MinecraftInternalPlugin NULL_PLUGIN = new MinecraftInternalPlugin();
 +
 +    public static void setupLatch(){
-+        Bukkit.getCommandMap().register("luminolconfig","luminol",new LuminolConfigCommand());
++        Bukkit.getCommandMap().register("isotopeconfig","isotope",new isotopeConfigCommand());
 +        alreadyInited = true;
 +    }
 +
 +    public static void reload(){
-+        RegionizedServer.ensureGlobalTickThread("Reload luminol config off global region thread!");
++        RegionizedServer.ensureGlobalTickThread("Reload isotope config off global region thread!");
 +
 +        dropAllInstanced();
 +        try {
@@ -250,7 +250,7 @@ index 0000000000000000000000000000000000000000..2b4e64796bf01b0a5fcb306850cd6083
 +
 +    @Contract(" -> new")
 +    public static @NotNull CompletableFuture<Void> reloadAsync(){
-+        return CompletableFuture.runAsync(LuminolConfig::reload,task -> Bukkit.getGlobalRegionScheduler().run(NULL_PLUGIN,scheduled -> task.run()));
++        return CompletableFuture.runAsync(isotopeConfig::reload,task -> Bukkit.getGlobalRegionScheduler().run(NULL_PLUGIN,scheduled -> task.run()));
 +    }
 +
 +    public static void dropAllInstanced(){
@@ -285,7 +285,7 @@ index 0000000000000000000000000000000000000000..2b4e64796bf01b0a5fcb306850cd6083
 +    }
 +
 +    private static void instanceAllModule() throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
-+        for (Class<?> clazz  : getClasses("me.earthme.luminol.config.modules")){
++        for (Class<?> clazz  : getClasses("me.earthme.isotope.config.modules")){
 +            if (IConfigModule.class.isAssignableFrom(clazz)){
 +                allInstanced.add((IConfigModule) clazz.getConstructor().newInstance());
 +            }
@@ -422,8 +422,8 @@ index cc40d3e69a3635ca7895876159f2821091c14a9a..e456435e2f0606e840c7f4c0ff522e49
          this.paperConfigurations.initializeGlobalConfiguration(this.registryAccess());
          this.paperConfigurations.initializeWorldDefaultsConfiguration(this.registryAccess());
          // Paper end - initialize global and world-defaults configuration
-+        me.earthme.luminol.config.LuminolConfig.loadConfig(); //Luminol - load config file
-+        me.earthme.luminol.config.LuminolConfig.setupLatch(); //Luminol - load config file
++        me.earthme.isotope.config.isotopeConfig.loadConfig(); //isotope - load config file
++        me.earthme.isotope.config.isotopeConfig.setupLatch(); //isotope - load config file
          // Paper start - fix converting txt to json file; convert old users earlier after PlayerList creation but before file load/save
          if (this.convertOldUsers()) {
              this.getProfileCache().save(false); // Paper

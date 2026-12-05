@@ -1,7 +1,7 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Dreeam <61569423+Dreeam-qwq@users.noreply.github.com>
 Date: Tue, 21 May 2024 21:31:53 +0800
-Subject: [PATCH] Rebrand to Luminol
+Subject: [PATCH] Rebrand to isotope
 
 
 diff --git a/src/main/java/io/papermc/paper/ServerBuildInfo.java b/src/main/java/io/papermc/paper/ServerBuildInfo.java
@@ -12,12 +12,12 @@ index 9df9d09aa477d4cd3c496ba0933c816df1ef0964..b8a5e4f02499e3a3c370d43f6bbb84ff
       */
      Key BRAND_PAPER_ID = Key.key("papermc", "paper");
  
-+    // Luminol start
++    // isotope start
 +    /**
-+     * The brand id for Luminol.
++     * The brand id for isotope.
 +     */
-+    Key BRAND_LUMINOL_ID = Key.key("luminolmc", "luminol");
-+    // Luminol end
++    Key BRAND_isotope_ID = Key.key("isotopemc", "isotope");
++    // isotope end
 +
      /**
       * Gets the {@code ServerBuildInfo}.

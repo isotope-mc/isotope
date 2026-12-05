@@ -1,4 +1,4 @@
-为Luminol贡献代码
+为isotope贡献代码
 ===========
 
 [English](./CONTRIBUTING_EN.md) | **中文**
@@ -25,9 +25,9 @@
 
 ## 了解补丁（Patches）
 
-Luminol 使用和 Folia 一样的补丁系统，并为了针对不同部分的修改分成了两个目录：
+isotope 使用和 Folia 一样的补丁系统，并为了针对不同部分的修改分成了两个目录：
 
-- `luminol-api` - 对 `Folia-API` / `Paper-API` / `Spigot-API` / `Bukkit` 进行的修改。
+- `isotope-api` - 对 `Folia-API` / `Paper-API` / `Spigot-API` / `Bukkit` 进行的修改。
 
 补丁系统是基于 git 的，你可以在这里了解 git 的基本内容: <https://git-scm.com/docs/gittutorial>
 
@@ -35,19 +35,19 @@ Luminol 使用和 Folia 一样的补丁系统，并为了针对不同部分的�
 
 1. 将你的仓库 clone 到本地；
 2. 在你的 IDE 或 终端 内执行 Gradle 的 `applyPatches` 任务，如果是在终端内，你可以执行 `./gradlew applyPatches`；
-3. 进入 `luminol-api` 文件夹进行修改。
+3. 进入 `isotope-api` 文件夹进行修改。
 
-顺便一提，`luminol-api` 并不是正常的 git 仓库：
+顺便一提，`isotope-api` 并不是正常的 git 仓库：
 
 - 在应用补丁前，基点将会指向未被更改的源码
 - 在基点后的每一个提交都是一个补丁
-- 只有在 Folia 最后一个提交后的提交才会被视为 luminol 补丁
+- 只有在 Folia 最后一个提交后的提交才会被视为 isotope 补丁
 
 ## 增加补丁
 
 按照以下步骤增加一个补丁是非常简单的：
 
-1. 对 `luminol-api` 进行修改；
+1. 对 `isotope-api` 进行修改；
 2. 使用 git 添加你的修改，比如 `git add .`；
 3. 使用 `git commit -m <提交信息>` 进行提交；
 4. 运行 Gradle 任务 `rebuildPatches` 将你的提交转化为一个补丁；

@@ -5,17 +5,17 @@ Subject: [PATCH] SparklyPaper Skip "MapItem#update()" if the map does not have
  the CraftMapRenderer present
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/optimizations/MapItemUpdateSkipConfig.java b/src/main/java/me/earthme/luminol/config/modules/optimizations/MapItemUpdateSkipConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/optimizations/MapItemUpdateSkipConfig.java b/src/main/java/me/earthme/isotope/config/modules/optimizations/MapItemUpdateSkipConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..6235ff18455a21695bdc2d65367558d3936a45c5
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/optimizations/MapItemUpdateSkipConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/optimizations/MapItemUpdateSkipConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.optimizations;
++package me.earthme.isotope.config.modules.optimizations;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class MapItemUpdateSkipConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled")
@@ -40,7 +40,7 @@ index 957396b145b1d1adf265f8b9aaeba052758f007a..6d0f67882885373b4772b9f747e68e49
                  }
  
 -                if (!mapItemSavedData.locked && (selected || entity instanceof Player && ((Player)entity).getOffhandItem() == stack)) {
-+                if (!mapItemSavedData.locked && (!me.earthme.luminol.config.modules.optimizations.MapItemUpdateSkipConfig.enabled || mapItemSavedData.mapView.getRenderers().stream().anyMatch(mapRenderer -> mapRenderer.getClass() == org.bukkit.craftbukkit.map.CraftMapRenderer.class)) && (selected || entity instanceof Player && ((Player)entity).getOffhandItem() == stack)) { // SparklyPaper - don't update maps if they don't have the CraftMapRenderer in the render list
++                if (!mapItemSavedData.locked && (!me.earthme.isotope.config.modules.optimizations.MapItemUpdateSkipConfig.enabled || mapItemSavedData.mapView.getRenderers().stream().anyMatch(mapRenderer -> mapRenderer.getClass() == org.bukkit.craftbukkit.map.CraftMapRenderer.class)) && (selected || entity instanceof Player && ((Player)entity).getOffhandItem() == stack)) { // SparklyPaper - don't update maps if they don't have the CraftMapRenderer in the render list
                      this.update(world, entity, mapItemSavedData);
                  }
                  } // Folia - region threading

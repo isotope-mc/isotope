@@ -12,7 +12,7 @@ index fc3d332aa1c1d469cedfe2aaa7102dcd78e25642..1ae61bc6603dd3ac290e3ead20416f9c
       */
  
      private void globalTick(final int tickCount) {
-+        me.earthme.luminol.utils.LuminolWatchDog.globalRegionHeartBeat(); //Luminol
++        me.earthme.isotope.utils.isotopeWatchDog.globalRegionHeartBeat(); //isotope
          /*
          if (false) {
              io.papermc.paper.threadedregions.ThreadedTicketLevelPropagator.main(null);
@@ -24,27 +24,27 @@ index 2ad25dd345ab42125d456f2b9cf67d8c4515c8b7..183fede965c3d227bbcc7e54781869e0
  
          @Override
          protected void tickRegion(final int tickCount, final long startTime, final long scheduledEnd) {
-+            me.earthme.luminol.utils.LuminolWatchDog.tickRegionHeartBeat(); //Luminol - Simple watchdog
++            me.earthme.isotope.utils.isotopeWatchDog.tickRegionHeartBeat(); //isotope - Simple watchdog
              final ca.spottedleaf.leafprofiler.RegionizedProfiler.Handle profiler = io.papermc.paper.threadedregions.TickRegionScheduler.getProfiler(); // Folia - profiler
              profiler.startTick(); try { // Folia - profiler
              MinecraftServer.getServer().tickServer(startTime, scheduledEnd, TimeUnit.MILLISECONDS.toMillis(10L), this.region);
 -            } finally { profiler.stopTick(); } // Folia - profiler
-+            } finally { profiler.stopTick();  me.earthme.luminol.utils.LuminolWatchDog.releaseTickRegion(); } // Folia - profiler //Luminol - Simple watchdog
++            } finally { profiler.stopTick();  me.earthme.isotope.utils.isotopeWatchDog.releaseTickRegion(); } // Folia - profiler //isotope - Simple watchdog
          }
  
          @Override
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/WatchdogConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/WatchdogConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/WatchdogConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/WatchdogConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..71d80b401470db777a86274d32f178bb2aa023d5
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/WatchdogConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/WatchdogConfig.java
 @@ -0,0 +1,27 @@
-+package me.earthme.luminol.config.modules.misc;
++package me.earthme.isotope.config.modules.misc;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.HotReloadUnsupported;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.HotReloadUnsupported;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class WatchdogConfig implements IConfigModule {
 +
@@ -66,19 +66,19 @@ index 0000000000000000000000000000000000000000..71d80b401470db777a86274d32f178bb
 +        return "watchdog";
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/utils/LuminolWatchDog.java b/src/main/java/me/earthme/luminol/utils/LuminolWatchDog.java
+diff --git a/src/main/java/me/earthme/isotope/utils/isotopeWatchDog.java b/src/main/java/me/earthme/isotope/utils/isotopeWatchDog.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..e19c6330a48cee402b1a999ca71cb2329d530356
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/utils/LuminolWatchDog.java
++++ b/src/main/java/me/earthme/isotope/utils/isotopeWatchDog.java
 @@ -0,0 +1,178 @@
-+package me.earthme.luminol.utils;
++package me.earthme.isotope.utils;
 +
 +import com.google.common.collect.Maps;
 +import io.papermc.paper.threadedregions.ThreadedRegionizer;
 +import io.papermc.paper.threadedregions.TickRegionScheduler;
 +import io.papermc.paper.util.StacktraceDeobfuscator;
-+import me.earthme.luminol.config.modules.misc.WatchdogConfig;
++import me.earthme.isotope.config.modules.misc.WatchdogConfig;
 +import net.minecraft.server.MinecraftServer;
 +import org.apache.commons.lang3.tuple.Pair;
 +import org.jetbrains.annotations.NotNull;
@@ -95,7 +95,7 @@ index 0000000000000000000000000000000000000000..e19c6330a48cee402b1a999ca71cb232
 +import java.util.concurrent.Executors;
 +import java.util.concurrent.TimeUnit;
 +
-+public class LuminolWatchDog {
++public class isotopeWatchDog {
 +    private static final Object keepaliveDataLock = new Object();
 +    private static Pair<Thread,Long> globalRegionLastKeepalive = null;
 +    private static final Map<Thread,Pair<ThreadedRegionizer.ThreadedRegion<?,?>,Long>> otherTickRegionKeepalive = Maps.newHashMap();
@@ -113,7 +113,7 @@ index 0000000000000000000000000000000000000000..e19c6330a48cee402b1a999ca71cb232
 +    }
 +
 +    private static void scheduleCheck(){
-+        checkTimer.execute(LuminolWatchDog::runCheck);
++        checkTimer.execute(isotopeWatchDog::runCheck);
 +    }
 +
 +    public static void stopTicking(){
@@ -259,7 +259,7 @@ index 3a6d567ee9db93606aec30255400dff4f9f87b05..14114e868d3547f2f2d4149312742d5e
      // Folia end - region threading
  
      public void stopServer() {
-+        me.earthme.luminol.utils.LuminolWatchDog.stopTicking(); // Luminol - Watchdog
++        me.earthme.isotope.utils.isotopeWatchDog.stopTicking(); // isotope - Watchdog
          // Folia start - region threading
          // halt scheduler
          // don't wait, we may be on a scheduler thread
@@ -267,7 +267,7 @@ index 3a6d567ee9db93606aec30255400dff4f9f87b05..14114e868d3547f2f2d4149312742d5e
              this.statusIcon = (ServerStatus.Favicon) this.loadStatusIcon().orElse(null); // CraftBukkit - decompile error
              this.status = this.buildServerStatus();
  
-+            me.earthme.luminol.utils.LuminolWatchDog.boot(); //Luminol - Simple watchdog
++            me.earthme.isotope.utils.isotopeWatchDog.boot(); //isotope - Simple watchdog
 +
              // Folia start - region threading
              if (true) {

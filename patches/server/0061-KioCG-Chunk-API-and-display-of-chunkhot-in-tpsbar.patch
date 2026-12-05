@@ -100,10 +100,10 @@ index 0000000000000000000000000000000000000000..53b4397997bc9b9b9d88e48304b37a25
 +        return total / ((long) TIMES_LENGTH * 20L);
 +    }
 +}
-diff --git a/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java b/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java b/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
 index aafb2f5052c7c8e5971a47308253badb3027093c..9fe7ac7ba83bbcc9a2a851a5cace47641323f4d2 100644
---- a/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
-+++ b/src/main/java/me/earthme/luminol/config/modules/misc/TpsBarConfig.java
+--- a/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/misc/TpsBarConfig.java
 @@ -12,11 +12,13 @@ public class TpsBarConfig implements IConfigModule {
      @ConfigInfo(baseName = "enabled")
      public static boolean tpsbarEnabled = false;
@@ -119,10 +119,10 @@ index aafb2f5052c7c8e5971a47308253badb3027093c..9fe7ac7ba83bbcc9a2a851a5cace4764
      @ConfigInfo(baseName = "update_interval_ticks")
      public static int updateInterval = 15;
  
-diff --git a/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
+diff --git a/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 index 3f1478dde900d671c4bfa43df80f629519cd602e..7abde30d420ff66026d1dee017c41bc23df22b26 100644
---- a/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
-+++ b/src/main/java/me/earthme/luminol/functions/GlobalServerTpsBar.java
+--- a/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
++++ b/src/main/java/me/earthme/isotope/functions/GlobalServerTpsBar.java
 @@ -139,7 +139,8 @@ public class GlobalServerTpsBar {
                  TpsBarConfig.tpsBarFormat,
                  Placeholder.component("tps",getTpsComponent(tps)),
@@ -253,7 +253,7 @@ index ea3cf67d65155d72a42e39bc45dd0546ae780670..0fa0f7dc32bae5c5c5d3426e28b8156b
 +++ b/src/main/java/net/minecraft/server/level/ServerPlayer.java
 @@ -352,6 +352,25 @@ public class ServerPlayer extends Player {
      public boolean handlingMoveEvent = false;
-     //Luminol end
+     //isotope end
  
 +    // KioCG start - ChunkHot
 +    private long nearbyChunkHot = 0;

@@ -12,7 +12,7 @@ index 531aa50f2c84e13358e8918bb0c15ea3cd036cb5..26183f979e24de369fd8f5e72a26a6a9
          private void onCreate() {
              this.regioniser.onRegionCreate(this);
              this.regioniser.callbacks.onRegionCreate(this);
-+            new me.earthme.luminol.api.events.TickRegionCreateEvent(this.id).callEvent(); //Luminol - Threaded regions API
++            new me.earthme.isotope.api.events.TickRegionCreateEvent(this.id).callEvent(); //isotope - Threaded regions API
          }
  
          private void onRemove(final boolean wasActive) {
@@ -20,7 +20,7 @@ index 531aa50f2c84e13358e8918bb0c15ea3cd036cb5..26183f979e24de369fd8f5e72a26a6a9
              }
              this.regioniser.callbacks.onRegionDestroy(this);
              this.regioniser.onRegionDestroy(this);
-+            new me.earthme.luminol.api.events.TickRegionRemoveEvent(this.id).callEvent(); //Luminol - Threaded regions API
++            new me.earthme.isotope.api.events.TickRegionRemoveEvent(this.id).callEvent(); //isotope - Threaded regions API
          }
  
          private final boolean hasNoAliveSections() {

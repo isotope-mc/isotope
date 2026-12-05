@@ -4,17 +4,17 @@ Date: Wed, 7 Feb 2024 00:53:03 +0000
 Subject: [PATCH] Add config for unsafe teleportation
 
 
-diff --git a/src/main/java/me/earthme/luminol/config/modules/fixes/UnsafeTeleportationConfig.java b/src/main/java/me/earthme/luminol/config/modules/fixes/UnsafeTeleportationConfig.java
+diff --git a/src/main/java/me/earthme/isotope/config/modules/fixes/UnsafeTeleportationConfig.java b/src/main/java/me/earthme/isotope/config/modules/fixes/UnsafeTeleportationConfig.java
 new file mode 100644
 index 0000000000000000000000000000000000000000..ea374875f529b30db17e8b8cb07b99a600b722dc
 --- /dev/null
-+++ b/src/main/java/me/earthme/luminol/config/modules/fixes/UnsafeTeleportationConfig.java
++++ b/src/main/java/me/earthme/isotope/config/modules/fixes/UnsafeTeleportationConfig.java
 @@ -0,0 +1,20 @@
-+package me.earthme.luminol.config.modules.fixes;
++package me.earthme.isotope.config.modules.fixes;
 +
-+import me.earthme.luminol.config.ConfigInfo;
-+import me.earthme.luminol.config.EnumConfigCategory;
-+import me.earthme.luminol.config.IConfigModule;
++import me.earthme.isotope.config.ConfigInfo;
++import me.earthme.isotope.config.EnumConfigCategory;
++import me.earthme.isotope.config.IConfigModule;
 +
 +public class UnsafeTeleportationConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "enabled", comments = "Allow non player entities enter end portals if enabled.If you want to use sand duping,please turn on this")
@@ -38,7 +38,7 @@ index fad6a7185e8e9ea160b47ec9da56d08af9df8396..bda387d022a0725074a2871424cfec97
  
      protected boolean tryEndPortal() {
          io.papermc.paper.util.TickThread.ensureTickThread(this, "Cannot portal entity async");
-+        if (me.earthme.luminol.config.modules.fixes.UnsafeTeleportationConfig.enabled && !(this instanceof Player)) return false; //Luminol - Unsafe teleportation
++        if (me.earthme.isotope.config.modules.fixes.UnsafeTeleportationConfig.enabled && !(this instanceof Player)) return false; //isotope - Unsafe teleportation
          BlockPos pos = this.portalBlock;
          ServerLevel world = this.portalWorld;
          this.portalBlock = null;
@@ -50,12 +50,12 @@ index aeac09f628bd04070fd302842c304a7dfd39b229..dcdb7199ce731b2899ebd847f7c2d66d
                  // return; // CraftBukkit - always fire event in case plugins wish to change it
              }
  
-+            //Luminol start - Unsafe teleportation
-+            if (me.earthme.luminol.config.modules.fixes.UnsafeTeleportationConfig.enabled && !(entity instanceof net.minecraft.world.entity.player.Player)){
++            //isotope start - Unsafe teleportation
++            if (me.earthme.isotope.config.modules.fixes.UnsafeTeleportationConfig.enabled && !(entity instanceof net.minecraft.world.entity.player.Player)){
 +                entity.endPortalLogicAsync();
 +                return;
 +            }
-+            //Luminol end - Unsafe teleportation
++            //isotope end - Unsafe teleportation
 +
              // Paper start - move all of this logic into portal tick
              entity.portalWorld = ((ServerLevel)world);

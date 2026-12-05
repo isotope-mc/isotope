@@ -7,8 +7,8 @@ pluginManagement {
     }
 }
 
-rootProject.name = "luminol"
-for (name in listOf("Luminol-API", "Luminol-Server")) {
+rootProject.name = "isotope"
+for (name in listOf("isotope-API", "isotope-Server")) {
     val projName = name.lowercase(Locale.ENGLISH)
     include(projName)
     findProject(":$projName")!!.projectDir = file(name)
