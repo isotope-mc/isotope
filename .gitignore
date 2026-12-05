@@ -35,4 +35,7 @@ run.log
 /isotope-server/src/assembly/
 /isotope-api/src/main/javadoc/
 
+# Patch-converted source residue inside minecraft-patches todo dirs
+/isotope-server/minecraft-patches/todo/*.java
+
 .idea/
