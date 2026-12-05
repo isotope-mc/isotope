@@ -5,35 +5,35 @@
   
   *Designed for survival and anarchy servers, providing optimizations, configurable vanilla features, and rich API support*
   
-  ![Created At](https://img.shields.io/github/created-at/fuzhulike/isotope?style=for-the-badge&color=blue)
-  [![License](https://img.shields.io/github/license/fuzhulike/isotope?style=for-the-badge&color=green)](LICENSE.md)
-  [![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=for-the-badge&color=orange)](https://github.com/fuzhulike/isotope/issues)
+  ![Created At](https://img.shields.io/github/created-at/isotope-mc/isotope?style=for-the-badge&color=blue)
+  [![License](https://img.shields.io/github/license/isotope-mc/isotope?style=for-the-badge&color=green)](LICENSE.md)
+  [![Issues](https://img.shields.io/github/issues/isotope-mc/isotope?style=for-the-badge&color=orange)](https://github.com/isotope-mc/isotope/issues)
   
-  ![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=for-the-badge&color=purple)
-  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=for-the-badge&color=yellow)
-  ![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=for-the-badge&color=red)
+  ![Commit Activity](https://img.shields.io/github/commit-activity/w/isotope-mc/isotope?style=for-the-badge&color=purple)
+  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/isotope-mc/isotope?style=for-the-badge&color=yellow)
+  ![GitHub all releases](https://img.shields.io/github/downloads/isotope-mc/isotope/total?style=for-the-badge&color=red)
   
-  ![Repo contributors](https://img.shields.io/github/contributors/fuzhulike/isotope?style=for-the-badge&color=brightgreen)
-  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/fuzhulike/isotope)
+  ![Repo contributors](https://img.shields.io/github/contributors/isotope-mc/isotope?style=for-the-badge&color=brightgreen)
+  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/isotope-mc/isotope)
   
   **English** | [中文](./README.md)
 </div>
 
 ---
 
-## ✨ Core Features
+## �?Core Features
 
 - 🔧 **Configurable Vanilla Features** - Flexibly adjust game mechanics to suit different server needs
 - 📊 **Tpsbar Support** - Real-time server performance monitoring
 - 🐛 **Folia Bug Fixes** - Targeted fixes for known Folia issues
 - 💾 **Multiple World Format Support** - Support for linear and b_linear (linear reimplementation) world formats
 - 🔌 **Extended API Support** - More API interfaces for plugin developers (ongoing development)
-- ⚡ **Performance Optimizations** - Optimized specifically for high-load survival and anarchy servers
+- �?**Performance Optimizations** - Optimized specifically for high-load survival and anarchy servers
 
 ## 📥 Download
 
 ### Stable Releases
-All release versions can be found on the [Releases](https://github.com/fuzhulike/isotope/releases) page.
+All release versions can be found on the [Releases](https://github.com/isotope-mc/isotope/releases) page.
 
 ### Development Builds
 If you want to experience the latest features, you can build it yourself following the steps below.
@@ -42,7 +42,7 @@ If you want to experience the latest features, you can build it yourself followi
 
 ```bash
 # Clone the project
-git clone https://github.com/fuzhulike/isotope.git
+git clone https://github.com/isotope-mc/isotope.git
 cd Isotope
 
 # Apply patches and build Paperclip JAR
@@ -100,8 +100,8 @@ dependencies {
 
 ### Get Help
 
-- 📋 [Submit Issues](https://github.com/fuzhulike/isotope/issues)
-- 💬 [GitHub Discussions](https://github.com/fuzhulike/isotope/discussions)
+- 📋 [Submit Issues](https://github.com/isotope-mc/isotope/issues)
+- 💬 [GitHub Discussions](https://github.com/isotope-mc/isotope/discussions)
 - 📖 [Project Documentation](./docs/)
 
 ## 🐛 Bug Reports
@@ -159,17 +159,17 @@ We welcome community contributions! For detailed contribution guidelines, please
 
 ---
 
-## ⭐ Give Us a Star!
+## �?Give Us a Star!
 
 > Every free ⭐Star you give is the motivation for our every step forward.
 
 ### Star History
 
-<a href="https://star-history.com/#fuzhulike/isotope&IsotopeMC/Lophine&Date">
+<a href="https://star-history.com/#isotope-mc/isotope&IsotopeMC/Lophine&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CIsotopeMC/Lophine&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CIsotopeMC/Lophine&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CIsotopeMC/Lophine&type=Date" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=isotope-mc/isotope%2CIsotopeMC/Lophine&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=isotope-mc/isotope%2CIsotopeMC/Lophine&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=isotope-mc/isotope%2CIsotopeMC/Lophine&type=Date" />
   </picture>
 </a>
 

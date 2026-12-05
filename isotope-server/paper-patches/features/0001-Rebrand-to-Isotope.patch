@@ -41,8 +41,8 @@ index 4d2936f6818c38e2844cba78ffad339e93ff29ab..a5f2e4454258886536251288c3694f58
      private static final int DISTANCE_UNKNOWN = -2;
 -    private static final String DOWNLOAD_PAGE = "https://papermc.io/downloads/folia"; // Folia
 -    private static final String REPOSITORY = "PaperMC/Folia"; // Folia
-+    private static final String DOWNLOAD_PAGE = "https://github.com/fuzhulike/isotope"; // Isotope
-+    private static final String REPOSITORY = "fuzhulike/isotope"; // Isotope
++    private static final String DOWNLOAD_PAGE = "https://github.com/isotope-mc/isotope"; // Isotope
++    private static final String REPOSITORY = "isotope-mc/isotope"; // Isotope
      private static final ServerBuildInfo BUILD_INFO = ServerBuildInfo.buildInfo();
      private static final String USER_AGENT = BUILD_INFO.brandName() + "/" + BUILD_INFO.asString(VERSION_SIMPLE) + " (https://papermc.io)";
      private static final Gson GSON = new Gson();
@@ -98,7 +98,7 @@ index 1ae6be6da9834168ac93c56007d63ec096f11762..1c1befaaa9dc670d930212d753603df6
                      logger.log(Level.SEVERE, "\t If this is the case, consider increasing timeout-time in spigot.yml but note that this will replace the crash with LARGE lag spikes");
 -                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Paper bug, please report this to https://github.com/PaperMC/Paper/issues");
 +                    logger.log(Level.SEVERE, "DO NOT REPORT THIS TO PAPER!");
-+                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Isotope bug, please report this to https://github.com/fuzhulike/isotope/issues");
++                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Isotope bug, please report this to https://github.com/isotope-mc/isotope/issues");
                      logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");
 -                    logger.log(Level.SEVERE, "Paper version: " + Bukkit.getServer().getVersion());
 +                    logger.log(Level.SEVERE, "Server version: " + Bukkit.getServer().getVersion());
@@ -1334,4 +1334,3 @@ z<m%aiR7>&U_W59BH!1$s)hu^KiQk_~Nm2)tAc$|ZFdYb<NY&qb#mE655Aw~~^i#1e
 z6u%_JPf0pz6P2D)tYWzcM_|bHdi0+5dM(Sy3E;w1I6RvvFjCXtN~4D|mdjRXG%7Jf
 zBq)Y_UrzM}lhm^PIRFB#2ma}vTKd{uO*4J<v*R!7ct=^;PH_YP&Km2{@s6tIv8N6D
 w|1kyt000000000000000000000001h-~8pj()Vetm;e9(07*qoM6N<$f(agZz5oCK
-
