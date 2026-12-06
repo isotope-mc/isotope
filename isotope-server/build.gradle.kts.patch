@@ -14,7 +14,7 @@
  dependencies {
      mache("io.papermc:mache:1.21.8+build.2")
 -    paperclip("io.papermc:paperclip:3.0.3")
-+    hyacinthusclip("moe.isotopemc:hyacinthusclip:+")
++    hyacinthusclip("moe.isotopemc:hyacinthusclip:${providers.gradleProperty("clipVersion").get()}")
      testRuntimeOnly("org.junit.platform:junit-platform-launcher")
  }
  
@@ -138,7 +138,7 @@
              "Build-Number" to (build ?: ""),
              "Build-Time" to buildTime.toString(),
              "Git-Branch" to gitBranch,
-@@ -395,7 +_,7 @@
+@@ -395,6 +_,6 @@
  }
  
  fill {
@@ -146,4 +146,3 @@
 +    project("isotope")
      versionFamily(paperweight.minecraftVersion.map { it.split(".", "-").takeWhile { part -> part.toIntOrNull() != null }.take(2).joinToString(".") })
      version(paperweight.minecraftVersion)
- 

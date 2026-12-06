@@ -3,7 +3,7 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     java // TODO java launcher tasks
-    id("moe.isotopemc.hyacinthusweight.patcher") version "+" // Automatically pulls the latest
+    id("moe.isotopemc.hyacinthusweight.patcher")
 }
 
 paperweight {
@@ -35,8 +35,7 @@ paperweight {
     }
 }
 
-val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/"
-val menthaMavenPublicUrl = "https://repo.menthamc.org/repository/maven-public/";
+val paperMavenPublicUrl = "https://repo.papermc.io/repository/maven-public/";
 
 subprojects {
     apply(plugin = "java-library")
@@ -52,7 +51,6 @@ subprojects {
         mavenLocal()
         mavenCentral()
         maven(paperMavenPublicUrl)
-        maven(menthaMavenPublicUrl)
     }
 
     dependencies {
@@ -84,12 +82,8 @@ subprojects {
 
     extensions.configure<PublishingExtension> {
         repositories {
-            maven("https://repo.menthamc.org/repository/maven-snapshots/") {
-                name = "MenthaMC"
-                credentials(PasswordCredentials::class) {
-                    username = System.getenv("PRIVATE_MAVEN_REPO_USERNAME")
-                    password = System.getenv("PRIVATE_MAVEN_REPO_PASSWORD")
-                }
+            maven(rootProject.layout.buildDirectory.dir("publish-repo")) {
+                name = "LocalPublish"
             }
         }
     }
