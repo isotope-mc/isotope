@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "moe.isotopemc.hyacinthusweight",
+    "module": "hyacinthusweight-userdev",
+    "version": "2.0.7",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "hyacinthusweight-userdev-2.0.7-sources.jar",
+          "url": "hyacinthusweight-userdev-2.0.7-sources.jar",
+          "size": 176439,
+          "sha512": "9e8d94d15b5ff601aebf8e1d895601d5895c882f303b62dacc7f3d6c89d1a2fb1ed8325aa6347bdb94514fdcef11a965a02ae7d0a3d974352a8aff4350f36e96",
+          "sha256": "0a6fb32abac18bded1baa3e5dec0f770104d7541c5c5a2f192e63ce8196c5709",
+          "sha1": "55c5b8c295fff0b8385f62d1fe9521791f03743d",
+          "md5": "4c370840dae2ddc00908070881970126"
+        }
+      ]
+    },
+    {
+      "name": "shadowRuntimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "shadowed",
+        "org.gradle.jvm.version": 17,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.plugin.api-version": "9.0.0",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "hyacinthusweight-userdev-2.0.7.jar",
+          "url": "hyacinthusweight-userdev-2.0.7.jar",
+          "size": 8553039,
+          "sha512": "45abc2c88c8753b032850e406438a38aa3e2f4ff2eef0a6b93e2fcaa7221c891fe1bf1f908fdc50f69c595bf8b72c54d4229a9d99500146c003effae78499c04",
+          "sha256": "d17b07f5418b28462675b902ae5d52f5a70f3d9f6b661efa9b66da938d84630d",
+          "sha1": "300eb858e1d28b5da5d4873a7d09070e6e4ebd6b",
+          "md5": "edcccbe1b19d8afe3ccc83a85d3e289a"
+        }
+      ]
+    },
+    {
+      "name": "javadocElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "javadoc",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "hyacinthusweight-userdev-2.0.7-javadoc.jar",
+          "url": "hyacinthusweight-userdev-2.0.7-javadoc.jar",
+          "size": 261,
+          "sha512": "1487e5a20c9e4d74f298e07c42e96a61be11b7a768c3fbc199ee138cd68e1fc2267d1cfe3f11f288acc05df755315344d052cc5f6f751f126ab4fe1caa5125ea",
+          "sha256": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3",
+          "sha1": "2ad14aed781c4a73ed4dbb421966d408a0a06686",
+          "md5": "f43436d6bec321290f6af228ad602604"
+        }
+      ]
+    }
+  ]
+}

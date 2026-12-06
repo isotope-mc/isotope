@@ -1,0 +1,60 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "moe.isotopemc",
+    "module": "hyacinthusclip",
+    "version": "3.0.15",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.2.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "hyacinthusclip-3.0.15.jar",
+          "url": "hyacinthusclip-3.0.15.jar",
+          "size": 3026546,
+          "sha512": "697fd3c5b27a1c44bf080dd88c9b61a00855b88a9ba3c7aad105871dfe66d1d4b495ccf383b05b72b3e658feb12fb14185b595380568c924cbea5a2fd8fc094b",
+          "sha256": "ceff84aff9dcb8bad46d8632dcef752e7b29d6e962993738688af31cd484b232",
+          "sha1": "e65563c6e13a6d98f3a9e770d97405d63cd1a614",
+          "md5": "78f5134e3e45749a5bb57e28fcb3f911"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 21,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "hyacinthusclip-3.0.15.jar",
+          "url": "hyacinthusclip-3.0.15.jar",
+          "size": 3026546,
+          "sha512": "697fd3c5b27a1c44bf080dd88c9b61a00855b88a9ba3c7aad105871dfe66d1d4b495ccf383b05b72b3e658feb12fb14185b595380568c924cbea5a2fd8fc094b",
+          "sha256": "ceff84aff9dcb8bad46d8632dcef752e7b29d6e962993738688af31cd484b232",
+          "sha1": "e65563c6e13a6d98f3a9e770d97405d63cd1a614",
+          "md5": "78f5134e3e45749a5bb57e28fcb3f911"
+        }
+      ]
+    }
+  ]
+}
