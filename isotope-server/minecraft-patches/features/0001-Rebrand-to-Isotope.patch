@@ -12367,3 +12367,1993 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +        }
 +    }
 +}
+diff --git a/abomination/IRegionFile.java b/abomination/IRegionFile.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..52d72f0c7e08781d801002078d1d3982d95ac3ee
+--- /dev/null
++++ b/abomination/IRegionFile.java
+@@ -0,0 +1,43 @@
++package abomination;
++
++import ca.spottedleaf.moonrise.patches.chunk_system.storage.ChunkSystemRegionFile;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.world.level.ChunkPos;
++
++import java.io.DataInputStream;
++import java.io.DataOutputStream;
++import java.io.IOException;
++import java.nio.ByteBuffer;
++import java.nio.file.Path;
++
++public interface IRegionFile extends ChunkSystemRegionFile, AutoCloseable {
++    Path getPath();
++
++    DataInputStream getChunkDataInputStream(ChunkPos pos) throws IOException;
++
++    boolean doesChunkExist(ChunkPos pos) throws Exception;
++
++    DataOutputStream getChunkDataOutputStream(ChunkPos pos) throws IOException;
++
++    void flush() throws IOException;
++
++    void clear(ChunkPos pos) throws IOException;
++
++    boolean hasChunk(ChunkPos pos);
++
++    void close() throws IOException;
++
++    void write(ChunkPos pos, ByteBuffer buf) throws IOException;
++
++    CompoundTag getOversizedData(int x, int z) throws IOException;
++
++    boolean isOversized(int x, int z);
++
++    boolean recalculateHeader() throws IOException;
++
++    void setOversized(int x, int z, boolean oversized) throws IOException;
++
++    default int getRecalculateCount() {
++        return 0;
++    } // Luminol - Configurable region file format
++}
+diff --git a/abomination/LinearRegionFile.java b/abomination/LinearRegionFile.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..f83d0e4425223586255f200e5b93b9f62d4e3170
+--- /dev/null
++++ b/abomination/LinearRegionFile.java
+@@ -0,0 +1,620 @@
++package abomination;
++
++import ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO;
++import com.github.luben.zstd.ZstdInputStream;
++import com.github.luben.zstd.ZstdOutputStream;
++import com.mojang.logging.LogUtils;
++import net.jpountz.lz4.LZ4Compressor;
++import net.jpountz.lz4.LZ4Factory;
++import net.jpountz.lz4.LZ4FastDecompressor;
++import net.minecraft.nbt.CompoundTag;
++import net.minecraft.world.level.ChunkPos;
++import net.minecraft.world.level.chunk.storage.RegionFileVersion;
++import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
++import net.openhft.hashing.LongHashFunction;
++import org.slf4j.Logger;
++
++import javax.annotation.Nullable;
++import java.io.*;
++import java.nio.ByteBuffer;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.StandardCopyOption;
++import java.util.concurrent.TimeUnit;
++import java.util.concurrent.locks.LockSupport;
++import java.util.concurrent.locks.ReentrantLock;
++
++// LinearRegionFile_implementation_version_0_5byXymb
++// Just gonna use this string to inform other forks about updates ;-)
++public class LinearRegionFile implements IRegionFile {
++    private static final long SUPERBLOCK = 0xc3ff13183cca9d9aL;
++    private static final byte VERSION = 3;
++    private static final int HEADER_SIZE = 27;
++    private static final int FOOTER_SIZE = 8;
++    private static final Logger LOGGER = LogUtils.getLogger();
++
++    private byte[][] bucketBuffers;
++    private final byte[][] buffer = new byte[1024][];
++    private final int[] bufferUncompressedSize = new int[1024];
++
++    private final long[] chunkTimestamps = new long[1024];
++    private final Object markedToSaveLock = new Object();
++
++    private final LZ4Compressor compressor;
++    private final LZ4FastDecompressor decompressor;
++
++    private boolean markedToSave = false;
++    private boolean close = false;
++
++    public final ReentrantLock fileLock = new ReentrantLock(true);
++    public Path regionFile;
++
++    private final int compressionLevel;
++    private int gridSize = 8;
++    private int bucketSize = 4;
++    private final Thread bindThread;
++
++    public Path getRegionFile() {
++        return this.regionFile;
++    }
++
++    public ReentrantLock getFileLock() {
++        return this.fileLock;
++    }
++
++    private int chunkToBucketIdx(int chunkX, int chunkZ) {
++        int bx = chunkX / bucketSize, bz = chunkZ / bucketSize;
++        return bx * gridSize + bz;
++    }
++
++    private void openBucket(int chunkX, int chunkZ) {
++        chunkX = Math.floorMod(chunkX, 32);
++        chunkZ = Math.floorMod(chunkZ, 32);
++        int idx = chunkToBucketIdx(chunkX, chunkZ);
++
++        if (bucketBuffers == null) return;
++        if (bucketBuffers[idx] != null) {
++            try {
++                ByteArrayInputStream bucketByteStream = new ByteArrayInputStream(bucketBuffers[idx]);
++                ZstdInputStream zstdStream = new ZstdInputStream(bucketByteStream);
++                ByteBuffer bucketBuffer = ByteBuffer.wrap(zstdStream.readAllBytes());
++
++                int bx = chunkX / bucketSize, bz = chunkZ / bucketSize;
++
++                for (int cx = 0; cx < 32 / gridSize; cx++) {
++                    for (int cz = 0; cz < 32 / gridSize; cz++) {
++                        int chunkIndex = (bx * (32 / gridSize) + cx) + (bz * (32 / gridSize) + cz) * 32;
++
++                        int chunkSize = bucketBuffer.getInt();
++                        long timestamp = bucketBuffer.getLong();
++                        this.chunkTimestamps[chunkIndex] = timestamp;
++
++                        if (chunkSize > 0) {
++                            byte[] chunkData = new byte[chunkSize - 8];
++                            bucketBuffer.get(chunkData);
++
++                            int maxCompressedLength = this.compressor.maxCompressedLength(chunkData.length);
++                            byte[] compressed = new byte[maxCompressedLength];
++                            int compressedLength = this.compressor.compress(chunkData, 0, chunkData.length, compressed, 0, maxCompressedLength);
++                            byte[] finalCompressed = new byte[compressedLength];
++                            System.arraycopy(compressed, 0, finalCompressed, 0, compressedLength);
++
++                            // TODO: Optimization - return the requested chunk immediately to save on one LZ4 decompression
++                            this.buffer[chunkIndex] = finalCompressed;
++                            this.bufferUncompressedSize[chunkIndex] = chunkData.length;
++                        }
++                    }
++                }
++            } catch (IOException ex) {
++                throw new RuntimeException("Region file corrupted: " + regionFile + " bucket: " + idx);
++                // TODO: Make sure the server crashes instead of corrupting the world
++            }
++            bucketBuffers[idx] = null;
++        }
++    }
++
++    public boolean regionFileOpen = false;
++
++    private synchronized void openRegionFile() {
++        if (regionFileOpen) return;
++        regionFileOpen = true;
++
++        File regionFile = new File(this.regionFile.toString());
++
++        if (!regionFile.canRead()) {
++            this.bindThread.start();
++            return;
++        }
++
++        try {
++            byte[] fileContent = Files.readAllBytes(this.regionFile);
++            ByteBuffer buffer = ByteBuffer.wrap(fileContent);
++
++            long superBlock = buffer.getLong();
++            if (superBlock != SUPERBLOCK)
++                throw new RuntimeException("Invalid superblock: " + superBlock + " file " + this.regionFile);
++
++            byte version = buffer.get();
++            if (version == 1 || version == 2) {
++                parseLinearV1(buffer);
++            } else if (version == 3) {
++                parseLinearV2(buffer);
++            } else {
++                throw new RuntimeException("Invalid version: " + version + " file " + this.regionFile);
++            }
++
++            this.bindThread.start();
++        } catch (IOException e) {
++            throw new RuntimeException("Failed to open region file " + this.regionFile, e);
++        }
++    }
++
++    private void parseLinearV1(ByteBuffer buffer) throws IOException {
++        final int HEADER_SIZE = 32;
++        final int FOOTER_SIZE = 8;
++
++        // Skip newestTimestamp (Long) + Compression level (Byte) + Chunk count (Short): Unused.
++        buffer.position(buffer.position() + 11);
++
++        int dataCount = buffer.getInt();
++        long fileLength = this.regionFile.toFile().length();
++        if (fileLength != HEADER_SIZE + dataCount + FOOTER_SIZE) {
++            throw new IOException("Invalid file length: " + this.regionFile + " " + fileLength + " " + (HEADER_SIZE + dataCount + FOOTER_SIZE));
++        }
++
++        buffer.position(buffer.position() + 8); // Skip data hash (Long): Unused.
++
++        byte[] rawCompressed = new byte[dataCount];
++        buffer.get(rawCompressed);
++
++        ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(rawCompressed);
++        ZstdInputStream zstdInputStream = new ZstdInputStream(byteArrayInputStream);
++        ByteBuffer decompressedBuffer = ByteBuffer.wrap(zstdInputStream.readAllBytes());
++
++        int[] starts = new int[1024];
++        for (int i = 0; i < 1024; i++) {
++            starts[i] = decompressedBuffer.getInt();
++            decompressedBuffer.getInt(); // Skip timestamps (Int): Unused.
++        }
++
++        for (int i = 0; i < 1024; i++) {
++            if (starts[i] > 0) {
++                int size = starts[i];
++                byte[] chunkData = new byte[size];
++                decompressedBuffer.get(chunkData);
++
++                int maxCompressedLength = this.compressor.maxCompressedLength(size);
++                byte[] compressed = new byte[maxCompressedLength];
++                int compressedLength = this.compressor.compress(chunkData, 0, size, compressed, 0, maxCompressedLength);
++                byte[] finalCompressed = new byte[compressedLength];
++                System.arraycopy(compressed, 0, finalCompressed, 0, compressedLength);
++
++                this.buffer[i] = finalCompressed;
++                this.bufferUncompressedSize[i] = size;
++                this.chunkTimestamps[i] = getTimestamp(); // Use current timestamp as we don't have the original
++            }
++        }
++    }
++
++    private void parseLinearV2(ByteBuffer buffer) throws IOException {
++        buffer.getLong(); // Skip newestTimestamp (Long)
++        gridSize = buffer.get();
++        if (gridSize != 1 && gridSize != 2 && gridSize != 4 && gridSize != 8 && gridSize != 16 && gridSize != 32)
++            throw new RuntimeException("Invalid grid size: " + gridSize + " file " + this.regionFile);
++        bucketSize = 32 / gridSize;
++
++        buffer.getInt(); // Skip region_x (Int)
++        buffer.getInt(); // Skip region_z (Int)
++
++        boolean[] chunkExistenceBitmap = deserializeExistenceBitmap(buffer);
++
++        while (true) {
++            byte featureNameLength = buffer.get();
++            if (featureNameLength == 0) break;
++            byte[] featureNameBytes = new byte[featureNameLength];
++            buffer.get(featureNameBytes);
++            String featureName = new String(featureNameBytes);
++            int featureValue = buffer.getInt();
++            // System.out.println("NBT Feature: " + featureName + " = " + featureValue);
++        }
++
++        int[] bucketSizes = new int[gridSize * gridSize];
++        byte[] bucketCompressionLevels = new byte[gridSize * gridSize];
++        long[] bucketHashes = new long[gridSize * gridSize];
++        for (int i = 0; i < gridSize * gridSize; i++) {
++            bucketSizes[i] = buffer.getInt();
++            bucketCompressionLevels[i] = buffer.get();
++            bucketHashes[i] = buffer.getLong();
++        }
++
++        bucketBuffers = new byte[gridSize * gridSize][];
++        for (int i = 0; i < gridSize * gridSize; i++) {
++            if (bucketSizes[i] > 0) {
++                bucketBuffers[i] = new byte[bucketSizes[i]];
++                buffer.get(bucketBuffers[i]);
++                long rawHash = LongHashFunction.xx().hashBytes(bucketBuffers[i]);
++                if (rawHash != bucketHashes[i]) throw new IOException("Region file hash incorrect " + this.regionFile);
++            }
++        }
++
++        long footerSuperBlock = buffer.getLong();
++        if (footerSuperBlock != SUPERBLOCK)
++            throw new IOException("Footer superblock invalid " + this.regionFile);
++    }
++
++    public LinearRegionFile(RegionStorageInfo storageKey, Path directory, Path path, boolean dsync, int compressionLevel) throws IOException {
++        this(storageKey, directory, path, RegionFileVersion.getCompressionFormat(), dsync, compressionLevel);
++    }
++
++    public LinearRegionFile(RegionStorageInfo storageKey, Path path, Path directory, RegionFileVersion compressionFormat, boolean dsync, int compressionLevel) throws IOException {
++        Runnable flushCheck = () -> {
++            while (!close) {
++                synchronized (saveLock) {
++                    if (markedToSave && activeSaveThreads < SAVE_THREAD_MAX_COUNT) {
++                        activeSaveThreads++;
++                        Runnable flushOperation = () -> {
++                            try {
++                                flush();
++                            } catch (IOException ex) {
++                                LOGGER.error("Region file {} flush failed", this.regionFile.toAbsolutePath(), ex);
++                            } finally {
++                                synchronized (saveLock) {
++                                    activeSaveThreads--;
++                                }
++                            }
++                        };
++
++                        Thread saveThread = USE_VIRTUAL_THREAD ?
++                                Thread.ofVirtual().name("Linear IO - " + LinearRegionFile.this.hashCode()).unstarted(flushOperation) :
++                                Thread.ofPlatform().name("Linear IO - " + LinearRegionFile.this.hashCode()).unstarted(flushOperation);
++                        saveThread.setPriority(Thread.NORM_PRIORITY - 3);
++                        saveThread.start();
++                    }
++                }
++                LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(SAVE_DELAY_MS));
++            }
++        };
++        this.bindThread = USE_VIRTUAL_THREAD ? Thread.ofVirtual().unstarted(flushCheck) : Thread.ofPlatform().unstarted(flushCheck);
++        this.bindThread.setName("Linear IO Schedule - " + this.hashCode());
++        this.regionFile = path;
++        this.compressionLevel = compressionLevel;
++
++        this.compressor = LZ4Factory.fastestInstance().fastCompressor();
++        this.decompressor = LZ4Factory.fastestInstance().fastDecompressor();
++    }
++
++    private synchronized void markToSave() {
++        synchronized (markedToSaveLock) {
++            markedToSave = true;
++        }
++    }
++
++    private synchronized boolean isMarkedToSave() {
++        synchronized (markedToSaveLock) {
++            if (markedToSave) {
++                markedToSave = false;
++                return true;
++            }
++            return false;
++        }
++    }
++
++    public static int SAVE_THREAD_MAX_COUNT = 6;
++    public static int SAVE_DELAY_MS = 100;
++    public static boolean USE_VIRTUAL_THREAD = true;
++    private static final Object saveLock = new Object();
++    private static int activeSaveThreads = 0;
++
++    /*public void run() {
++        while (!close) {
++            synchronized (saveLock) {
++                if (markedToSave && activeSaveThreads < SAVE_THREAD_MAX_COUNT) {
++                    activeSaveThreads++;
++                    Thread saveThread = new Thread(() -> {
++                        try {
++                            flush();
++                        } catch (IOException ex) {
++                            LOGGER.error("Region file " + this.regionFile.toAbsolutePath() + " flush failed", ex);
++                        } finally {
++                            synchronized (saveLock) {
++                                activeSaveThreads--;
++                            }
++                        }
++                    }, "RegionFileFlush");
++                    saveThread.setPriority(Thread.NORM_PRIORITY - 3);
++                    saveThread.start();
++                }
++            }
++            LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(SAVE_DELAY_MS));
++        }
++    }*/
++
++    public synchronized boolean doesChunkExist(ChunkPos pos) throws Exception {
++        openRegionFile();
++        throw new Exception("doesChunkExist is a stub");
++    }
++
++    public synchronized void flush() throws IOException {
++        if (!isMarkedToSave()) return;
++
++        openRegionFile();
++
++        long timestamp = getTimestamp();
++
++        long writeStart = System.nanoTime();
++        File tempFile = new File(regionFile.toString() + ".tmp");
++        FileOutputStream fileStream = new FileOutputStream(tempFile);
++        DataOutputStream dataStream = new DataOutputStream(fileStream);
++
++        dataStream.writeLong(SUPERBLOCK);
++        dataStream.writeByte(VERSION);
++        dataStream.writeLong(timestamp);
++        dataStream.writeByte(gridSize);
++
++        String fileName = regionFile.getFileName().toString();
++        String[] parts = fileName.split("\\.");
++        int regionX = 0;
++        int regionZ = 0;
++        try {
++            if (parts.length >= 4) {
++                regionX = Integer.parseInt(parts[1]);
++                regionZ = Integer.parseInt(parts[2]);
++            } else {
++                LOGGER.warn("Unexpected file name format: " + fileName);
++            }
++        } catch (NumberFormatException e) {
++            LOGGER.error("Failed to parse region coordinates from file name: " + fileName, e);
++        }
++
++        dataStream.writeInt(regionX);
++        dataStream.writeInt(regionZ);
++
++        boolean[] chunkExistenceBitmap = new boolean[1024];
++        for (int i = 0; i < 1024; i++) {
++            chunkExistenceBitmap[i] = (this.bufferUncompressedSize[i] > 0);
++        }
++        writeSerializedExistenceBitmap(dataStream, chunkExistenceBitmap);
++
++        writeNBTFeatures(dataStream);
++
++        int bucketMisses = 0;
++        byte[][] buckets = new byte[gridSize * gridSize][];
++        for (int bx = 0; bx < gridSize; bx++) {
++            for (int bz = 0; bz < gridSize; bz++) {
++                if (bucketBuffers != null && bucketBuffers[bx * gridSize + bz] != null) {
++                    buckets[bx * gridSize + bz] = bucketBuffers[bx * gridSize + bz];
++                    continue;
++                }
++                bucketMisses++;
++
++                ByteArrayOutputStream bucketStream = new ByteArrayOutputStream();
++                ZstdOutputStream zstdStream = new ZstdOutputStream(bucketStream, this.compressionLevel);
++                DataOutputStream bucketDataStream = new DataOutputStream(zstdStream);
++
++                boolean hasData = false;
++                for (int cx = 0; cx < 32 / gridSize; cx++) {
++                    for (int cz = 0; cz < 32 / gridSize; cz++) {
++                        int chunkIndex = (bx * 32 / gridSize + cx) + (bz * 32 / gridSize + cz) * 32;
++                        if (this.bufferUncompressedSize[chunkIndex] > 0) {
++                            hasData = true;
++                            byte[] chunkData = new byte[this.bufferUncompressedSize[chunkIndex]];
++                            this.decompressor.decompress(this.buffer[chunkIndex], 0, chunkData, 0, this.bufferUncompressedSize[chunkIndex]);
++                            bucketDataStream.writeInt(chunkData.length + 8);
++                            bucketDataStream.writeLong(this.chunkTimestamps[chunkIndex]);
++                            bucketDataStream.write(chunkData);
++                        } else {
++                            bucketDataStream.writeInt(0);
++                            bucketDataStream.writeLong(this.chunkTimestamps[chunkIndex]);
++                        }
++                    }
++                }
++                bucketDataStream.close();
++
++                if (hasData) {
++                    buckets[bx * gridSize + bz] = bucketStream.toByteArray();
++                }
++            }
++        }
++
++        for (int i = 0; i < gridSize * gridSize; i++) {
++            dataStream.writeInt(buckets[i] != null ? buckets[i].length : 0);
++            dataStream.writeByte(this.compressionLevel);
++            long rawHash = 0;
++            if (buckets[i] != null) {
++                rawHash = LongHashFunction.xx().hashBytes(buckets[i]);
++            }
++            dataStream.writeLong(rawHash);
++        }
++
++        for (int i = 0; i < gridSize * gridSize; i++) {
++            if (buckets[i] != null) {
++                dataStream.write(buckets[i]);
++            }
++        }
++
++        dataStream.writeLong(SUPERBLOCK);
++
++        dataStream.flush();
++        fileStream.getFD().sync();
++        fileStream.getChannel().force(true); // Ensure atomicity on Btrfs
++        dataStream.close();
++
++        fileStream.close();
++        Files.move(tempFile.toPath(), this.regionFile, StandardCopyOption.REPLACE_EXISTING);
++//System.out.println("writeStart REGION FILE FLUSH " + (System.nanoTime() - writeStart) + " misses: " + bucketMisses);
++    }
++
++    private void writeNBTFeatures(DataOutputStream dataStream) throws IOException {
++        // writeNBTFeature(dataStream, "example", 1);
++        dataStream.writeByte(0); // End of NBT features
++    }
++
++    private void writeNBTFeature(DataOutputStream dataStream, String featureName, int featureValue) throws IOException {
++        byte[] featureNameBytes = featureName.getBytes();
++        dataStream.writeByte(featureNameBytes.length);
++        dataStream.write(featureNameBytes);
++        dataStream.writeInt(featureValue);
++    }
++
++    public static final int MAX_CHUNK_SIZE = 500 * 1024 * 1024; // Abomination - prevent chunk dupe
++
++    public synchronized void write(ChunkPos pos, ByteBuffer buffer) {
++        openRegionFile();
++        openBucket(pos.x, pos.z);
++        try {
++            byte[] b = toByteArray(new ByteArrayInputStream(buffer.array()));
++            int uncompressedSize = b.length;
++
++            if (uncompressedSize > MAX_CHUNK_SIZE) {
++                LOGGER.error("Chunk dupe attempt " + this.regionFile);
++                clear(pos);
++            } else {
++                int maxCompressedLength = this.compressor.maxCompressedLength(b.length);
++                byte[] compressed = new byte[maxCompressedLength];
++                int compressedLength = this.compressor.compress(b, 0, b.length, compressed, 0, maxCompressedLength);
++                b = new byte[compressedLength];
++                System.arraycopy(compressed, 0, b, 0, compressedLength);
++
++                int index = getChunkIndex(pos.x, pos.z);
++                this.buffer[index] = b;
++                this.chunkTimestamps[index] = getTimestamp();
++                this.bufferUncompressedSize[getChunkIndex(pos.x, pos.z)] = uncompressedSize;
++            }
++        } catch (IOException e) {
++            LOGGER.error("Chunk write IOException " + e + " " + this.regionFile);
++        }
++        markToSave();
++    }
++
++    public DataOutputStream getChunkDataOutputStream(ChunkPos pos) {
++        openRegionFile();
++        openBucket(pos.x, pos.z);
++        return new DataOutputStream(new BufferedOutputStream(new LinearRegionFile.ChunkBuffer(pos)));
++    }
++
++    @Override
++    public MoonriseRegionFileIO.RegionDataController.WriteData moonrise$startWrite(CompoundTag data, ChunkPos pos) throws IOException {
++        final DataOutputStream out = this.getChunkDataOutputStream(pos);
++
++        return new ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.RegionDataController.WriteData(
++                data, ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.RegionDataController.WriteData.WriteResult.WRITE,
++                out, regionFile -> out.close()
++        );
++    }
++
++    private class ChunkBuffer extends ByteArrayOutputStream {
++
++        private final ChunkPos pos;
++
++        public ChunkBuffer(ChunkPos chunkcoordintpair) {
++            super();
++            this.pos = chunkcoordintpair;
++        }
++
++        public void close() throws IOException {
++            ByteBuffer bytebuffer = ByteBuffer.wrap(this.buf, 0, this.count);
++            LinearRegionFile.this.write(this.pos, bytebuffer);
++        }
++    }
++
++    private byte[] toByteArray(InputStream in) throws IOException {
++        ByteArrayOutputStream out = new ByteArrayOutputStream();
++        byte[] tempBuffer = new byte[4096];
++
++        int length;
++        while ((length = in.read(tempBuffer)) >= 0) {
++            out.write(tempBuffer, 0, length);
++        }
++
++        return out.toByteArray();
++    }
++
++    @Nullable
++    public synchronized DataInputStream getChunkDataInputStream(ChunkPos pos) {
++        openRegionFile();
++        openBucket(pos.x, pos.z);
++
++        if (this.bufferUncompressedSize[getChunkIndex(pos.x, pos.z)] != 0) {
++            byte[] content = new byte[bufferUncompressedSize[getChunkIndex(pos.x, pos.z)]];
++            this.decompressor.decompress(this.buffer[getChunkIndex(pos.x, pos.z)], 0, content, 0, bufferUncompressedSize[getChunkIndex(pos.x, pos.z)]);
++            return new DataInputStream(new ByteArrayInputStream(content));
++        }
++        return null;
++    }
++
++    public synchronized void clear(ChunkPos pos) {
++        openRegionFile();
++        openBucket(pos.x, pos.z);
++        int i = getChunkIndex(pos.x, pos.z);
++        this.buffer[i] = null;
++        this.bufferUncompressedSize[i] = 0;
++        this.chunkTimestamps[i] = 0;
++        markToSave();
++    }
++
++    public synchronized boolean hasChunk(ChunkPos pos) {
++        openRegionFile();
++        openBucket(pos.x, pos.z);
++        return this.bufferUncompressedSize[getChunkIndex(pos.x, pos.z)] > 0;
++    }
++
++    public synchronized void close() throws IOException {
++        openRegionFile();
++        close = true;
++        try {
++            flush();
++        } catch (IOException e) {
++            throw new IOException("Region flush IOException " + e + " " + this.regionFile);
++        }
++    }
++
++    private static int getChunkIndex(int x, int z) {
++        return (x & 31) + ((z & 31) << 5);
++    }
++
++    private static int getTimestamp() {
++        return (int) (System.currentTimeMillis() / 1000L);
++    }
++
++    public boolean recalculateHeader() {
++        return false;
++    }
++
++    public void setOversized(int x, int z, boolean something) {
++    }
++
++    public CompoundTag getOversizedData(int x, int z) throws IOException {
++        throw new IOException("getOversizedData is a stub " + this.regionFile);
++    }
++
++    public boolean isOversized(int x, int z) {
++        return false;
++    }
++
++    public Path getPath() {
++        return this.regionFile;
++    }
++
++    private boolean[] deserializeExistenceBitmap(ByteBuffer buffer) {
++        boolean[] result = new boolean[1024];
++        for (int i = 0; i < 128; i++) {
++            byte b = buffer.get();
++            for (int j = 0; j < 8; j++) {
++                result[i * 8 + j] = ((b >> (7 - j)) & 1) == 1;
++            }
++        }
++        return result;
++    }
++
++    private void writeSerializedExistenceBitmap(DataOutputStream out, boolean[] bitmap) throws IOException {
++        for (int i = 0; i < 128; i++) {
++            byte b = 0;
++            for (int j = 0; j < 8; j++) {
++                if (bitmap[i * 8 + j]) {
++                    b |= (1 << (7 - j));
++                }
++            }
++            out.writeByte(b);
++        }
++    }
++}
+diff --git a/com/kiocg/ChunkHot.java b/com/kiocg/ChunkHot.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..387bdafe0325004757edb391cd3b291238f3e203
+--- /dev/null
++++ b/com/kiocg/ChunkHot.java
+@@ -0,0 +1,90 @@
++package com.kiocg;
++
++import java.util.Arrays;
++
++public class ChunkHot {
++    // 热度统计总区间数量
++    private static final int TIMES_LENGTH = 10;
++    // 当前统计区间下标
++    private int index = -1;
++
++    // 热度统计区间
++    private final long[] times = new long[TIMES_LENGTH];
++    // 存放临时的区间数值
++    // 用于修正正在统计的当前区间热度没有计入总值的问题
++    private long temp;
++    // 所有区间的热度总值
++    private long total;
++
++    // 用于每个具体统计的计算
++    private long nanos;
++    // 当前统计是否进行中
++    private volatile boolean started = false;
++
++    /**
++     * 更新区间下标
++     */
++    public void nextTick() {
++        this.index = ++this.index % TIMES_LENGTH;
++    }
++
++    /**
++     * 开始统计一个新区间
++     */
++    public void start() {
++        started = true;
++        temp = times[this.index];
++        times[this.index] = 0L;
++    }
++
++    public boolean isStarted() {
++        return this.started;
++    }
++
++    /**
++     * 结束当前区间的统计
++     * 将统计值更新入热度总值
++     */
++    public void stop() {
++        started = false;
++        total -= temp;
++        total += times[this.index];
++    }
++
++    /**
++     * 开始一个具体统计
++     */
++    public void startTicking() {
++        if (!started) return;
++        nanos = System.nanoTime();
++    }
++
++    /**
++     * 结束一个具体统计
++     * 将统计值计入当前热度区间
++     */
++    public void stopTickingAndCount() {
++        if (!started) return;
++        // 定义一个具体统计的最大值为 1,000,000
++        // 有时候某个具体统计的计算值会在某1刻飙升，可能是由于保存数据到磁盘？
++        times[this.index] += Math.min(System.nanoTime() - nanos, 1000000L);
++    }
++
++    /**
++     * 清空统计 (当区块卸载时)
++     */
++    public void clear() {
++        started = false;
++        Arrays.fill(times, 0L);
++        temp = 0L;
++        total = 0L;
++        nanos = 0L;
++    }
++
++    /**
++     * @return 获取区块热度平均值
++     */
++    public long getAverage() {
++        return total / ((long) TIMES_LENGTH * 20L);
++    }
++}
+diff --git a/dev/kaiijumc/kaiiju/KaiijuEntityLimits.java b/dev/kaiijumc/kaiiju/KaiijuEntityLimits.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..cca144dddfb3889a37d2668c11f6b53cb90eb9a1
+--- /dev/null
++++ b/dev/kaiijumc/kaiiju/KaiijuEntityLimits.java
+@@ -0,0 +1,158 @@
++/*
++ * This file is part of Kaiiju (https://github.com/KaiijuMC/Kaiiju)
++ *
++ * Kaiiju is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU Lesser General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * Kaiiju is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with Kaiiju. If not, see <https://www.gnu.org/licenses/>.
++ */
++
++package dev.kaiijumc.kaiiju;
++
++import com.google.common.base.Throwables;
++import com.mojang.logging.LogUtils;
++import io.github.classgraph.ClassGraph;
++import io.github.classgraph.ClassInfo;
++import io.github.classgraph.ScanResult;
++import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
++import net.minecraft.world.entity.Entity;
++import org.bukkit.Bukkit;
++import org.bukkit.configuration.InvalidConfigurationException;
++import org.bukkit.configuration.file.YamlConfiguration;
++import org.slf4j.Logger;
++
++import java.io.File;
++import java.io.IOException;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.logging.Level;
++
++@SuppressWarnings("unused")
++public class KaiijuEntityLimits {
++    private static final Logger LOGGER = LogUtils.getLogger();
++    private static final File CONFIG_FOLDER = new File("luminol_config");
++
++    protected static final String HEADER =
++            "Per region entity limits for Kaiiju.\n"
++                    + "If there are more of particular entity type in a region than limit, entity ticking will be throttled.\n"
++                    + "Example: for Wither limit 100 & 300 Withers in a region -> 100 Withers tick every tick & every Wither ticks every 3 ticks.\n"
++                    + "Available entities: GlowSquid, Ambient, Bat, Animal, Bee, Cat, Chicken, Cod, Cow, Dolphin, Fish, FishSchool, Fox, Golem, IronGolem, "
++                    + "MushroomCow, Ocelot, Panda, Parrot, Perchable, Pig, PolarBear, PufferFish, Rabbit, Salmon, Sheep, Snowman, Squid, TropicalFish, Turtle, "
++                    + "WaterAnimal, Wolf, Allay, Axolotl, Camel, Frog, Tadpole, Goat, Horse, HorseAbstract, HorseChestedAbstract, HorseDonkey, HorseMule, "
++                    + "HorseSkeleton, HorseZombie, Llama, LlamaTrader, Sniffer, EnderCrystal, EnderDragon, Wither, ArmorStand, Hanging, ItemFrame, Leash, "
++                    + "Painting, GlowItemFrame, FallingBlock, Item, TNTPrimed, Blaze, CaveSpider, Creeper, Drowned, Enderman, Endermite, Evoker, Ghast, "
++                    + "GiantZombie, Guardian, GuardianElder, IllagerAbstract, IllagerIllusioner, IllagerWizard, MagmaCube, Monster, MonsterPatrolling, Phantom, "
++                    + "ZombifiedPiglin, Pillager, Ravager, Shulker, Silverfish, Skeleton, SkeletonAbstract, SkeletonStray, SkeletonWither, Slime, Spider, Strider, Vex, "
++                    + "Vindicator, Witch, Zoglin, Zombie, ZombieHusk, ZombieVillager, Hoglin, Piglin, PiglinAbstract, PiglinBrute, Warden, Villager, "
++                    + "VillagerTrader, Arrow, DragonFireball, Egg, EnderPearl, EnderSignal, EvokerFangs, Fireball, FireballFireball, Fireworks, FishingHook, "
++                    + "LargeFireball, LlamaSpit, Potion, Projectile, ProjectileThrowable, ShulkerBullet, SmallFireball, Snowball, SpectralArrow, ThrownExpBottle, "
++                    + "ThrownTrident, TippedArrow, WitherSkull, Raider, ChestBoat, Boat, MinecartAbstract, MinecartChest, MinecartCommandBlock, MinecartContainer, "
++                    + "MinecartFurnace, MinecartHopper, MinecartMobSpawner, MinecartRideable, MinecartTNT\n";
++    protected static final File ENTITY_LIMITS_FILE = new File(CONFIG_FOLDER, "kaiiju_entity_limits.yml");
++    public static YamlConfiguration entityLimitsConfig;
++    public static boolean enabled = false;
++
++    protected static Map<Class<? extends Entity>, EntityLimit> entityLimits;
++
++    static final String ENTITY_PREFIX = "Entity";
++
++    public static void init() {
++        init(true);
++    }
++
++    private static void init(boolean setup) {
++        entityLimitsConfig = new YamlConfiguration();
++
++        if (ENTITY_LIMITS_FILE.exists()) {
++            try {
++                entityLimitsConfig.load(ENTITY_LIMITS_FILE);
++            } catch (InvalidConfigurationException ex) {
++                Bukkit.getLogger().log(Level.SEVERE, "Could not load kaiiju_entity_limits.yml, please correct your syntax errors", ex);
++                throw Throwables.propagate(ex);
++            } catch (IOException ignore) {
++            }
++        } else {
++            if (setup) {
++                entityLimitsConfig.options().header(HEADER);
++                entityLimitsConfig.options().copyDefaults(true);
++                entityLimitsConfig.set("enabled", enabled);
++                entityLimitsConfig.set("Axolotl.limit", 1000);
++                entityLimitsConfig.set("Axolotl.removal", 2000);
++                try {
++                    entityLimitsConfig.save(ENTITY_LIMITS_FILE);
++                } catch (IOException ex) {
++                    Bukkit.getLogger().log(Level.SEVERE, "Could not save " + ENTITY_LIMITS_FILE, ex);
++                }
++            }
++        }
++
++        enabled = entityLimitsConfig.getBoolean("enabled");
++
++        entityLimits = new Object2ObjectOpenHashMap<>();
++        try (ScanResult scanResult = new ClassGraph().enableAllInfo().acceptPackages("net.minecraft.world.entity").scan()) {
++            Map<String, ClassInfo> entityClasses = new HashMap<>();
++            for (ClassInfo classInfo : scanResult.getAllClasses()) {
++                Class<?> entityClass = Class.forName(classInfo.getName());
++                if (Entity.class.isAssignableFrom(entityClass)) {
++                    String entityName = extractEntityName(entityClass.getSimpleName());
++                    entityClasses.put(entityName, classInfo);
++                }
++            }
++
++            for (String key : entityLimitsConfig.getKeys(false)) {
++                if (key.equals("enabled")) {
++                    continue;
++                }
++
++                if (!entityClasses.containsKey(key)) {
++                    LOGGER.error("Unknown entity '" + key + "' in kaiiju-entity-limits.yml, skipping");
++                    continue;
++                }
++                int limit = entityLimitsConfig.getInt(key + ".limit");
++                int removal = entityLimitsConfig.getInt(key + ".removal");
++
++                if (limit < 1) {
++                    LOGGER.error(key + " has a limit less than the minimum of 1, ignoring");
++                    continue;
++                }
++                if (removal <= limit && removal != -1) {
++                    LOGGER.error(key + " has a removal limit that is less than or equal to its limit, setting removal to limit * 10");
++                    removal = limit * 10;
++                }
++
++                entityLimits.put((Class<? extends Entity>) Class.forName(entityClasses.get(key).getName()), new EntityLimit(limit, removal));
++            }
++        } catch (ClassNotFoundException e) {
++            e.printStackTrace();
++        }
++    }
++
++    public static EntityLimit getEntityLimit(Entity entity) {
++        return entityLimits.get(entity.getClass());
++    }
++
++    private static String extractEntityName(String input) {
++        int prefixLength = ENTITY_PREFIX.length();
++
++        if (input.length() <= prefixLength || !input.startsWith(ENTITY_PREFIX)) {
++            return input;
++        } else {
++            return input.substring(prefixLength);
++        }
++    }
++
++    public record EntityLimit(int limit, int removal) {
++        @Override
++        public String toString() {
++            return "EntityLimit{limit=" + limit + ", removal=" + removal + "}";
++        }
++    }
++}
+diff --git a/dev/kaiijumc/kaiiju/KaiijuEntityThrottler.java b/dev/kaiijumc/kaiiju/KaiijuEntityThrottler.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..330c2066ac05557d0517fd925ac4658e7a718cb3
+--- /dev/null
++++ b/dev/kaiijumc/kaiiju/KaiijuEntityThrottler.java
+@@ -0,0 +1,101 @@
++/*
++ * This file is part of Kaiiju (https://github.com/KaiijuMC/Kaiiju)
++ *
++ * Kaiiju is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU Lesser General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * Kaiiju is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
++ * GNU Lesser General Public License for more details.
++ *
++ * You should have received a copy of the GNU Lesser General Public License
++ * along with Kaiiju. If not, see <https://www.gnu.org/licenses/>.
++ */
++
++package dev.kaiijumc.kaiiju;
++
++import io.papermc.paper.threadedregions.RegionizedWorldData;
++import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
++import net.minecraft.world.entity.Entity;
++
++public class KaiijuEntityThrottler {
++    private static class TickInfo {
++        int currentTick;
++        int continueFrom;
++        int toTick;
++        int toRemove;
++    }
++
++    public static class EntityThrottlerReturn {
++        public boolean skip;
++        public boolean remove;
++    }
++
++    private final Object2ObjectOpenHashMap<KaiijuEntityLimits.EntityLimit, TickInfo> entityLimitTickInfoMap = new Object2ObjectOpenHashMap<>();
++
++    public void tickLimiterStart() {
++        for (TickInfo tickInfo : entityLimitTickInfoMap.values()) {
++            tickInfo.currentTick = 0;
++        }
++    }
++
++    public EntityThrottlerReturn tickLimiterShouldSkip(Entity entity) {
++        EntityThrottlerReturn retVal = new EntityThrottlerReturn();
++        if (entity.isRemoved()) return retVal;
++        KaiijuEntityLimits.EntityLimit entityLimit = KaiijuEntityLimits.getEntityLimit(entity);
++
++        if (entityLimit != null) {
++            TickInfo tickInfo = entityLimitTickInfoMap.computeIfAbsent(entityLimit, el -> {
++                TickInfo newTickInfo = new TickInfo();
++                newTickInfo.toTick = entityLimit.limit();
++                return newTickInfo;
++            });
++
++            tickInfo.currentTick++;
++            if (tickInfo.currentTick <= tickInfo.toRemove && entityLimit.removal() > 0) {
++                retVal.skip = false;
++                retVal.remove = true;
++                return retVal;
++            }
++
++            if (tickInfo.currentTick < tickInfo.continueFrom) {
++                retVal.skip = true;
++                return retVal;
++            }
++            if (tickInfo.currentTick - tickInfo.continueFrom < tickInfo.toTick) {
++                retVal.skip = false;
++                return retVal;
++            }
++            retVal.skip = true;
++            return retVal;
++        } else {
++            retVal.skip = false;
++            return retVal;
++        }
++    }
++
++    public void tickLimiterFinish(RegionizedWorldData regionizedWorldData) {
++        for (var entry : entityLimitTickInfoMap.entrySet()) {
++            KaiijuEntityLimits.EntityLimit entityLimit = entry.getKey();
++            TickInfo tickInfo = entry.getValue();
++
++            int additionals = 0;
++            int nextContinueFrom = tickInfo.continueFrom + tickInfo.toTick;
++            if (nextContinueFrom >= tickInfo.currentTick) {
++                additionals = entityLimit.limit() - (tickInfo.currentTick - tickInfo.continueFrom);
++                nextContinueFrom = 0;
++            }
++            tickInfo.continueFrom = nextContinueFrom;
++            tickInfo.toTick = entityLimit.limit() + additionals;
++
++            if (tickInfo.toRemove == 0 && tickInfo.currentTick > entityLimit.removal()) {
++                tickInfo.toRemove = tickInfo.currentTick - entityLimit.removal();
++            } else if (tickInfo.toRemove != 0) {
++                tickInfo.toRemove = 0;
++            }
++        }
++    }
++}
+diff --git a/org/dreeam/leaf/world/biome/PositionalBiomeGetter.java b/org/dreeam/leaf/world/biome/PositionalBiomeGetter.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..7a53e2a0406da733be18b074b51eea7f3170fe01
+--- /dev/null
++++ b/org/dreeam/leaf/world/biome/PositionalBiomeGetter.java
+@@ -0,0 +1,41 @@
++/**
++ * This file is a part of Leaf(https://github.com/Winds-Studio/Leaf/blob/ver/1.21.8/leaf-server/src/main/java/org/dreeam/leaf/world/biome/PositionalBiomeGetter.java)
++ * Original license: https://github.com/Winds-Studio/Leaf/blob/ver/1.21.8/LICENSE.md
++ */
++package org.dreeam.leaf.world.biome;
++
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Holder;
++import net.minecraft.world.level.biome.Biome;
++
++import java.util.function.Function;
++import java.util.function.Supplier;
++
++public class PositionalBiomeGetter implements Supplier<Holder<Biome>> {
++
++    private final Function<BlockPos, Holder<Biome>> biomeGetter;
++    private final BlockPos.MutableBlockPos pos;
++    private int nextX, nextY, nextZ;
++    private volatile Holder<Biome> curBiome;
++
++    public PositionalBiomeGetter(Function<BlockPos, Holder<Biome>> biomeGetter, BlockPos.MutableBlockPos pos) {
++        this.biomeGetter = biomeGetter;
++        this.pos = pos;
++    }
++
++    public void update(int nextX, int nextY, int nextZ) {
++        this.nextX = nextX;
++        this.nextY = nextY;
++        this.nextZ = nextZ;
++        this.curBiome = null;
++    }
++
++    @Override
++    public Holder<Biome> get() {
++        Holder<Biome> biome = curBiome;
++        if (biome == null) {
++            curBiome = biome = biomeGetter.apply(pos.set(nextX, nextY, nextZ));
++        }
++        return biome;
++    }
++}
+diff --git a/su/plo/matter/Globals.java b/su/plo/matter/Globals.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..3c510a0395e0bf616239457edd26cb7bc4642eb5
+--- /dev/null
++++ b/su/plo/matter/Globals.java
+@@ -0,0 +1,95 @@
++package su.plo.matter;
++
++import com.google.common.collect.Iterables;
++import me.earthme.isotope.config.modules.function.SecureSeedConfig;
++import net.minecraft.server.level.ServerLevel;
++
++import java.math.BigInteger;
++import java.security.SecureRandom;
++import java.util.Optional;
++
++public class Globals {
++    public static final int WORLD_SEED_LONGS = 16;
++    public static final int WORLD_SEED_BITS = WORLD_SEED_LONGS * 64;
++
++    public static final long[] worldSeed = new long[WORLD_SEED_LONGS];
++    public static final ThreadLocal<Integer> dimension = ThreadLocal.withInitial(() -> 0);
++
++    public enum Salt {
++        UNDEFINED,
++        BASTION_FEATURE,
++        WOODLAND_MANSION_FEATURE,
++        MINESHAFT_FEATURE,
++        BURIED_TREASURE_FEATURE,
++        NETHER_FORTRESS_FEATURE,
++        PILLAGER_OUTPOST_FEATURE,
++        GEODE_FEATURE,
++        NETHER_FOSSIL_FEATURE,
++        OCEAN_MONUMENT_FEATURE,
++        RUINED_PORTAL_FEATURE,
++        POTENTIONAL_FEATURE,
++        GENERATE_FEATURE,
++        JIGSAW_PLACEMENT,
++        STRONGHOLDS,
++        POPULATION,
++        DECORATION,
++        SLIME_CHUNK
++    }
++
++    public static void setupGlobals(ServerLevel world) {
++        if (!SecureSeedConfig.enabled) return;
++
++        long[] seed = world.getServer().getWorldData().worldGenOptions().featureSeed();
++        System.arraycopy(seed, 0, worldSeed, 0, WORLD_SEED_LONGS);
++        int worldIndex = Iterables.indexOf(world.getServer().levelKeys(), it -> it == world.dimension());
++        if (worldIndex == -1)
++            worldIndex = world.getServer().levelKeys().size(); // if we are in world construction it may not have been added to the map yet
++        dimension.set(worldIndex);
++    }
++
++    public static long[] createRandomWorldSeed() {
++        long[] seed = new long[WORLD_SEED_LONGS];
++        SecureRandom rand = new SecureRandom();
++        for (int i = 0; i < WORLD_SEED_LONGS; i++) {
++            seed[i] = rand.nextLong();
++        }
++        return seed;
++    }
++
++    // 1024-bit string -> 16 * 64 long[]
++    public static Optional<long[]> parseSeed(String seedStr) {
++        if (seedStr.isEmpty()) return Optional.empty();
++
++        if (seedStr.length() != WORLD_SEED_BITS) {
++            throw new IllegalArgumentException("Secure seed length must be " + WORLD_SEED_BITS + "-bit but found " + seedStr.length() + "-bit.");
++        }
++
++        long[] seed = new long[WORLD_SEED_LONGS];
++
++        for (int i = 0; i < WORLD_SEED_LONGS; i++) {
++            int start = i * 64;
++            int end = start + 64;
++            String seedSection = seedStr.substring(start, end);
++
++            BigInteger seedInDecimal = new BigInteger(seedSection, 2);
++            seed[i] = seedInDecimal.longValue();
++        }
++
++        return Optional.of(seed);
++    }
++
++    // 16 * 64 long[] -> 1024-bit string
++    public static String seedToString(long[] seed) {
++        StringBuilder sb = new StringBuilder();
++
++        for (long longV : seed) {
++            // Convert to 64-bit binary string per long
++            // Use format to keep 64-bit length, and use 0 to complete space
++            String binaryStr = String.format("%64s", Long.toBinaryString(longV)).replace(' ', '0');
++
++            sb.append(binaryStr);
++        }
++
++        return sb.toString();
++    }
++}
+diff --git a/su/plo/matter/Hashing.java b/su/plo/matter/Hashing.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..6f0fca108ac61566bda3c1ac16911ced86af47a1
+--- /dev/null
++++ b/su/plo/matter/Hashing.java
+@@ -0,0 +1,73 @@
++package su.plo.matter;
++
++public class Hashing {
++    // https://en.wikipedia.org/wiki/BLAKE_(hash_function)
++    // https://github.com/bcgit/bc-java/blob/master/core/src/main/java/org/bouncycastle/crypto/digests/Blake2bDigest.java
++
++    private final static long[] blake2b_IV = {
++            0x6a09e667f3bcc908L, 0xbb67ae8584caa73bL, 0x3c6ef372fe94f82bL,
++            0xa54ff53a5f1d36f1L, 0x510e527fade682d1L, 0x9b05688c2b3e6c1fL,
++            0x1f83d9abfb41bd6bL, 0x5be0cd19137e2179L
++    };
++
++    private final static byte[][] blake2b_sigma = {
++            {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
++            {14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3},
++            {11, 8, 12, 0, 5, 2, 15, 13, 10, 14, 3, 6, 7, 1, 9, 4},
++            {7, 9, 3, 1, 13, 12, 11, 14, 2, 6, 5, 10, 4, 0, 15, 8},
++            {9, 0, 5, 7, 2, 4, 10, 15, 14, 1, 11, 12, 6, 8, 3, 13},
++            {2, 12, 6, 10, 0, 11, 8, 3, 4, 13, 7, 5, 15, 14, 1, 9},
++            {12, 5, 1, 15, 14, 13, 4, 10, 0, 7, 6, 3, 9, 2, 8, 11},
++            {13, 11, 7, 14, 12, 1, 3, 9, 5, 0, 15, 4, 8, 6, 2, 10},
++            {6, 15, 14, 9, 11, 3, 0, 8, 12, 2, 13, 7, 1, 4, 10, 5},
++            {10, 2, 8, 4, 7, 6, 1, 5, 15, 11, 9, 14, 3, 12, 13, 0},
++            {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15},
++            {14, 10, 4, 8, 9, 15, 13, 6, 1, 12, 0, 2, 11, 7, 5, 3}
++    };
++
++    public static long[] hashWorldSeed(long[] worldSeed) {
++        long[] result = blake2b_IV.clone();
++        result[0] ^= 0x01010040;
++        hash(worldSeed, result, new long[16], 0, false);
++        return result;
++    }
++
++    public static void hash(long[] message, long[] chainValue, long[] internalState, long messageOffset, boolean isFinal) {
++        assert message.length == 16;
++        assert chainValue.length == 8;
++        assert internalState.length == 16;
++
++        System.arraycopy(chainValue, 0, internalState, 0, chainValue.length);
++        System.arraycopy(blake2b_IV, 0, internalState, chainValue.length, 4);
++        internalState[12] = messageOffset ^ blake2b_IV[4];
++        internalState[13] = blake2b_IV[5];
++        if (isFinal) internalState[14] = ~blake2b_IV[6];
++        internalState[15] = blake2b_IV[7];
++
++        for (int round = 0; round < 12; round++) {
++            G(message[blake2b_sigma[round][0]], message[blake2b_sigma[round][1]], 0, 4, 8, 12, internalState);
++            G(message[blake2b_sigma[round][2]], message[blake2b_sigma[round][3]], 1, 5, 9, 13, internalState);
++            G(message[blake2b_sigma[round][4]], message[blake2b_sigma[round][5]], 2, 6, 10, 14, internalState);
++            G(message[blake2b_sigma[round][6]], message[blake2b_sigma[round][7]], 3, 7, 11, 15, internalState);
++            G(message[blake2b_sigma[round][8]], message[blake2b_sigma[round][9]], 0, 5, 10, 15, internalState);
++            G(message[blake2b_sigma[round][10]], message[blake2b_sigma[round][11]], 1, 6, 11, 12, internalState);
++            G(message[blake2b_sigma[round][12]], message[blake2b_sigma[round][13]], 2, 7, 8, 13, internalState);
++            G(message[blake2b_sigma[round][14]], message[blake2b_sigma[round][15]], 3, 4, 9, 14, internalState);
++        }
++
++        for (int i = 0; i < 8; i++) {
++            chainValue[i] ^= internalState[i] ^ internalState[i + 8];
++        }
++    }
++
++    private static void G(long m1, long m2, int posA, int posB, int posC, int posD, long[] internalState) {
++        internalState[posA] = internalState[posA] + internalState[posB] + m1;
++        internalState[posD] = Long.rotateRight(internalState[posD] ^ internalState[posA], 32);
++        internalState[posC] = internalState[posC] + internalState[posD];
++        internalState[posB] = Long.rotateRight(internalState[posB] ^ internalState[posC], 24); // replaces 25 of BLAKE
++        internalState[posA] = internalState[posA] + internalState[posB] + m2;
++        internalState[posD] = Long.rotateRight(internalState[posD] ^ internalState[posA], 16);
++        internalState[posC] = internalState[posC] + internalState[posD];
++        internalState[posB] = Long.rotateRight(internalState[posB] ^ internalState[posC], 63); // replaces 11 of BLAKE
++    }
++}
+diff --git a/su/plo/matter/HashingV2.java b/su/plo/matter/HashingV2.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..72e4096e3d4819e50c220f5e68d3437d04403237
+--- /dev/null
++++ b/su/plo/matter/HashingV2.java
+@@ -0,0 +1,519 @@
++package su.plo.matter;
++
++import me.earthme.isotope.config.modules.function.SecureSeedConfig;
++
++import java.nio.ByteBuffer;
++import java.nio.ByteOrder;
++import java.util.Arrays;
++
++public class HashingV2 {
++    private static final int BLOCK_LEN = 64;
++    private static final int CHUNK_LEN = 1024;
++    private static final int OUT_LEN = 32;
++    private static final int KEY_LEN = 32;
++
++    private static final int CHUNK_START = 1 << 0;
++    private static final int CHUNK_END = 1 << 1;
++    private static final int PARENT = 1 << 2;
++    private static final int ROOT = 1 << 3;
++    private static final int KEYED_HASH = 1 << 4;
++    private static final int DERIVE_KEY_CONTEXT = 1 << 5;
++    private static final int DERIVE_KEY_MATERIAL = 1 << 6;
++
++    private static final int[] IV = {
++            0x6A09E667, 0xBB67AE85, 0x3C6EF372, 0xA54FF53A,
++            0x510E527F, 0x9B05688C, 0x1F83D9AB, 0x5BE0CD19,
++    };
++
++    private static final int[] MSG_PERMUTATION = {2, 6, 3, 10, 7, 0, 4, 13, 1, 11, 12, 5, 9, 14, 15, 8};
++
++    private static final ThreadLocal<SaltHolder> saltHolderLocal = ThreadLocal.withInitial(() -> {
++        final SaltHolder newHolder = new SaltHolder();
++
++        newHolder.init(SecureSeedConfig.salt);
++
++        return newHolder;
++    });
++    private static final ThreadLocal<byte[]> threadBuffer = ThreadLocal.withInitial(() -> new byte[128]);
++    private static final ThreadLocal<ByteBuffer> threadByteBuffer = ThreadLocal.withInitial(() -> ByteBuffer.allocate(128).order(ByteOrder.LITTLE_ENDIAN));
++
++    private static int rotr32(int x, int k) {
++        return ((x >>> k) | (x << (32 - k))) >>> 0;
++    }
++
++    private static void g(int[] state, int a, int b, int c, int d, int mx, int my) {
++        state[a] = (state[a] + state[b] + mx) >>> 0;
++        state[d] = rotr32(state[d] ^ state[a], 16);
++        state[c] = (state[c] + state[d]) >>> 0;
++        state[b] = rotr32(state[b] ^ state[c], 12);
++        state[a] = (state[a] + state[b] + my) >>> 0;
++        state[d] = rotr32(state[d] ^ state[a], 8);
++        state[c] = (state[c] + state[d]) >>> 0;
++        state[b] = rotr32(state[b] ^ state[c], 7);
++    }
++
++    private static void round(int[] state, int[] m) {
++        g(state, 0, 4, 8, 12, m[0], m[1]);
++        g(state, 1, 5, 9, 13, m[2], m[3]);
++        g(state, 2, 6, 10, 14, m[4], m[5]);
++        g(state, 3, 7, 11, 15, m[6], m[7]);
++        g(state, 0, 5, 10, 15, m[8], m[9]);
++        g(state, 1, 6, 11, 12, m[10], m[11]);
++        g(state, 2, 7, 8, 13, m[12], m[13]);
++        g(state, 3, 4, 9, 14, m[14], m[15]);
++    }
++
++    private static int[] permute(int[] m) {
++        int[] permuted = new int[16];
++        for (int i = 0; i < 16; i++) {
++            permuted[i] = m[MSG_PERMUTATION[i]];
++        }
++        return permuted;
++    }
++
++    private static int[] compress(int[] chainingValue, int[] blockWords, long counter, int blockLen, int flags) {
++        int counterLow = (int) (counter >>> 0);
++        int counterHigh = (int) ((counter / 0x100000000L) >>> 0);
++
++        int[] state = new int[16];
++        System.arraycopy(chainingValue, 0, state, 0, 8);
++        state[8] = IV[0];
++        state[9] = IV[1];
++        state[10] = IV[2];
++        state[11] = IV[3];
++        state[12] = counterLow;
++        state[13] = counterHigh;
++        state[14] = blockLen;
++        state[15] = flags;
++
++        int[] block = Arrays.copyOf(blockWords, 16);
++
++        for (int i = 0; i < 7; i++) {
++            round(state, block);
++            block = permute(block);
++        }
++
++        int[] output = new int[16];
++        for (int i = 0; i < 8; i++) {
++            output[i] = state[i] ^ state[i + 8];
++            output[i + 8] = state[i + 8] ^ chainingValue[i];
++        }
++
++        return output;
++    }
++
++    private static int[] first8Words(int[] compressionOutput) {
++        return Arrays.copyOfRange(compressionOutput, 0, 8);
++    }
++
++    private static int[] wordsFromLittleEndianBytes(byte[] bytes) {
++        int[] words = new int[bytes.length / 4];
++        ByteBuffer buffer = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
++        for (int i = 0; i < words.length; i++) {
++            words[i] = buffer.getInt(i * 4);
++        }
++        return words;
++    }
++
++    private static byte[] wordsToLittleEndianBytes(int[] words, int outputLen) {
++        byte[] output = new byte[outputLen];
++        ByteBuffer buffer = ByteBuffer.wrap(output).order(ByteOrder.LITTLE_ENDIAN);
++        for (int i = 0; i < words.length && i * 4 < outputLen; i++) {
++            buffer.putInt(i * 4, words[i]);
++        }
++        return output;
++    }
++
++    private static class ChunkState {
++        int[] chainingValue;
++        long chunkCounter;
++        byte[] block;
++        int blockLen;
++        int blocksCompressed;
++        int flags;
++
++        ChunkState(int[] keyWords, long chunkCounter, int flags) {
++            this.chainingValue = keyWords.clone();
++            this.chunkCounter = chunkCounter;
++            this.block = new byte[BLOCK_LEN];
++            this.blockLen = 0;
++            this.blocksCompressed = 0;
++            this.flags = flags;
++        }
++
++        int len() {
++            return BLOCK_LEN * this.blocksCompressed + this.blockLen;
++        }
++
++        int startFlag() {
++            return this.blocksCompressed == 0 ? CHUNK_START : 0;
++        }
++
++        void update(byte[] input) {
++            int offset = 0;
++
++            while (offset < input.length) {
++                if (this.blockLen == BLOCK_LEN) {
++                    int[] blockWords = wordsFromLittleEndianBytes(this.block);
++                    this.chainingValue = first8Words(compress(
++                            this.chainingValue,
++                            blockWords,
++                            this.chunkCounter,
++                            BLOCK_LEN,
++                            this.flags | this.startFlag()
++                    ));
++                    this.blocksCompressed++;
++                    this.block = new byte[BLOCK_LEN];
++                    this.blockLen = 0;
++                }
++
++                int want = BLOCK_LEN - this.blockLen;
++                int take = Math.min(want, input.length - offset);
++                System.arraycopy(input, offset, this.block, this.blockLen, take);
++                this.blockLen += take;
++                offset += take;
++            }
++        }
++
++        int[] outputBlockWords() {
++            int[] blockWords = new int[16];
++            for (int i = 0; i < 16 && i * 4 < this.blockLen; i++) {
++                blockWords[i] = ((this.block[i * 4 + 0] & 0xFF)) |
++                        ((this.block[i * 4 + 1] & 0xFF) << 8) |
++                        ((this.block[i * 4 + 2] & 0xFF) << 16) |
++                        ((this.block[i * 4 + 3] & 0xFF) << 24);
++            }
++            return blockWords;
++        }
++
++        Output output() {
++            return new Output(
++                    this.chainingValue,
++                    outputBlockWords(),
++                    this.chunkCounter,
++                    this.blockLen,
++                    this.flags | this.startFlag() | CHUNK_END
++            );
++        }
++    }
++
++    private static class Output {
++        int[] inputChainingValue;
++        int[] blockWords;
++        long counter;
++        int blockLen;
++        int flags;
++
++        Output(int[] inputChainingValue, int[] blockWords, long counter, int blockLen, int flags) {
++            this.inputChainingValue = inputChainingValue;
++            this.blockWords = blockWords;
++            this.counter = counter;
++            this.blockLen = blockLen;
++            this.flags = flags;
++        }
++
++        int[] chainingValue() {
++            return first8Words(compress(
++                    this.inputChainingValue,
++                    this.blockWords,
++                    this.counter,
++                    this.blockLen,
++                    this.flags
++            ));
++        }
++
++        byte[] rootOutputBytes(int outLen) {
++            byte[] output = new byte[outLen];
++            long outputBlockCounter = 0;
++
++            for (int offset = 0; offset < outLen; offset += 2 * OUT_LEN) {
++                int[] words = compress(
++                        this.inputChainingValue,
++                        this.blockWords,
++                        outputBlockCounter,
++                        this.blockLen,
++                        this.flags | ROOT
++                );
++
++                byte[] blockOutput = wordsToLittleEndianBytes(words, 64);
++
++                int remaining = outLen - offset;
++                int copyLen = Math.min(remaining, 64);
++                System.arraycopy(blockOutput, 0, output, offset, copyLen);
++
++                outputBlockCounter++;
++            }
++
++            return output;
++        }
++    }
++
++    private static Output parentOutput(int[] leftChildCv, int[] rightChildCv, int[] keyWords, int flags) {
++        int[] blockWords = new int[16];
++        System.arraycopy(leftChildCv, 0, blockWords, 0, 8);
++        System.arraycopy(rightChildCv, 0, blockWords, 8, 8);
++
++        return new Output(
++                keyWords,
++                blockWords,
++                0,
++                BLOCK_LEN,
++                PARENT | flags
++        );
++    }
++
++    private static int[] parentCv(int[] leftChildCv, int[] rightChildCv, int[] keyWords, int flags) {
++        return parentOutput(leftChildCv, rightChildCv, keyWords, flags).chainingValue();
++    }
++
++    private static class SaltHolder {
++        private long[] cachedSaltHash = null;
++        private String lastSalt = null;
++
++        public void init(String currentSalt) {
++            if (cachedSaltHash == null || !currentSalt.equals(lastSalt)) {
++                byte[] saltBytes = currentSalt.getBytes();
++                byte[] hashBytes = blake3(saltBytes);
++                int[] hashInts = bytesToIntsLittleEndian(hashBytes);
++
++                cachedSaltHash = new long[8];
++                for (int i = 0; i < 8; i++) {
++                    cachedSaltHash[i] = (hashInts[i] & 0xFFFFFFFFL);
++                }
++                lastSalt = currentSalt;
++            }
++        }
++    }
++
++    private static class Hasher {
++        ChunkState chunkState;
++        int[] keyWords;
++        java.util.ArrayList<int[]> cvStack;
++        int flags;
++
++        Hasher(int[] keyWords, int flags) {
++            this.chunkState = new ChunkState(keyWords, 0, flags);
++            this.keyWords = keyWords.clone();
++            this.cvStack = new java.util.ArrayList<>();
++            this.flags = flags;
++        }
++
++        static Hasher createNew() {
++            int[] iv = {IV[0], IV[1], IV[2], IV[3], IV[4], IV[5], IV[6], IV[7]};
++            return new Hasher(iv, 0);
++        }
++
++        static Hasher createKeyed(byte[] key) {
++            if (key.length != KEY_LEN) {
++                throw new IllegalArgumentException("Key must be " + KEY_LEN + " bytes");
++            }
++            int[] keyWords = wordsFromLittleEndianBytes(key);
++            return new Hasher(keyWords, KEYED_HASH);
++        }
++
++        void pushStack(int[] cv) {
++            cvStack.add(cv);
++        }
++
++        int[] popStack() {
++            return cvStack.remove(cvStack.size() - 1);
++        }
++
++        void addChunkChainingValue(int[] newCv, long totalChunks) {
++            int[] cv = newCv;
++            long chunks = totalChunks;
++
++            while ((chunks & 1) == 0) {
++                cv = parentCv(popStack(), cv, this.keyWords, this.flags);
++                chunks >>>= 1;
++            }
++
++            pushStack(cv);
++        }
++
++        void update(byte[] input) {
++            int offset = 0;
++
++            while (offset < input.length) {
++                if (this.chunkState.len() == CHUNK_LEN) {
++                    int[] chunkCv = this.chunkState.output().chainingValue();
++                    long totalChunks = this.chunkState.chunkCounter + 1;
++                    addChunkChainingValue(chunkCv, totalChunks);
++                    this.chunkState = new ChunkState(this.keyWords, totalChunks, this.flags);
++                }
++
++                int want = CHUNK_LEN - this.chunkState.len();
++                int take = Math.min(want, input.length - offset);
++                byte[] chunk = new byte[take];
++                System.arraycopy(input, offset, chunk, 0, take);
++                this.chunkState.update(chunk);
++                offset += take;
++            }
++        }
++
++        byte[] finalize(int outLen) {
++            Output output = this.chunkState.output();
++            int parentNodesRemaining = this.cvStack.size();
++
++            while (parentNodesRemaining > 0) {
++                parentNodesRemaining--;
++                output = parentOutput(
++                        this.cvStack.get(parentNodesRemaining),
++                        output.chainingValue(),
++                        this.keyWords,
++                        this.flags
++                );
++            }
++
++            return output.rootOutputBytes(outLen);
++        }
++    }
++
++    private static byte[] blake3(byte[] data) {
++        Hasher hasher = Hasher.createNew();
++        hasher.update(data);
++        return hasher.finalize(OUT_LEN);
++    }
++
++    private static byte[] blake3Keyed(byte[] data, byte[] key) {
++        Hasher hasher = Hasher.createKeyed(key);
++        hasher.update(data);
++        return hasher.finalize(OUT_LEN);
++    }
++
++    private static byte[] blake3Keyed(byte[] data, byte[] key, int outLen) {
++        Hasher hasher = Hasher.createKeyed(key);
++        hasher.update(data);
++        return hasher.finalize(outLen);
++    }
++
++    private static int[] bytesToIntsLittleEndian(byte[] bytes) {
++        int[] ints = new int[bytes.length / 4];
++        for (int i = 0; i < ints.length; i++) {
++            ints[i] = ((bytes[i * 4 + 0] & 0xFF)) |
++                    ((bytes[i * 4 + 1] & 0xFF) << 8) |
++                    ((bytes[i * 4 + 2] & 0xFF) << 16) |
++                    ((bytes[i * 4 + 3] & 0xFF) << 24);
++        }
++        return ints;
++    }
++
++    private static int[] blake3Ints(byte[] data, int outLen) {
++        byte[] result = blake3(data);
++        if (outLen <= 32) {
++            return bytesToIntsLittleEndian(Arrays.copyOf(result, outLen));
++        }
++        return bytesToIntsLittleEndian(result);
++    }
++
++    private static long[] getSaltHash() {
++        final SaltHolder currHolder = saltHolderLocal.get();
++
++        return currHolder.cachedSaltHash;
++    }
++
++    private static long[] hashWorldSeedInternal(long[] worldSeed) {
++        byte[] seedBytes = new byte[worldSeed.length * 8];
++        ByteBuffer buffer = ByteBuffer.wrap(seedBytes).order(ByteOrder.LITTLE_ENDIAN);
++        for (long l : worldSeed) {
++            buffer.putLong(l);
++        }
++
++        byte[] hashBytes = blake3(seedBytes);
++        int[] hashInts = bytesToIntsLittleEndian(hashBytes);
++
++        long[] result = new long[8];
++        for (int i = 0; i < 8; i++) {
++            result[i] = hashInts[i] & 0xFFFFFFFFL;
++        }
++        return result;
++    }
++
++    public static long[] hashWorldSeed(long[] worldSeed) {
++        if (!SecureSeedConfig.enabled && SecureSeedConfig.version == 2) {
++            return worldSeed.clone();
++        }
++
++        long[] saltHashValue = getSaltHash();
++        long[] saltedSeed = new long[worldSeed.length];
++
++        for (int i = 0; i < worldSeed.length; i++) {
++            saltedSeed[i] = worldSeed[i] ^ saltHashValue[i % saltHashValue.length];
++        }
++
++        return hashWorldSeedInternal(saltedSeed);
++    }
++
++    public static long[] expandLevelSeedTo1024Bits(long levelSeed) {
++        if (!SecureSeedConfig.enabled && SecureSeedConfig.version == 2) {
++            long[] result = new long[Globals.WORLD_SEED_LONGS];
++            for (int i = 0; i < Globals.WORLD_SEED_LONGS; i++) {
++                result[i] = levelSeed ^ (i * 0x9E3779B97F4A7C15L);
++            }
++            return result;
++        }
++
++        String salt = SecureSeedConfig.salt;
++        byte[] saltBytes = salt.getBytes(java.nio.charset.StandardCharsets.UTF_8);
++        byte[] saltKey = blake3(saltBytes);
++
++        long[] result = new long[Globals.WORLD_SEED_LONGS];
++
++        for (int segment = 0; segment < Globals.WORLD_SEED_LONGS; segment++) {
++            byte[] input = new byte[16];
++            ByteBuffer buf = ByteBuffer.wrap(input).order(ByteOrder.LITTLE_ENDIAN);
++            buf.putLong(0, levelSeed);
++            buf.putLong(8, segment);
++
++            byte[] hash = blake3Keyed(input, saltKey, 32);
++            int[] hashInts = bytesToIntsLittleEndian(hash);
++
++            result[segment] = ((long) hashInts[0] & 0xFFFFFFFFL) |
++                    (((long) hashInts[1] & 0xFFFFFFFFL) << 32);
++        }
++
++        return result;
++    }
++
++    public static long getTerrainSeed(long[] hashedSeed, TerrainType type) {
++        return hashedSeed[type.ordinal() % hashedSeed.length];
++    }
++
++    public enum TerrainType {
++        BASE_TERRAIN,
++        BIOME_NOISE,
++        CLIMATE,
++        AQUIFER,
++        ORE,
++        SURFACE,
++        VEGETATION,
++        SHIFT
++    }
++
++    public static void hash(long[] message, long[] output, long[] state, int outputBytes, boolean finalBlock) {
++        int len = message.length * 8;
++        byte[] buffer = threadBuffer.get();
++        if (buffer.length < len) {
++            buffer = new byte[len];
++            threadBuffer.set(buffer);
++        }
++
++        ByteBuffer buf = threadByteBuffer.get();
++        if (buf.capacity() < len) {
++            buf = ByteBuffer.allocate(len).order(ByteOrder.LITTLE_ENDIAN);
++            threadByteBuffer.set(buf);
++        }
++        buf.clear();
++
++        for (long l : message) {
++            buf.putLong(l);
++        }
++
++        byte[] hashBytes = blake3(Arrays.copyOf(buffer, len));
++        int[] hashInts = bytesToIntsLittleEndian(hashBytes);
++
++        for (int i = 0; i < Math.min(hashInts.length, output.length); i++) {
++            output[i] = hashInts[i] & 0xFFFFFFFFL;
++        }
++    }
++}
+diff --git a/su/plo/matter/WorldgenCryptoRandom.java b/su/plo/matter/WorldgenCryptoRandom.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..209b39f25582b83fe910a8779f369a1a373a2b1a
+--- /dev/null
++++ b/su/plo/matter/WorldgenCryptoRandom.java
+@@ -0,0 +1,190 @@
++package su.plo.matter;
++
++import me.earthme.isotope.config.modules.function.SecureSeedConfig;
++import net.minecraft.util.Mth;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.levelgen.LegacyRandomSource;
++import net.minecraft.world.level.levelgen.WorldgenRandom;
++import org.jetbrains.annotations.NotNull;
++
++import java.util.Arrays;
++
++public class WorldgenCryptoRandom extends WorldgenRandom {
++    // hash the world seed to guard against badly chosen world seeds
++    private static final long[] HASHED_ZERO_SEED = Hashing.hashWorldSeed(new long[Globals.WORLD_SEED_LONGS]);
++    private static final ThreadLocal<long[]> LAST_SEEN_WORLD_SEED = ThreadLocal.withInitial(() -> new long[Globals.WORLD_SEED_LONGS]);
++    private static final ThreadLocal<long[]> HASHED_WORLD_SEED = ThreadLocal.withInitial(() -> HASHED_ZERO_SEED);
++
++    private final long[] worldSeed = new long[Globals.WORLD_SEED_LONGS];
++    private final long[] randomBits = new long[8];
++    private int randomBitIndex;
++    private static final int MAX_RANDOM_BIT_INDEX = 64 * 8;
++    private static final int LOG2_MAX_RANDOM_BIT_INDEX = 9;
++    private long counter;
++    private final long[] message = new long[16];
++    private final long[] cachedInternalState = new long[16];
++
++    public WorldgenCryptoRandom(int x, int z, Globals.Salt typeSalt, long salt) {
++        super(new LegacyRandomSource(0L));
++
++        if (typeSalt == null) {
++            return;
++        }
++
++        if (SecureSeedConfig.enabled) {
++            this.setSecureSeed(x, z, typeSalt, salt);
++        } else {
++            super.setSeed(((long) x << 32) | ((long) z & 0xffffffffL) ^ salt);
++        }
++    }
++
++    public void setSecureSeed(int x, int z, Globals.Salt typeSalt, long salt) {
++        if (!SecureSeedConfig.enabled) {
++            super.setSeed(((long) x << 32) | ((long) z & 0xffffffffL) ^ salt);
++            return;
++        }
++
++        System.arraycopy(Globals.worldSeed, 0, this.worldSeed, 0, Globals.WORLD_SEED_LONGS);
++        message[0] = ((long) x << 32) | ((long) z & 0xffffffffL);
++        message[1] = ((long) Globals.dimension.get() << 32) | ((long) salt & 0xffffffffL);
++        message[2] = typeSalt.ordinal();
++        message[3] = counter = 0;
++        randomBitIndex = MAX_RANDOM_BIT_INDEX;
++    }
++
++    private long[] getHashedWorldSeed() {
++        if (!Arrays.equals(worldSeed, LAST_SEEN_WORLD_SEED.get())) {
++            HASHED_WORLD_SEED.set(Hashing.hashWorldSeed(worldSeed));
++            System.arraycopy(worldSeed, 0, LAST_SEEN_WORLD_SEED.get(), 0, Globals.WORLD_SEED_LONGS);
++        }
++        return HASHED_WORLD_SEED.get();
++    }
++
++    private void moreRandomBits() {
++        message[3] = counter++;
++        System.arraycopy(getHashedWorldSeed(), 0, randomBits, 0, 8);
++        Hashing.hash(message, randomBits, cachedInternalState, 64, true);
++    }
++
++    private long getBits(int count) {
++        if (randomBitIndex >= MAX_RANDOM_BIT_INDEX) {
++            moreRandomBits();
++            randomBitIndex -= MAX_RANDOM_BIT_INDEX;
++        }
++
++        int alignment = randomBitIndex & 63;
++        if ((randomBitIndex >>> 6) == ((randomBitIndex + count) >>> 6)) {
++            long result = (randomBits[randomBitIndex >>> 6] >>> alignment) & ((1L << count) - 1);
++            randomBitIndex += count;
++            return result;
++        } else {
++            long result = (randomBits[randomBitIndex >>> 6] >>> alignment) & ((1L << (64 - alignment)) - 1);
++            randomBitIndex += count;
++            if (randomBitIndex >= MAX_RANDOM_BIT_INDEX) {
++                moreRandomBits();
++                randomBitIndex -= MAX_RANDOM_BIT_INDEX;
++            }
++            alignment = randomBitIndex & 63;
++            result <<= alignment;
++            result |= (randomBits[randomBitIndex >>> 6] >>> (64 - alignment)) & ((1L << alignment) - 1);
++
++            return result;
++        }
++    }
++
++    @Override
++    public @NotNull RandomSource fork() {
++        if (!SecureSeedConfig.enabled) {
++            return super.fork();
++        }
++
++        WorldgenCryptoRandom fork = new WorldgenCryptoRandom(0, 0, null, 0);
++
++        System.arraycopy(Globals.worldSeed, 0, fork.worldSeed, 0, Globals.WORLD_SEED_LONGS);
++        fork.message[0] = this.message[0];
++        fork.message[1] = this.message[1];
++        fork.message[2] = this.message[2];
++        fork.message[3] = this.message[3];
++        fork.randomBitIndex = this.randomBitIndex;
++        fork.counter = this.counter;
++        fork.nextLong();
++
++        return fork;
++    }
++
++    @Override
++    public int next(int bits) {
++        return SecureSeedConfig.enabled ? (int) getBits(bits) : super.next(bits);
++    }
++
++    @Override
++    public void consumeCount(int count) {
++        if (!SecureSeedConfig.enabled) {
++            return;
++        }
++
++        randomBitIndex += count;
++        if (randomBitIndex >= MAX_RANDOM_BIT_INDEX * 2) {
++            randomBitIndex -= MAX_RANDOM_BIT_INDEX;
++            counter += randomBitIndex >>> LOG2_MAX_RANDOM_BIT_INDEX;
++            randomBitIndex &= MAX_RANDOM_BIT_INDEX - 1;
++            randomBitIndex += MAX_RANDOM_BIT_INDEX;
++        }
++    }
++
++    @Override
++    public int nextInt(int bound) {
++        if (!SecureSeedConfig.enabled) {
++            return super.nextInt(bound);
++        }
++        int bits = Mth.ceillog2(bound);
++        int result;
++        do {
++            result = (int) getBits(bits);
++        } while (result >= bound);
++
++        return result;
++    }
++
++    @Override
++    public long nextLong() {
++        return SecureSeedConfig.enabled ? getBits(64) : super.nextLong();
++    }
++
++    @Override
++    public double nextDouble() {
++        return SecureSeedConfig.enabled ? (getBits(53) * 0x1.0p-53) : super.nextDouble();
++    }
++
++    @Override
++    public long setDecorationSeed(long worldSeed, int blockX, int blockZ) {
++        if (!SecureSeedConfig.enabled) {
++            return super.setDecorationSeed(worldSeed, blockX, blockZ);
++        }
++        setSecureSeed(blockX, blockZ, Globals.Salt.POPULATION, 0);
++        return ((long) blockX << 32) | ((long) blockZ & 0xffffffffL);
++    }
++
++    @Override
++    public void setFeatureSeed(long populationSeed, int index, int step) {
++        if (!SecureSeedConfig.enabled) {
++            super.setFeatureSeed(populationSeed, index, step);
++            return;
++        }
++        setSecureSeed((int) (populationSeed >> 32), (int) populationSeed, Globals.Salt.DECORATION, index + 10000L * step);
++    }
++
++    @Override
++    public void setLargeFeatureSeed(long worldSeed, int chunkX, int chunkZ) {
++        super.setLargeFeatureSeed(worldSeed, chunkX, chunkZ);
++    }
++
++    @Override
++    public void setLargeFeatureWithSalt(long worldSeed, int regionX, int regionZ, int salt) {
++        super.setLargeFeatureWithSalt(worldSeed, regionX, regionZ, salt);
++    }
++
++    public static RandomSource seedSlimeChunk(int chunkX, int chunkZ) {
++        return new WorldgenCryptoRandom(chunkX, chunkZ, Globals.Salt.SLIME_CHUNK, 0);
++    }
++}

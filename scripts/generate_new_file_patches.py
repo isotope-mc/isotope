@@ -107,15 +107,9 @@ def process_patch(patch_file, ref_prefix, source_prefix, path_prefix, files):
     """Process a set of files and append their diffs to a patch file."""
     print(f"\n=== Processing {len(files)} files for {patch_file} ===")
     
-    # Check if already applied
+    # Check which new file diffs are already applied
     with open(patch_file, "r", encoding="utf-8") as f:
         existing = f.read()
-    
-    first_file = files[0].replace("me/earthme/luminol/", "me/earthme/isotope/")
-    check_path = path_prefix + first_file
-    if f"diff --git a/{check_path} b/{check_path}" in existing:
-        print(f"  Already contains new file diffs for {check_path}. Skipping.")
-        return
     
     # Extract files
     extract_dir = os.path.join(tempfile.gettempdir(), f"isotope_extract_{os.getpid()}")
@@ -127,6 +121,13 @@ def process_patch(patch_file, ref_prefix, source_prefix, path_prefix, files):
         skipped = 0
         
         for file in files:
+            new_path = path_prefix + file.replace("me/earthme/luminol/", "me/earthme/isotope/")
+
+            if f"diff --git a/{new_path} b/{new_path}" in existing:
+                print(f"  = Already present: {new_path}")
+                skipped += 1
+                continue
+
             source_file = os.path.join(extract_dir, source_prefix, file)
             
             if not os.path.exists(source_file):
@@ -135,7 +136,6 @@ def process_patch(patch_file, ref_prefix, source_prefix, path_prefix, files):
                 continue
             
             try:
-                new_path = path_prefix + file.replace("me/earthme/luminol/", "me/earthme/isotope/")
                 diff = generate_diff(new_path, source_file)
                 all_diffs.append(diff)
                 print(f"  + {new_path}")
@@ -191,11 +191,12 @@ def main():
         api_files
     )
     
-    # === Server files (146 files) ===
+    # === Server files ===
     print("\nFetching server file list from archive...")
     server_files = get_file_list(
         "luminol-server/src/main/java/",
-        ["me/earthme/luminol/", "gg/pufferfish/", "org/leavesmc/"]
+        ["me/earthme/luminol/", "gg/pufferfish/", "org/leavesmc/",
+         "abomination/", "com/kiocg/", "dev/kaiijumc/", "org/dreeam/", "su/plo/matter/"]
     )
     print(f"Found {len(server_files)} server files")
     
