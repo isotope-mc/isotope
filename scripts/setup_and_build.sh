@@ -1,5 +1,5 @@
 #!/bin/sh
 echo "Setting up projects"
-./gradlew --stacktrace --refresh-dependencies applyAllPatches
+./gradlew --stacktrace applyAllPatches
 echo "Building"
-./gradlew --stacktrace --refresh-dependencies createPaperclipJar
+./gradlew --stacktrace createPaperclipJar

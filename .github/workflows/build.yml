@@ -46,6 +46,9 @@ jobs:
           cache-read-only: false
           cache-overwrite-existing: true
 
+      - name: Warm Up Gradle Wrapper
+        run: ./gradlew --version --console=plain
+
       - name: Clean Corrupted Dependency Jars
         shell: bash
         run: |
@@ -77,6 +80,30 @@ jobs:
 
       - name: Build All
         run: chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
+
+      - name: Diagnostic - Scan Corrupted Jars After Build
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PYEOF'
+          import os
+          import zipfile
+
+          base = os.environ.get('GRADLE_USER_HOME') or os.path.expanduser('~/.gradle')
+          bad = 0
+          for dirpath, _, filenames in os.walk(base):
+              for fn in filenames:
+                  if not fn.endswith('.jar'):
+                      continue
+                  path = os.path.join(dirpath, fn)
+                  try:
+                      with zipfile.ZipFile(path):
+                          pass
+                  except Exception as e:
+                      bad += 1
+                      print(f'CORRUPTED: {path} ({type(e).__name__})')
+          print(f'Diagnostic done, corrupted jar(s): {bad}')
+          PYEOF
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v7
