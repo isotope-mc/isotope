@@ -42,6 +42,35 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+          cache-overwrite-existing: true
+
+      - name: Clean Corrupted Dependency Jars
+        shell: bash
+        run: |
+          python3 - <<'PYEOF'
+          import os
+          import zipfile
+
+          base = os.environ.get('GRADLE_USER_HOME') or os.path.expanduser('~/.gradle')
+          removed = 0
+          scanned = 0
+          for dirpath, _, filenames in os.walk(base):
+              for fn in filenames:
+                  if not fn.endswith('.jar'):
+                      continue
+                  path = os.path.join(dirpath, fn)
+                  scanned += 1
+                  try:
+                      with zipfile.ZipFile(path):
+                          pass
+                  except Exception as e:
+                      removed += 1
+                      print(f'Removing corrupted jar: {path} ({type(e).__name__})')
+                      os.remove(path)
+          print(f'Scanned {scanned} jar(s), cleaned {removed} corrupted jar(s)')
+          PYEOF
 
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
