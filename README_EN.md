@@ -77,24 +77,3 @@ See [Contributing](./docs/CONTRIBUTING_EN.md)
 
 ## BStats
 ![bStats](https://bstats.org/signatures/server-implementation/isotope.svg "bStats")
-
-## Special Thanks
-Thanks [LegacyLands](https://github.com/LegacyLands) for sponsoring this project.If you want to develop some crossing folia/non-folia platform plugins, [legacy-lands-library](https://github.com/LegacyLands/legacy-lands-library/) will be a nice choice for you
-
-![legacy-lands-logo](public/image/legacy-lands-logo.png)
-
----
-![rain-yun-logo](public/image/rain-yun.png)
-
-Global multi-line routing with cloud storage. Refund available within 7 days. Reliable uptime and expert support. RainYun — stable, cost-effective, and ready for fast cloud deployment.
-Click [here](https://www.rainyun.com/aiyuyun_) to visit RainYun
-
-
-## Please ⭐star us!
-<a href="https://star-history.com/#fuzhulike/isotope&isotopeMC/Lophine&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CisotopeMC/Lophine&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CisotopeMC/Lophine&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=fuzhulike/isotope%2CisotopeMC/Lophine&type=Date" />
-  </picture>
-</a>
