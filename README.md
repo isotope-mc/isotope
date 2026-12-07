@@ -77,25 +77,3 @@ dependencies {
 
 ## BStats
 ![bStats](https://bstats.org/signatures/server-implementation/isotope.svg "bStats")
-
-## 特别感谢
-<b>感谢[LegacyLands](https://github.com/LegacyLands)对本项目的赞助,如果你想开发一些跨folia/非folia平台的插件,[legacy-lands-library](https://github.com/LegacyLands/legacy-lands-library/)将会是个不错的lib</b>
-
-![legacy-lands-logo](public/image/legacy-lands-logo.png)
-
----
-![rain-yun-logo](public/image/rain-yun.png)
-
-国际多线路选择,配套云存储 — 购买服务后七天内不满意可以申请退订,强大的技术支持团队和高在线率客服.雨云云服务器,用稳定和性价比,助力您快速上云.
-点击[这里](https://www.rainyun.com/aiyuyun_)前往雨云
-
-## 请给我们一个 ⭐Star！
-> 你的每一个免费的 ⭐Star 就是我们每一个前进的动力。
-
-<a href="https://star-history.com/#fuzhulike/isotope&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=fuzhulike/isotope&type=Date" />
-    <img alt="Star历史表" src="https://api.star-history.com/svg?repos=fuzhulike/isotope&type=Date" />
-  </picture>
-</a>
