@@ -1,4 +1,4 @@
-<img src="./public/image/isotope_5.png" alt="Logo" align="right" width="250">
+<img src="./public/image/Isotope_5.png" alt="Logo" align="right" width="250">
 
 # isotope
 <h4>isotope is a Folia fork with many useful optimizations, configurable vanilla features, and more API supports, and it was designed for survival and anarchy servers</h4>
