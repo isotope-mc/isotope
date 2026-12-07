@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./public/image/isotope_5.png" alt="isotope Logo" width="300">
+  <img src="./public/image/Isotope_5.png" alt="isotope Logo" width="300">
   
   # isotope
   
