@@ -5,7 +5,7 @@ Subject: [PATCH] Use a published Spark Paper version
 diff --git a/build.gradle.kts b/build.gradle.kts
 --- a/build.gradle.kts
 +++ b/build.gradle.kts
-@@ -62,6 +62,6 @@ dependencies {
+@@ -66,13 +66,13 @@ dependencies {
      implementation("io.papermc:reflection-rewriter-runtime:$reflectionRewriterVersion")
      implementation("io.papermc:reflection-rewriter-proxy-generator:$reflectionRewriterVersion")
      // Paper end - Remap reflection
