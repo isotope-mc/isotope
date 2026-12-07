@@ -1,0 +1,11 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+Subject: [PATCH] Use a published Spark Paper version
+
+
+diff --git a/build.gradle.kts b/build.gradle.kts
+index 2ed184ccaa963ba1ea007628d2472f31c053be98..1d6884fabd9efc98ec5fae262c4285a58b3784b 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -65 +65 @@ dependencies {
+-    implementation("me.lucko:spark-paper:1.10.105-SNAPSHOT")
++    implementation("me.lucko:spark-paper:1.10.133-SNAPSHOT")
