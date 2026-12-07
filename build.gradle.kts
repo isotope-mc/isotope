@@ -113,11 +113,6 @@ allprojects {
                 credentials.password = System.getenv("MAVEN_REPO_PASSWORD")
             }
 
-            publications {
-                register<MavenPublication>("isotopeGpr") {
-                    from(components["java"])
-                }
-            }
         }
     }
 }
