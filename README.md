@@ -1,4 +1,4 @@
-<img src="./public/image/isotope_5.png" alt="Logo" align="right" width="250">
+<img src="./public/image/Isotope_5.png" alt="Logo" align="right" width="250">
 
 # isotope
 
