@@ -114,7 +114,7 @@ allprojects {
             }
 
             publications {
-                register<MavenPublication>("gpr") {
+                register<MavenPublication>("isotopeGpr") {
                     from(components["java"])
                 }
             }
