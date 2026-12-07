@@ -31,6 +31,18 @@ jobs:
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
       - name: Apply Patches
         run: ./gradlew --stacktrace applyPatches
+      - name: Update Spark Paper version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("isotope-Server/build.gradle.kts")
+          text = path.read_text()
+          old = 'implementation("me.lucko:spark-paper:1.10.105-SNAPSHOT")'
+          new = 'implementation("me.lucko:spark-paper:1.10.133-SNAPSHOT")'
+          if text.count(old) != 1:
+              raise SystemExit(f"Expected one Spark dependency in {path}, found {text.count(old)}")
+          path.write_text(text.replace(old, new))
+          PY
       - name: CreateJar
         run: ./gradlew --stacktrace createMojmapBundlerJar createMojmapPaperclipJar
       - name: Publish to repo
