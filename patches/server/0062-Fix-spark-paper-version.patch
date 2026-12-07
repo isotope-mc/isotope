@@ -5,11 +5,6 @@ Subject: [PATCH] Use a published Spark Paper version
 diff --git a/build.gradle.kts b/build.gradle.kts
 --- a/build.gradle.kts
 +++ b/build.gradle.kts
-@@ -66,13 +66,13 @@ dependencies {
-     implementation("io.papermc:reflection-rewriter-runtime:$reflectionRewriterVersion")
-     implementation("io.papermc:reflection-rewriter-proxy-generator:$reflectionRewriterVersion")
-     // Paper end - Remap reflection
-     // Paper start - spark
-     implementation("me.lucko:spark-api:0.1-20240720.200737-2")
+@@ -66 +66 @@
 -    implementation("me.lucko:spark-paper:1.10.105-SNAPSHOT")
 +    implementation("me.lucko:spark-paper:1.10.133-SNAPSHOT")
