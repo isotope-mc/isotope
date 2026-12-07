@@ -11,6 +11,12 @@ repositories {
     maven(paperMavenPublicUrl) {
         content { onlyForConfigurations(configurations.paperclip.name) }
     }
+    maven("https://repo.papermc.io/repository/maven-public/") {
+        content { includeGroup("me.lucko") }
+    }
+    maven("https://repo.papermc.io/repository/maven-snapshots/") {
+        content { includeGroup("me.lucko") }
+    }
 }
 
 dependencies {
