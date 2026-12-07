@@ -29,6 +29,13 @@ subprojects {
     apply(plugin = "java")
     apply(plugin = "maven-publish")
 
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("me.lucko:spark-paper:1.10.105-SNAPSHOT"))
+                .using(module("me.lucko:spark-paper:1.10.133-SNAPSHOT"))
+        }
+    }
+
     java {
         toolchain {
             languageVersion.set(JavaLanguageVersion.of(21))
