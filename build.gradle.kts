@@ -11,6 +11,12 @@ repositories {
     maven(paperMavenPublicUrl) {
         content { onlyForConfigurations(configurations.paperclip.name) }
     }
+    maven("https://repo.papermc.io/repository/maven-public/") {
+        content { includeGroup("me.lucko") }
+    }
+    maven("https://repo.papermc.io/repository/maven-snapshots/") {
+        content { includeGroup("me.lucko") }
+    }
 }
 
 dependencies {
@@ -22,6 +28,13 @@ dependencies {
 subprojects {
     apply(plugin = "java")
     apply(plugin = "maven-publish")
+
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute(module("me.lucko:spark-paper:1.10.105-SNAPSHOT"))
+                .using(module("me.lucko:spark-paper:1.10.133-SNAPSHOT"))
+        }
+    }
 
     java {
         toolchain {
@@ -45,6 +58,12 @@ subprojects {
     repositories {
         mavenCentral()
         maven(paperMavenPublicUrl)
+        maven("https://repo.papermc.io/repository/maven-public/") {
+            content { includeGroup("me.lucko") }
+        }
+        maven("https://repo.papermc.io/repository/maven-snapshots/") {
+            content { includeGroup("me.lucko") }
+        }
         maven("https://oss.sonatype.org/content/groups/public/")
         maven("https://ci.emc.gs/nexus/content/groups/aikar/")
         maven("https://repo.aikar.co/content/groups/aikar")
