@@ -1,4 +1,4 @@
-<img src="./public/image/isotope_5.png" alt="Logo" align="right" width="250">
+<img src="./public/image/Isotope_5.png" alt="Logo" align="right" width="250">
 
 # isotope
 <h4>isotope 是一个基于Folia的分支，具有许多有用的优化、可配置的原版特性和更多的API支持，它专为生存和无政府服务器设计</h4>
