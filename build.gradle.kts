@@ -45,6 +45,9 @@ subprojects {
     repositories {
         mavenCentral()
         maven(paperMavenPublicUrl)
+        maven("https://repo.papermc.io/repository/maven-public/") {
+            content { includeGroup("me.lucko") }
+        }
         maven("https://repo.papermc.io/repository/maven-snapshots/") {
             content { includeGroup("me.lucko") }
         }
