@@ -45,6 +45,7 @@ subprojects {
     repositories {
         mavenCentral()
         maven(paperMavenPublicUrl)
+        maven("https://repo.papermc.io/repository/maven-snapshots/")
         maven("https://oss.sonatype.org/content/groups/public/")
         maven("https://ci.emc.gs/nexus/content/groups/aikar/")
         maven("https://repo.aikar.co/content/groups/aikar")
