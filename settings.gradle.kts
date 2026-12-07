@@ -8,6 +8,17 @@ pluginManagement {
         maven("https://repo.bacteriawa.com/repository/maven-public/")
     }
 
+    resolutionStrategy {
+        eachPlugin {
+            if (
+                requested.id.id == "moe.luminolmc.hyacinthusweight.patcher" ||
+                requested.id.id == "moe.luminolmc.hyacinthusweight.core"
+            ) {
+                useModule("moe.luminolmc.hyacinthusweight:hyacinthusweight-core:$weightVersion")
+            }
+        }
+    }
+
     plugins {
         id("moe.luminolmc.hyacinthusweight.patcher") version weightVersion
         id("moe.luminolmc.hyacinthusweight.core") version weightVersion
