@@ -26,21 +26,21 @@ json=$(printf "{\\\"channel\\\":\\\"%s\\\", \\\"jar_name\\\":\\\"%s\\\", \\\"sha
     "$channel" "$jar_name" "$jar_sha256" "$tag" "$ctime" "$changes")
 echo "[DEBUG] $json"
 echo "[DEBUG] $changes"
-echo "[DEBUG] curl --location --request POST \"https://api.isotopemc.com/v2/projects/$project_id/$mcversion/build/commit\" \
-    -H \"Content-Type: application/x-www-form-urlencoded\" \
-    -H \"Authorization: $secret_v2\" \
-    --data-urlencode \"channel=$channel\" \
-    --data-urlencode \"jar_name=$jar_name\" \
-    --data-urlencode \"sha256=$jar_sha256\" \
-    --data-urlencode \"release_tag=$tag\" \
-    --data-urlencode \"time=$ctime\" \
-    --data-urlencode \"changes=$changes\""
-curl -L --request POST "https://api.isotopemc.com/v2/projects/$project_id/$mcversion/build/commit" \
-    -H "Content-Type: application/x-www-form-urlencoded" \
-    -H "Authorization: $secret_v2" \
-    --data-urlencode "channel=$channel" \
-    --data-urlencode "jar_name=$jar_name" \
-    --data-urlencode "sha256=$jar_sha256" \
-    --data-urlencode "release_tag=$tag" \
-    --data-urlencode "time=$ctime" \
-    --data-urlencode "changes=$changes"
+# echo "[DEBUG] curl --location --request POST \"https://api.isotopemc.com/v2/projects/$project_id/$mcversion/build/commit\" \
+#     -H \"Content-Type: application/x-www-form-urlencoded\" \
+#     -H \"Authorization: $secret_v2\" \
+#     --data-urlencode \"channel=$channel\" \
+#     --data-urlencode \"jar_name=$jar_name\" \
+#     --data-urlencode \"sha256=$jar_sha256\" \
+#     --data-urlencode \"release_tag=$tag\" \
+#     --data-urlencode \"time=$ctime\" \
+#     --data-urlencode \"changes=$changes\""
+# curl -L --request POST "https://api.isotopemc.com/v2/projects/$project_id/$mcversion/build/commit" \
+#     -H "Content-Type: application/x-www-form-urlencoded" \
+#     -H "Authorization: $secret_v2" \
+#     --data-urlencode "channel=$channel" \
+#     --data-urlencode "jar_name=$jar_name" \
+#     --data-urlencode "sha256=$jar_sha256" \
+#     --data-urlencode "release_tag=$tag" \
+#     --data-urlencode "time=$ctime" \
+#     --data-urlencode "changes=$changes"
