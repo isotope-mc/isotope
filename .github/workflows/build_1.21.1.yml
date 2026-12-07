@@ -4,7 +4,8 @@ on:
     push:
       branches: [ "dev/1.21.1" ]
     pull_request:
-      branches: [ "de/1.21.1" ]
+      branches: [ "dev/1.21.1" ]
+    workflow_dispatch:
 
 permissions: write-all
 
@@ -29,23 +30,32 @@ jobs:
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
       - name: Apply Patches
-        run: gradle applyPatches
+        run: ./gradlew --stacktrace applyPatches
       - name: CreateJar
-        run: gradle createMojmapBundlerJar createMojmapPaperclipJar
+        run: ./gradlew --stacktrace createMojmapBundlerJar createMojmapPaperclipJar
       - name: Publish to repo
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          MAVEN_REPO_USER: ${{ secrets.MAVEN_REPO_USER }}
+          MAVEN_REPO_PASSWORD: ${{ secrets.MAVEN_REPO_PASSWORD }}
         run: |
-          export MAVEN_REPO_USER=${{ secrets.MAVEN_REPO_USER }}
-          export MAVEN_REPO_PASSWORD=${{ secrets.MAVEN_REPO_PASSWORD }}
+          if [ -z "$MAVEN_REPO_USER" ] || [ -z "$MAVEN_REPO_PASSWORD" ]; then
+            echo "Maven credentials are not configured; skipping publication"
+            exit 0
+          fi
           ./gradlew publish -PpublishDevBundle=true
       - name: SetENV
+        if: github.event_name != 'pull_request'
         run: sh scripts/SetENV.sh
       - name: Upload Artifact
         uses: "actions/upload-artifact@v4"
         with:
           name: "${{ env.project_id_b || 'Isotope' }} CI Artifacts"
           path: "build/libs/*.jar"
+          if-no-files-found: error
       - name: Create Release
-        if: "!contains(github.event.commits[0].message, '[release skip]')"
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[release skip]')
         uses: ncipollo/release-action@v1.14.0
         with:
           tag: ${{ env.tag }}
@@ -63,7 +73,7 @@ jobs:
           makeLatest: ${{ env.make_latest }}
           token: "${{ secrets.GITHUB_TOKEN }}"
       - name: Push to API
-        if: "!contains(github.event.commits[0].message, '[release skip]')"
+        if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[release skip]')
         continue-on-error: true
         env:
           secret_v2: ${{ secrets.API_KEY }}
