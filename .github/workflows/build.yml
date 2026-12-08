@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set Up JDK
         uses: actions/setup-java@v5
@@ -90,13 +92,6 @@ jobs:
           PY
           chmod +x /tmp/hw/gradlew
           cd /tmp/hw
-          ./gradlew publishToMavenLocal -x test
-
-      - name: Publish Hyacinthusclip
-        run: |
-          git clone --depth 1 https://github.com/isotope-mc/Hyacinthusclip.git /tmp/hc
-          chmod +x /tmp/hc/gradlew
-          cd /tmp/hc
           ./gradlew publishToMavenLocal -x test
 
       - name: Configure Git User Details

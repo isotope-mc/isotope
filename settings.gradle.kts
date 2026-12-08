@@ -59,3 +59,9 @@ gradle.lifecycle.beforeProject {
 }
 
 include("MaplePile")
+
+includeBuild("hyacinthusclip") {
+    dependencySubstitution {
+        substitute(module("moe.isotopemc:hyacinthusclip")).using(project(":"))
+    }
+}
