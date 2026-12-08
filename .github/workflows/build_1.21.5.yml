@@ -2,9 +2,9 @@ name: isotope CI - ver/1.21.5
 
 on:
   push:
-    branches: [ "ver/1.21.5" ]
+    branches: [ "dev/1.21.5" ]
   pull_request:
-    branches: [ "ver/1.21.5" ]
+    branches: [ "dev/1.21.5" ]
 
 permissions: write-all
 
