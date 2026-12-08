@@ -1,15 +1,15 @@
 pluginManagement {
-    val weightVersion: String by settings
-
     repositories {
         gradlePluginPortal()
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
     }
 
+    includeBuild("hyacinthusweight")
+
     plugins {
-        id("moe.isotopemc.hyacinthusweight.patcher") version weightVersion
-        id("moe.isotopemc.hyacinthusweight.core") version weightVersion
+        id("moe.luminolmc.hyacinthusweight.patcher")
+        id("moe.luminolmc.hyacinthusweight.core")
     }
 }
 
@@ -21,3 +21,9 @@ rootProject.name = "isotope"
 
 include("isotope-api")
 include("isotope-server")
+
+includeBuild("hyacinthusclip") {
+    dependencySubstitution {
+        substitute(module("moe.luminolmc:hyacinthusclip")).using(project(":"))
+    }
+}
