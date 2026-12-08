@@ -43,6 +43,20 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
 
+      - name: Build Hyacinthusweight
+        run: |
+          git clone --depth 1 https://github.com/isotope-mc/Hyacinthusweight.git /tmp/hyacinthusweight
+          chmod +x /tmp/hyacinthusweight/gradlew
+          cd /tmp/hyacinthusweight
+          ./gradlew publishToMavenLocal -x test
+
+      - name: Build Hyacinthusclip
+        run: |
+          git clone --depth 1 https://github.com/isotope-mc/Hyacinthusclip.git /tmp/hyacinthusclip
+          chmod +x /tmp/hyacinthusclip/gradlew
+          cd /tmp/hyacinthusclip
+          ./gradlew publishToMavenLocal -x test
+
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
 
