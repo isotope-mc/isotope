@@ -4,7 +4,7 @@ Generates "new file" patch sections for custom Java files and appends them
 to the 0001-Rebrand-to-Isotope.patch files.
 
 Uses git archive to extract files from the reference branch, performs
-package name replacement (me.earthme.luminol -> me.earthme.isotope),
+package name replacement (me.earthme.isotope -> me.earthme.isotope),
 and generates unified diff patches.
 """
 
@@ -14,9 +14,9 @@ import sys
 import tempfile
 import shutil
 
-REPO = r"D:\Project\luminol"
+REPO = r"D:\Project\isotope"
 REF = "archive/ver/1.21.8"
-SEARCH = b"me.earthme.luminol"
+SEARCH = b"me.earthme.isotope"
 REPLACE = b"me.earthme.isotope"
 
 def run(cmd, **kwargs):
@@ -121,7 +121,7 @@ def process_patch(patch_file, ref_prefix, source_prefix, path_prefix, files):
         skipped = 0
         
         for file in files:
-            new_path = path_prefix + file.replace("me/earthme/luminol/", "me/earthme/isotope/")
+            new_path = path_prefix + file.replace("me/earthme/isotope/", "me/earthme/isotope/")
 
             if f"diff --git a/{new_path} b/{new_path}" in existing:
                 print(f"  = Already present: {new_path}")
@@ -169,16 +169,16 @@ def main():
         "gg/pufferfish/pufferfish/simd/SIMDChecker.java",
         "gg/pufferfish/pufferfish/simd/SIMDDetection.java",
         "gg/pufferfish/pufferfish/simd/VectorMapPalette.java",
-        "me/earthme/luminol/api/RegionStats.java",
-        "me/earthme/luminol/api/ThreadedRegion.java",
-        "me/earthme/luminol/api/ThreadedRegionizer.java",
-        "me/earthme/luminol/api/TickRegionData.java",
-        "me/earthme/luminol/api/entity/EntityTeleportAsyncEvent.java",
-        "me/earthme/luminol/api/entity/PostEntityPortalEvent.java",
-        "me/earthme/luminol/api/entity/PreEntityPortalEvent.java",
-        "me/earthme/luminol/api/entity/player/PostPlayerRespawnEvent.java",
-        "me/earthme/luminol/api/portal/EndPlatformCreateEvent.java",
-        "me/earthme/luminol/api/portal/PortalLocateEvent.java",
+        "me/earthme/isotope/api/RegionStats.java",
+        "me/earthme/isotope/api/ThreadedRegion.java",
+        "me/earthme/isotope/api/ThreadedRegionizer.java",
+        "me/earthme/isotope/api/TickRegionData.java",
+        "me/earthme/isotope/api/entity/EntityTeleportAsyncEvent.java",
+        "me/earthme/isotope/api/entity/PostEntityPortalEvent.java",
+        "me/earthme/isotope/api/entity/PreEntityPortalEvent.java",
+        "me/earthme/isotope/api/entity/player/PostPlayerRespawnEvent.java",
+        "me/earthme/isotope/api/portal/EndPlatformCreateEvent.java",
+        "me/earthme/isotope/api/portal/PortalLocateEvent.java",
         "org/leavesmc/leaves/plugin/FeatureManager.java",
         "org/leavesmc/leaves/plugin/Features.java",
     ]
@@ -186,7 +186,7 @@ def main():
     process_patch(
         "isotope-api/paper-patches/features/0001-Rebrand-to-Isotope.patch",
         REF,
-        "luminol-api/src/main/java",
+        "isotope-api/src/main/java",
         "src/main/java/",
         api_files
     )
@@ -194,8 +194,8 @@ def main():
     # === Server files ===
     print("\nFetching server file list from archive...")
     server_files = get_file_list(
-        "luminol-server/src/main/java/",
-        ["me/earthme/luminol/", "gg/pufferfish/", "org/leavesmc/",
+        "isotope-server/src/main/java/",
+        ["me/earthme/isotope/", "gg/pufferfish/", "org/leavesmc/",
          "abomination/", "com/kiocg/", "dev/kaiijumc/", "org/dreeam/", "su/plo/matter/"]
     )
     print(f"Found {len(server_files)} server files")
@@ -203,7 +203,7 @@ def main():
     process_patch(
         "isotope-server/minecraft-patches/features/0001-Rebrand-to-Isotope.patch",
         REF,
-        "luminol-server/src/main/java",
+        "isotope-server/src/main/java",
         "",
         server_files
     )

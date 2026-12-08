@@ -75,7 +75,7 @@ index 0000000000000000000000000000000000000000..52d72f0c7e08781d801002078d1d3982
 +
 +    default int getRecalculateCount() {
 +        return 0;
-+    } // Luminol - Configurable region file format
++    } // Isotope - Configurable region file format
 +}
 diff --git a/abomination/LinearRegionFile.java b/abomination/LinearRegionFile.java
 new file mode 100644
@@ -845,7 +845,7 @@ index 0000000000000000000000000000000000000000..cca144dddfb3889a37d2668c11f6b53c
 +@SuppressWarnings("unused")
 +public class KaiijuEntityLimits {
 +    private static final Logger LOGGER = LogUtils.getLogger();
-+    private static final File CONFIG_FOLDER = new File("luminol_config");
++    private static final File CONFIG_FOLDER = new File("isotope_config");
 +
 +    protected static final String HEADER =
 +            "Per region entity limits for Kaiiju.\n"
@@ -1510,7 +1510,7 @@ index 0000000000000000000000000000000000000000..b319ac7f1ef67d80532b7c80315468dc
 +import org.leavesmc.leaves.command.RootNode;
 +
 +public class BarCommand extends RootNode {
-+    private static final String PERM_BASE = "luminol.commands.bar";
++    private static final String PERM_BASE = "isotope.commands.bar";
 +
 +    public BarCommand() {
 +        super("bar", PERM_BASE);
@@ -1658,7 +1658,7 @@ index 0000000000000000000000000000000000000000..5a056921830487a6840ceb51ccb1804b
 +                                .text("Bar type with " + bar_name + " was already " + (value ? "enabled" : "disabled") + "!")
 +                                .color(TextColor.color(255, 0, 0)));
 +            } else {
-+                ConfigsInstance config = ConfigManager.configfiles.get("luminol");
++                ConfigsInstance config = ConfigManager.configfiles.get("isotope");
 +                if (config.setConfig(configPath, value)) {
 +                    config.reloadAsync(true).thenAccept(nullValue -> context.getSender().sendMessage(
 +                            Component
@@ -2427,7 +2427,7 @@ index 0000000000000000000000000000000000000000..7986011913d189f74f9ecf61657cc3d6
 +    // 3 -> target full path
 +
 +    public static void initConfigs() {
-+        configfiles.put("luminol", ConfigsInstance.of("luminol", "me.earthme.isotope.config.modules"));
++        configfiles.put("isotope", ConfigsInstance.of("isotope", "me.earthme.isotope.config.modules"));
 +        preLoad();
 +    }
 +
@@ -3891,7 +3891,7 @@ index 0000000000000000000000000000000000000000..ff7cbba178d9423cd387306299c3f947
 +        AbstractGlobalServerBar membar = GlobalServerBarManager.get(EnumBarType.MEMORY);
 +        membar.cancelBarUpdateTask();
 +        membar.runUnloadTask();
-+        Bukkit.getCommandMap().getKnownCommands().remove("luminol:membar");
++        Bukkit.getCommandMap().getKnownCommands().remove("isotope:membar");
 +    }
 +}
 diff --git a/me/earthme/isotope/config/modules/function/RegionBarConfig.java b/me/earthme/isotope/config/modules/function/RegionBarConfig.java
@@ -3957,7 +3957,7 @@ index 0000000000000000000000000000000000000000..a1b93227fd3f6b8d8c15f9ca249a4173
 +        AbstractGlobalServerBar regionbar = GlobalServerBarManager.get(EnumBarType.REGION);
 +        regionbar.cancelBarUpdateTask();
 +        regionbar.runUnloadTask();
-+        Bukkit.getCommandMap().getKnownCommands().remove("luminol:regionbar");
++        Bukkit.getCommandMap().getKnownCommands().remove("isotope:regionbar");
 +    }
 +}
 diff --git a/me/earthme/isotope/config/modules/function/RegionFormatConfig.java b/me/earthme/isotope/config/modules/function/RegionFormatConfig.java
@@ -4145,7 +4145,7 @@ index 0000000000000000000000000000000000000000..0cbc3c3cccf17325118692fb26e63f08
 +        AbstractGlobalServerBar tpsbar = GlobalServerBarManager.get(EnumBarType.TPS);
 +        tpsbar.cancelBarUpdateTask();
 +        tpsbar.runUnloadTask();
-+        Bukkit.getCommandMap().getKnownCommands().remove("luminol:tpsbar");
++        Bukkit.getCommandMap().getKnownCommands().remove("isotope:tpsbar");
 +    }
 +}
 diff --git a/me/earthme/isotope/config/modules/function/TripwireBehaviorConfig.java b/me/earthme/isotope/config/modules/function/TripwireBehaviorConfig.java
@@ -4364,7 +4364,7 @@ index 0000000000000000000000000000000000000000..7550d29bc7bc99b3d70b1459e4141be0
 +@ConfigClassInfo(category = EnumConfigCategory.MISC, name = "server_mod_name")
 +public class ServerModNameConfig implements IConfigModule {
 +    @ConfigInfo(name = "name")
-+    public static String serverModName = "Luminol";
++    public static String serverModName = "Isotope";
 +
 +    @ConfigInfo(name = "vanilla_spoof")
 +    public static boolean fakeVanilla = false;
@@ -8998,7 +8998,7 @@ index 0000000000000000000000000000000000000000..b4ed326ff055089d7063e755fcaafc99
 +    @Override
 +    public void tick() {
 +        //noinspection ConstantConditions
-+        long tickTime = this.sleepingBlockEntity.getLevel().getRedstoneGameTime(); // Luminol - Regionized threading for sleeping block entity
++        long tickTime = this.sleepingBlockEntity.getLevel().getRedstoneGameTime(); // Isotope - Regionized threading for sleeping block entity
 +        if (tickTime >= this.sleepUntilTickExclusive) {
 +            ((SleepingBlockEntity) this.sleepingBlockEntity).setTicker(this.delegate);
 +            this.delegate.tick();
@@ -10647,11 +10647,11 @@ index 0000000000000000000000000000000000000000..cfd7977bc8a67d57d3dfce005b8981e3
 +        return tracker;
 +    }
 +
-+    // Luminol start - region threading for lithium sleeping block entity
++    // Isotope start - region threading for lithium sleeping block entity
 +    public boolean hasUser() {
 +        return this.userCount > 0;
 +    }
-+    // Luminol end
++    // Isotope end
 +}
 diff --git a/org/leavesmc/leaves/lithium/common/tracking/entity/ChunkSectionItemEntityMovementTracker.java b/org/leavesmc/leaves/lithium/common/tracking/entity/ChunkSectionItemEntityMovementTracker.java
 new file mode 100644
@@ -10726,11 +10726,11 @@ index 0000000000000000000000000000000000000000..b75c4f7db01dfd2ce90442301dfdee5b
 +        return tracker;
 +    }
 +
-+    // Luminol start - region threading for lithium sleeping block entity
++    // Isotope start - region threading for lithium sleeping block entity
 +    public boolean hasUser() {
 +        return this.userCount > 0;
 +    }
-+    // Luminol end
++    // Isotope end
 +}
 diff --git a/org/leavesmc/leaves/lithium/common/util/DirectionConstants.java b/org/leavesmc/leaves/lithium/common/util/DirectionConstants.java
 new file mode 100644
@@ -11213,7 +11213,7 @@ index 0000000000000000000000000000000000000000..8256e505418fdef8d55ad1e4c1f38857
 +    @Override
 +    public PluginLogger getLogger() {
 +        // throw new UnsupportedOperationException("Not supported.");
-+        return new PluginLogger(this); // Luminol - implement get logger by default
++        return new PluginLogger(this); // Isotope - implement get logger by default
 +    }
 +
 +    @Override
@@ -11745,9 +11745,9 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +
 +    public static float getItemStackSignalStrength(int maxStackSize, ItemStack itemStack) {
 +        float result = (float) itemStack.getCount() / Math.min(maxStackSize, itemStack.getMaxStackSize());
-+        /*if (LeavesConfig.modify.oldMC.allowGrindstoneOverstacking && CurseEnchantedBook.isCursedEnchantedBook(itemStack)) { // Luminol
++        /*if (LeavesConfig.modify.oldMC.allowGrindstoneOverstacking && CurseEnchantedBook.isCursedEnchantedBook(itemStack)) { // Isotope
 +            return result;
-+        }*/ // Luminol
++        }*/ // Isotope
 +        return Math.clamp(result, 0f, 1f);
 +    }
 +
@@ -11774,7 +11774,7 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +        public static boolean shulkerBoxCheck(@NotNull ItemStack stack1, @NotNull ItemStack stack2) {
 +            /*if (LeavesConfig.modify.shulkerBox.sameNbtStackable) {
 +                return Objects.equals(stack1.getComponents(), stack2.getComponents());
-+            }*/  // Luminol
++            }*/  // Isotope
 +            return shulkerBoxNoItem(stack1) && shulkerBoxNoItem(stack2) && Objects.equals(stack1.getComponents(), stack2.getComponents());
 +        }
 +
@@ -11784,8 +11784,8 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +
 +        @Override
 +        public boolean isEnabled() {
-+            // return LeavesConfig.modify.shulkerBox.stackableShulkerBoxes > 1;  // Luminol
-+            return false;  // Luminol
++            // return LeavesConfig.modify.shulkerBox.stackableShulkerBoxes > 1;  // Isotope
++            return false;  // Isotope
 +        }
 +
 +        @Override
@@ -11801,8 +11801,8 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +            ItemStack otherStack = other.getItem();
 +            if (selfStack.getItem() == otherStack.getItem()
 +                    && shulkerBoxCheck(selfStack, otherStack)
-+                    && selfStack.getCount() != /*org.leavesmc.leaves.LeavesConfig.modify.shulkerBox.stackableShulkerBoxes*/ 1) {  // Luminol
-+                int amount = Math.min(otherStack.getCount(), /*org.leavesmc.leaves.LeavesConfig.modify.shulkerBox.stackableShulkerBoxes*/1 - selfStack.getCount()); // Luminol
++                    && selfStack.getCount() != /*org.leavesmc.leaves.LeavesConfig.modify.shulkerBox.stackableShulkerBoxes*/ 1) {  // Isotope
++                int amount = Math.min(otherStack.getCount(), /*org.leavesmc.leaves.LeavesConfig.modify.shulkerBox.stackableShulkerBoxes*/1 - selfStack.getCount()); // Isotope
 +
 +                selfStack.grow(amount);
 +                self.setItem(selfStack);
@@ -11824,9 +11824,9 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +        @Override
 +        public int getMaxServerStackCount(ItemStack stack) {
 +            if (isEnabled() && stack.getItem() instanceof BlockItem bi &&
-+                    bi.getBlock() instanceof ShulkerBoxBlock && (/*LeavesConfig.modify.shulkerBox.sameNbtStackable ||*/ shulkerBoxNoItem(stack))) {  // Luminol
-+                // return LeavesConfig.modify.shulkerBox.stackableShulkerBoxes;  // Luminol
-+                return 1; // Luminol
++                    bi.getBlock() instanceof ShulkerBoxBlock && (/*LeavesConfig.modify.shulkerBox.sameNbtStackable ||*/ shulkerBoxNoItem(stack))) {  // Isotope
++                // return LeavesConfig.modify.shulkerBox.stackableShulkerBoxes;  // Isotope
++                return 1; // Isotope
 +            }
 +            return -1;
 +        }
@@ -11844,8 +11844,8 @@ index 0000000000000000000000000000000000000000..112dc08eb62c4c50fb4859f51a366ced
 +
 +        @Override
 +        public boolean isEnabled() {
-+            // return LeavesConfig.modify.oldMC.allowGrindstoneOverstacking; // Luminol
-+            return false; // Luminol
++            // return LeavesConfig.modify.oldMC.allowGrindstoneOverstacking; // Isotope
++            return false; // Isotope
 +        }
 +
 +        @Override

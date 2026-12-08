@@ -5,16 +5,16 @@
   
   *Designed for survival and anarchy servers, providing optimizations, configurable vanilla features, and rich API support*
   
-  ![Created At](https://img.shields.io/github/created-at/fuzhulike/isotope?style=for-the-badge&color=blue)
-  [![License](https://img.shields.io/github/license/fuzhulike/isotope?style=for-the-badge&color=green)](LICENSE.md)
-  [![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=for-the-badge&color=orange)](https://github.com/fuzhulike/isotope/issues)
+  ![Created At](https://img.shields.io/github/created-at/isotope-mc/isotope?style=for-the-badge&color=blue)
+  [![License](https://img.shields.io/github/license/isotope-mc/isotope?style=for-the-badge&color=green)](LICENSE.md)
+  [![Issues](https://img.shields.io/github/issues/isotope-mc/isotope?style=for-the-badge&color=orange)](https://github.com/isotope-mc/isotope/issues)
   
-  ![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=for-the-badge&color=purple)
-  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=for-the-badge&color=yellow)
-  ![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=for-the-badge&color=red)
+  ![Commit Activity](https://img.shields.io/github/commit-activity/w/isotope-mc/isotope?style=for-the-badge&color=purple)
+  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/isotope-mc/isotope?style=for-the-badge&color=yellow)
+  ![GitHub all releases](https://img.shields.io/github/downloads/isotope-mc/isotope/total?style=for-the-badge&color=red)
   
-  ![Repo contributors](https://img.shields.io/github/contributors/fuzhulike/isotope?style=for-the-badge&color=brightgreen)
-  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/fuzhulike/isotope)
+  ![Repo contributors](https://img.shields.io/github/contributors/isotope-mc/isotope?style=for-the-badge&color=brightgreen)
+  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/isotope-mc/isotope)
   
   **English** | [中文](./README.md)
 </div>
@@ -33,7 +33,7 @@
 ## 📥 Download
 
 ### Stable Releases
-All release versions can be found on the [Releases](https://github.com/fuzhulike/isotope/releases) page.
+All release versions can be found on the [Releases](https://github.com/isotope-mc/isotope/releases) page.
 
 ### Development Builds
 If you want to experience the latest features, you can build it yourself following the steps below.
@@ -42,7 +42,7 @@ If you want to experience the latest features, you can build it yourself followi
 
 ```bash
 # Clone the project
-git clone https://github.com/fuzhulike/isotope.git
+git clone https://github.com/isotope-mc/isotope.git
 cd Isotope
 
 # Apply patches and build Paperclip JAR
@@ -100,8 +100,8 @@ dependencies {
 
 ### Get Help
 
-- 📋 [Submit Issues](https://github.com/fuzhulike/isotope/issues)
-- 💬 [GitHub Discussions](https://github.com/fuzhulike/isotope/discussions)
+- 📋 [Submit Issues](https://github.com/isotope-mc/isotope/issues)
+- 💬 [GitHub Discussions](https://github.com/isotope-mc/isotope/discussions)
 - 📖 [Project Documentation](./docs/)
 
 ## 🐛 Bug Reports
