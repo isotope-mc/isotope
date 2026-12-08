@@ -3,11 +3,11 @@
 # isotope
 <h4>isotope is a Folia fork with many useful optimizations, configurable vanilla features, and more API supports, and it was designed for survival and anarchy servers</h4>
 
-[![MIT License](https://img.shields.io/github/license/fuzhulike/isotope?style=flat-square)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=flat-square)](https://github.com/fuzhulike/isotope/issues)
-![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=flat-square)
-![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=flat-square)
-![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=flat-square)
+[![MIT License](https://img.shields.io/github/license/isotope-mc/isotope?style=flat-square)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/isotope-mc/isotope?style=flat-square)](https://github.com/isotope-mc/isotope/issues)
+![Commit Activity](https://img.shields.io/github/commit-activity/w/isotope-mc/isotope?style=flat-square)
+![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/isotope-mc/isotope?style=flat-square)
+![GitHub all releases](https://img.shields.io/github/downloads/isotope-mc/isotope/total?style=flat-square)
 
 **English** | [中文](./README.md)
 
@@ -19,7 +19,7 @@
 - More API support for plugin development (W.I.P)
 
 ## Download
-Any versions are available in the [release](https://github.com/fuzhulike/isotope/releases), also you can build it by yourself through [the following steps](./README_EN.md#build).
+Any versions are available in the [release](https://github.com/isotope-mc/isotope/releases), also you can build it by yourself through [the following steps](./README_EN.md#build).
 
 ## Build
 To build a paperclip jar, you need to run the following command. You can find the jar in build/libs(Note: JDK21 is needed)
@@ -50,7 +50,7 @@ For maven
 ## Contact
 > If you are interested in this project or have any issue, feel free to ask us.
 
-**GitHub Issues: [Click to go](https://github.com/fuzhulike/isotope/issues)**
+**GitHub Issues: [Click to go](https://github.com/isotope-mc/isotope/issues)**
 
 ## About Issue
 When you meet any problems, just ask us, we will do our best to solve it, but remember to state your problem clear and provide enough logs etc.</br>

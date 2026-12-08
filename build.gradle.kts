@@ -91,7 +91,7 @@ tasks.generateDevelopmentBundle {
     apiCoordinates.set("me.earthme.isotope:isotope-api")
     libraryRepositories.addAll(
         "https://repo.maven.apache.org/maven2/",
-        "https://maven.pkg.github.com/fuzhulike/isotope",
+        "https://maven.pkg.github.com/isotope-mc/isotope",
         paperMavenPublicUrl,
     )
 }
@@ -101,7 +101,7 @@ allprojects {
         repositories {
             maven {
                 name = "githubPackage"
-                url = uri("https://maven.pkg.github.com/fuzhulike/isotope")
+                url = uri("https://maven.pkg.github.com/isotope-mc/isotope")
 
                 credentials.username = System.getenv("GITHUB_USERNAME")
                 credentials.password = System.getenv("GITHUB_TOKEN")
