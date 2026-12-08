@@ -1,6 +1,6 @@
-# Luminol → Isotope 重命名后续处理事项
+# Isotope → Isotope 重命名后续处理事项
 
-> 本文档记录了项目从 **Luminol** 重命名为 **Isotope** 后，仍需手动处理的事项。
+> 本文档记录了项目从 **Isotope** 重命名为 **Isotope** 后，仍需手动处理的事项。
 > 代码层面的重命名（Java 包、补丁文件、构建配置、文档、图片等）已全部完成。
 
 ## 📌 分支状态
@@ -35,15 +35,15 @@
 
 ### 1. 重新发布构建工具（最高优先级）
 
-构建工具坐标已从 `moe.luminolmc` 改为 `moe.isotopemc`，但新坐标的构件尚未发布。
+构建工具坐标已从 `moe.isotopemc` 改为 `moe.isotopemc`，但新坐标的构件尚未发布。
 
 **需要重新发布以下构件：**
 
 | 构件 | 旧坐标 | 新坐标 |
 |------|--------|--------|
-| 构建插件 (patcher) | `moe.luminolmc.hyacinthusweight.patcher` | `moe.isotopemc.hyacinthusweight.patcher` |
-| 构建插件 (core) | `moe.luminolmc.hyacinthusweight.core` | `moe.isotopemc.hyacinthusweight.core` |
-| 依赖 (clip) | `moe.luminolmc:hyacinthusclip` | `moe.isotopemc:hyacinthusclip` |
+| 构建插件 (patcher) | `moe.isotopemc.hyacinthusweight.patcher` | `moe.isotopemc.hyacinthusweight.patcher` |
+| 构建插件 (core) | `moe.isotopemc.hyacinthusweight.core` | `moe.isotopemc.hyacinthusweight.core` |
+| 依赖 (clip) | `moe.isotopemc:hyacinthusclip` | `moe.isotopemc:hyacinthusclip` |
 
 **当前版本（见 `gradle.properties`）：**
 - `weightVersion=2.0.7`
@@ -51,7 +51,7 @@
 
 **操作步骤：**
 1. 获取 hyacinthusweight / hyacinthusclip 源码
-2. 将其 `group` 从 `moe.luminolmc` 改为 `moe.isotopemc`
+2. 将其 `group` 从 `moe.isotopemc` 改为 `moe.isotopemc`
 3. 重新构建并发布到 Maven 仓库（本地 `mavenLocal` 或远程仓库）
 4. 确认 `settings.gradle.kts` 中的 `repositories` 能解析到新坐标
 
@@ -67,26 +67,26 @@
 
 ### 2. Git 远程仓库
 
-当前 Git remote 仍指向旧的 Luminol 仓库：
+当前 Git remote 仍指向旧的 Isotope 仓库：
 
 ```
-archive  git@github.com:LuminolCustomArchive/Luminol.git
+archive  git@github.com:IsotopeCustomArchive/Isotope.git
 folia    git@github.com:PaperMC/Folia.git
-origin   git@github.com:fuzhulike/luminol.git
+origin   git@github.com:isotope-mc/isotope.git
 ```
 
 **需要处理：**
-- [ ] 在 GitHub 上创建/重命名新仓库（如 `fuzhulike/isotope`）
+- [ ] 在 GitHub 上创建/重命名新仓库（如 `isotope-mc/isotope`）
 - [ ] 更新 `origin` remote：
   ```bash
-  git remote set-url origin git@github.com:fuzhulike/isotope.git
+  git remote set-url origin git@github.com:isotope-mc/isotope.git
   ```
-- [ ] 确认 `archive` remote（`LuminolCustomArchive/Luminol`）是否仍需要，或更新为新地址
+- [ ] 确认 `archive` remote（`IsotopeCustomArchive/Isotope`）是否仍需要，或更新为新地址
 - [ ] `folia` remote 指向 PaperMC/Folia，无需改动
 
 ### 3. GitHub 仓库重命名
 
-- [ ] 将 GitHub 仓库 `fuzhulike/luminol` 重命名为 `fuzhulike/isotope`
+- [ ] 将 GitHub 仓库 `isotope-mc/isotope` 重命名为 `isotope-mc/isotope`
 - [ ] 更新仓库描述、Topics、README 中的链接
 - [ ] 如有 Fork 网络，通知 Fork 者更新 remote
 
@@ -128,14 +128,14 @@ ls isotope-server/build/libs/
 
 **检查清单：**
 - [ ] 构建成功无错误
-- [ ] 产物 jar 名称包含 `isotope` 而非 `luminol`
+- [ ] 产物 jar 名称包含 `isotope` 而非 `isotope`
 - [ ] jar manifest 中 `Implementation-Title` = `Isotope`
 - [ ] jar manifest 中 `Brand-Id` = `isotopemc:isotope`
 - [ ] 服务器启动后品牌标识正确显示
 
 ### 7. 旧构建产物清理
 
-`build/` 和 `.gradle/` 目录中仍有旧的 Luminol 构建产物（缓存）：
+`build/` 和 `.gradle/` 目录中仍有旧的 Isotope 构建产物（缓存）：
 
 ```bash
 # 清理所有构建缓存
@@ -163,8 +163,8 @@ rm -rf build/ isotope-api/build/ isotope-server/build/
 
 | 类别 | 状态 | 说明 |
 |------|------|------|
-| Java 包目录 | ✅ 完成 | `me.earthme.luminol` → `me.earthme.isotope` |
-| Java 类文件名 | ✅ 完成 | `LuminolConfig.java` 等 → `Isotope*.java` |
+| Java 包目录 | ✅ 完成 | `me.earthme.isotope` → `me.earthme.isotope` |
+| Java 类文件名 | ✅ 完成 | `IsotopeConfig.java` 等 → `Isotope*.java` |
 | Java 文件内容 | ✅ 完成 | 187 个文件 |
 | 补丁文件内容 | ✅ 完成 | 85 个补丁，202 处包引用 |
 | 补丁文件名 | ✅ 完成 | 4 个文件 |
