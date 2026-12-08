@@ -1,27 +1,15 @@
 pluginManagement {
-    val weightVersion: String by settings
-
     repositories {
         gradlePluginPortal()
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
-        maven("https://repo.bacteriawa.com/repository/maven-public/")
     }
 
-    resolutionStrategy {
-        eachPlugin {
-            if (
-                requested.id.id == "moe.isotopemc.hyacinthusweight.patcher" ||
-                requested.id.id == "moe.isotopemc.hyacinthusweight.core"
-            ) {
-                useModule("moe.isotopemc.hyacinthusweight:hyacinthusweight-core:$weightVersion")
-            }
-        }
-    }
+    includeBuild("hyacinthusweight")
 
     plugins {
-        id("moe.isotopemc.hyacinthusweight.patcher") version weightVersion
-        id("moe.isotopemc.hyacinthusweight.core") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.patcher")
+        id("moe.isotopemc.hyacinthusweight.core")
     }
 }
 
@@ -65,4 +53,10 @@ gradle.lifecycle.beforeProject {
         "$mcVersion.build.$isotopeBuildNumber-${isotopeVersionChannel.lowercase()}"
     }
     version = versionString
+}
+
+includeBuild("hyacinthusclip") {
+    dependencySubstitution {
+        substitute(module("moe.isotopemc:hyacinthusclip")).using(project(":"))
+    }
 }

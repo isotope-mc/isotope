@@ -33,6 +33,8 @@ jobs:
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v7
+        with:
+          submodules: recursive
 
       - name: Set Up JDK
         uses: actions/setup-java@v5
