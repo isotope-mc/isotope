@@ -1,7 +1,7 @@
-# Luminol → Isotope 分支重命名操作指南
+# Isotope → Isotope 分支重命名操作指南
 
 > 本文档是给其他开发助手/维护者使用的交接指令。
-> 目标：把仓库中仍使用 **Luminol** 命名的版本分支，逐个迁移到 **Isotope** 命名。
+> 目标：把仓库中仍使用 **Isotope** 命名的版本分支，逐个迁移到 **Isotope** 命名。
 > 本仓库是**纯补丁仓库**，遵循本文档的操作顺序可避免误提交生成源码。
 
 ## 🔍 项目背景（必须理解）
@@ -26,15 +26,15 @@
 
 ## 🛠 执行清单
 
-1. **目录重命名**：`luminol-api` → `isotope-api`、`luminol-server` → `isotope-server`
+1. **目录重命名**：`isotope-api` → `isotope-api`、`isotope-server` → `isotope-server`
    - 使用 `git mv` 保留历史。
 2. **构建脚本与元数据**：
    - `settings.gradle.kts`：`rootProject.name`、`include(...)`
    - `build.gradle.kts` / `gradle.properties`：`group`、module 引用
    - 各 `.patch` 内对构建文件的路径引用
 3. **文档与 CI**：`README.md`、`README_EN.md`、`docs/`、`.github/workflows` 中的仓库名、徽章 URL、插件 id。
-4. **Java 包名迁移**（如 `me.earthme.luminol` → `me.earthme.isotope`）：修改必须**回写进对应 `.patch` 内容**，而不是提交源码。
-5. **更新 `.gitignore`**：目录改名后所有旧 `luminol-*` 路径规则全部失效，必须补充 `isotope-*` 规则，至少覆盖：
+4. **Java 包名迁移**（如 `me.earthme.isotope` → `me.earthme.isotope`）：修改必须**回写进对应 `.patch` 内容**，而不是提交源码。
+5. **更新 `.gitignore`**：目录改名后所有旧 `isotope-*` 路径规则全部失效，必须补充 `isotope-*` 规则，至少覆盖：
    ```
    isotope-server/src/main/java/
    isotope-api/src/main/java/
@@ -62,12 +62,12 @@ git ls-files '*.java'
 # 2. 业务代码应当只有补丁和构建脚本
 git ls-files | Select-String '\.java$'
 
-# 3. 旧 "luminol" 字样（元数据层面）清除干净
-git grep -i luminol -- '.github' '*.kts' '*.properties' '*.md'
+# 3. 旧 "isotope" 字样（元数据层面）清除干净
+git grep -i isotope -- '.github' '*.kts' '*.properties' '*.md'
 ```
 
 - [ ] `git ls-files '*.java'` 返回 0 条
-- [ ] 所有旧 `luminol` 字样（构建脚本、CI、文档层）清除干净
+- [ ] 所有旧 `isotope` 字样（构建脚本、CI、文档层）清除干净
 - [ ] 分支可通过 `./gradlew applyAllPatches` + `createMojmapPaperclipJar` 完整构建
 
 ## 🗂 分支状态清单

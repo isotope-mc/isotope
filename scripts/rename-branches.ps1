@@ -1,4 +1,4 @@
-# Batch rename Luminol -> Isotope across all branches
+# Batch rename Isotope -> Isotope across all branches
 # Usage: pwsh scripts/rename-branches.ps1
 
 $branches = @(
@@ -21,7 +21,7 @@ function Clean-Worktree {
         }
     }
     # Remove untracked generated src leftovers under old names
-    foreach ($d in @("luminol-api/src", "luminol-server/src")) {
+    foreach ($d in @("isotope-api/src", "isotope-server/src")) {
         if (Test-Path $d) {
             $tracked = git ls-files $d 2>$null
             if (-not $tracked) {
@@ -55,29 +55,29 @@ foreach ($branch in $branches) {
     }
     
     # 2. git mv directories
-    if (Test-Path "luminol-api") {
-        git mv luminol-api isotope-api 2>&1 | Out-Null
+    if (Test-Path "isotope-api") {
+        git mv isotope-api isotope-api 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
-            Write-Output "ERROR: git mv luminol-api failed - SKIPPING"
+            Write-Output "ERROR: git mv isotope-api failed - SKIPPING"
             $results[$branch] = "MV-FAILED"
             continue
         }
-        Write-Output "Renamed luminol-api -> isotope-api"
+        Write-Output "Renamed isotope-api -> isotope-api"
     }
-    if (Test-Path "luminol-server") {
-        git mv luminol-server isotope-server 2>&1 | Out-Null
+    if (Test-Path "isotope-server") {
+        git mv isotope-server isotope-server 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) {
-            Write-Output "ERROR: git mv luminol-server failed - SKIPPING"
+            Write-Output "ERROR: git mv isotope-server failed - SKIPPING"
             $results[$branch] = "MV-FAILED"
             continue
         }
-        Write-Output "Renamed luminol-server -> isotope-server"
+        Write-Output "Renamed isotope-server -> isotope-server"
     }
     
     # 3. Rename patch files
     $patchDirs = @("isotope-api/paper-patches/features", "isotope-server/minecraft-patches/features", "isotope-server/paper-patches/features")
     foreach ($pd in $patchDirs) {
-        $old = Join-Path $pd "0001-Rebrand-to-Luminol.patch"
+        $old = Join-Path $pd "0001-Rebrand-to-Isotope.patch"
         $new = Join-Path $pd "0001-Rebrand-to-Isotope.patch"
         if (Test-Path $old) {
             git mv $old $new 2>&1 | Out-Null
@@ -87,25 +87,25 @@ foreach ($branch in $branches) {
     
     # 4. Rename image files
     for ($i = 1; $i -le 6; $i++) {
-        $pngOld = "public/image/Luminol_$i.png"
+        $pngOld = "public/image/Isotope_$i.png"
         $pngNew = "public/image/Isotope_$i.png"
         if (Test-Path $pngOld) { git mv $pngOld $pngNew 2>&1 | Out-Null }
-        $svgOld = "public/image/SVG/Luminol_$i.svg"
+        $svgOld = "public/image/SVG/Isotope_$i.svg"
         $svgNew = "public/image/SVG/Isotope_$i.svg"
         if (Test-Path $svgOld) { git mv $svgOld $svgNew 2>&1 | Out-Null }
     }
     
     # 5. Content replacement in all tracked files
     # Working-tree grep outputs bare paths (no ref: prefix); strip prefix if present
-    $f1 = git grep -il "luminol" -- 2>$null | ForEach-Object { if ($_ -match ':') { ($_ -split ':', 2)[1] } else { $_ } }
-    $f2 = git grep -il "Luminol" -- 2>$null | ForEach-Object { if ($_ -match ':') { ($_ -split ':', 2)[1] } else { $_ } }
+    $f1 = git grep -il "isotope" -- 2>$null | ForEach-Object { if ($_ -match ':') { ($_ -split ':', 2)[1] } else { $_ } }
+    $f2 = git grep -il "Isotope" -- 2>$null | ForEach-Object { if ($_ -match ':') { ($_ -split ':', 2)[1] } else { $_ } }
     $allFiles = @(($f1 + $f2) | Sort-Object -Unique)
     
     $updated = 0
     foreach ($f in $allFiles) {
         if (-not (Test-Path $f)) { continue }
         $content = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
-        $newContent = $content -replace 'luminol', 'isotope' -replace 'Luminol', 'Isotope'
+        $newContent = $content -replace 'isotope', 'isotope' -replace 'Isotope', 'Isotope'
         if ($newContent -ne $content) {
             [System.IO.File]::WriteAllText($f, $newContent, (New-Object System.Text.UTF8Encoding $false))
             $updated++
@@ -138,13 +138,13 @@ foreach ($branch in $branches) {
         }
     }
     
-    # 6.5 Verify no luminol remains (case-insensitive) before committing
-    $remaining = git grep -il "luminol" -- 2>$null
+    # 6.5 Verify no isotope remains (case-insensitive) before committing
+    $remaining = git grep -il "isotope" -- 2>$null
     if ($remaining) {
-        Write-Output "WARNING: $($remaining.Count) files still contain 'luminol' (case-insensitive) - SKIPPING commit"
+        Write-Output "WARNING: $($remaining.Count) files still contain 'isotope' (case-insensitive) - SKIPPING commit"
         $remaining | Select-Object -First 10 | ForEach-Object { Write-Output "  $_" }
         git reset --hard HEAD 2>&1 | Out-Null
-        $results[$branch] = "LUMINOL-REMAINING"
+        $results[$branch] = "OLDNAMES-REMAINING"
         continue
     }
     
@@ -169,16 +169,16 @@ foreach ($branch in $branches) {
         continue
     }
     
-    git commit -m "Rebrand Luminol to Isotope
+    git commit -m "Rebrand Isotope to Isotope
 
-- Rename luminol-api -> isotope-api, luminol-server -> isotope-server
+- Rename isotope-api -> isotope-api, isotope-server -> isotope-server
 - Update all build scripts, gradle.properties, settings.gradle.kts
 - Update all .patch files (package names, class names, paths)
 - Update README, docs, CI workflows, badges
 - Rename image files
 - Remove accidentally committed generated .java source files
 - Update .gitignore with isotope-* build artifact rules
-- Update Java package: me.earthme.luminol -> me.earthme.isotope" 2>&1 | Out-Null
+- Update Java package: me.earthme.isotope -> me.earthme.isotope" 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
         Write-Output "ERROR: commit failed for $branch"
         $results[$branch] = "COMMIT-FAILED"
