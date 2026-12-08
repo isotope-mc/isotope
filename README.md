@@ -6,11 +6,11 @@
 
 **English** | [中文](./README_CN.md)
 
-[![MIT License](https://img.shields.io/github/license/fuzhulike/isotope?style=flat-square)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=flat-square)](https://github.com/fuzhulike/isotope/issues)
-![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=flat-square)
-![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=flat-square)
-![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=flat-square)
+[![MIT License](https://img.shields.io/github/license/isotope-mc/isotope?style=flat-square)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/isotope-mc/isotope?style=flat-square)](https://github.com/isotope-mc/isotope/issues)
+![Commit Activity](https://img.shields.io/github/commit-activity/w/isotope-mc/isotope?style=flat-square)
+![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/isotope-mc/isotope?style=flat-square)
+![GitHub all releases](https://img.shields.io/github/downloads/isotope-mc/isotope/total?style=flat-square)
 
 ## Features
  - Configurable vanilla features
@@ -20,7 +20,7 @@
  - More API support for plugin development (W.I.P)
 
 ## Download
-Any versions are available in the [release](https://github.com/fuzhulike/isotope/releases), also you can build it by yourself through the following steps.
+Any versions are available in the [release](https://github.com/isotope-mc/isotope/releases), also you can build it by yourself through the following steps.
 
 ## Build
 To build a paperclip jar, you need to run the following command. You can find the jar in build/libs(Note: JDK17 is needed)

@@ -6,11 +6,11 @@
 
 [English](./README.md) | **中文**
 
-[![MIT License](https://img.shields.io/github/license/fuzhulike/isotope?style=flat-square)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=flat-square)](https://github.com/fuzhulike/isotope/issues)
-![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=flat-square)
-![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=flat-square)
-![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=flat-square)
+[![MIT License](https://img.shields.io/github/license/isotope-mc/isotope?style=flat-square)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/isotope-mc/isotope?style=flat-square)](https://github.com/isotope-mc/isotope/issues)
+![Commit Activity](https://img.shields.io/github/commit-activity/w/isotope-mc/isotope?style=flat-square)
+![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/isotope-mc/isotope?style=flat-square)
+![GitHub all releases](https://img.shields.io/github/downloads/isotope-mc/isotope/total?style=flat-square)
 
 ## 特性
 - 可配置的原版特性
@@ -20,7 +20,7 @@
 - 更多的插件开发API支持（进行中）
 
 ## 下载
-任何版本都可以在 [release](https://github.com/fuzhulike/isotope/releases), 中找到，您也可以通过以下步骤自己构建。
+任何版本都可以在 [release](https://github.com/isotope-mc/isotope/releases), 中找到，您也可以通过以下步骤自己构建。
 
 ## 构建
 要构建一个paperclip jar，你需要运行以下命令。你可以在build/libs中找到jar（注意：需要JDK17）
