@@ -11,8 +11,8 @@ pluginManagement {
     }
 
     plugins {
-        id("moe.luminolmc.hyacinthusweight.patcher") version weightVersion
-        id("moe.luminolmc.hyacinthusweight.core") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.patcher") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.core") version weightVersion
     }
 }
 
