@@ -6,6 +6,8 @@ pluginManagement {
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
         maven("https://repo.bacteriawa.com/repository/maven-public/")
+        maven("https://repo.bacteriawa.com/repository/maven-releases/")
+        maven("https://repo.bacteriawa.com/repository/maven-snapshots/")
     }
 
     plugins {
