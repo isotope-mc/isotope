@@ -9,5 +9,4 @@
 
 # Binary files should be left untouched
 *.jar           binary
-# Patches must use LF
 *.patch text eol=lf
