@@ -42,20 +42,34 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+          cache-overwrite-existing: true
 
-      - name: Build Hyacinthusweight
+      - name: Clean Corrupted Dependency Jars
         run: |
-          git clone --depth 1 https://github.com/isotope-mc/Hyacinthusweight.git /tmp/hyacinthusweight
-          chmod +x /tmp/hyacinthusweight/gradlew
-          cd /tmp/hyacinthusweight
-          ./gradlew publishToMavenLocal -x test
+          python3 - <<'PYEOF'
+          import os
+          import zipfile
 
-      - name: Build Hyacinthusclip
-        run: |
-          git clone --depth 1 https://github.com/isotope-mc/Hyacinthusclip.git /tmp/hyacinthusclip
-          chmod +x /tmp/hyacinthusclip/gradlew
-          cd /tmp/hyacinthusclip
-          ./gradlew publishToMavenLocal -x test
+          base = os.environ.get('GRADLE_USER_HOME') or os.path.expanduser('~/.gradle')
+          removed = 0
+          scanned = 0
+          for dirpath, _, filenames in os.walk(base):
+              for fn in filenames:
+                  if not fn.endswith('.jar'):
+                      continue
+                  path = os.path.join(dirpath, fn)
+                  scanned += 1
+                  try:
+                      with zipfile.ZipFile(path):
+                          pass
+                  except Exception:
+                      removed += 1
+                      print(f'Removing corrupted jar: {path}')
+                      os.remove(path)
+          print(f'Scanned {scanned} jar(s), cleaned {removed} corrupted jar(s)')
+          PYEOF
 
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
