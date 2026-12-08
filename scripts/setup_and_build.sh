@@ -4,6 +4,6 @@ cd MaplePile
 sh gen_sources.sh
 cd ../
 echo "Setting up projects"
-./gradlew --refresh-dependencies applyAllPatches
+./gradlew --stacktrace --refresh-dependencies applyAllPatches
 echo "Building"
 ./gradlew --refresh-dependencies createPaperclipJar
