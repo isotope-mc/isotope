@@ -3,8 +3,8 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     java // TODO java launcher tasks
-    id("moe.luminolmc.hyacinthusweight.patcher")
-    id("moe.luminolmc.hyacinthusweight.core") apply false
+    id("moe.isotopemc.hyacinthusweight.patcher")
+    id("moe.isotopemc.hyacinthusweight.core") apply false
 }
 
 paperweight {

@@ -41,8 +41,8 @@ index 4d2936f6818c38e2844cba78ffad339e93ff29ab..45611868dfdfee05380c390a11e80416
      private static final int DISTANCE_UNKNOWN = -2;
 -    private static final String DOWNLOAD_PAGE = "https://papermc.io/downloads/folia"; // Folia
 -    private static final String REPOSITORY = "PaperMC/Folia"; // Folia
-+    private static final String DOWNLOAD_PAGE = "https://github.com/fuzhulike/isotope"; // isotope
-+    private static final String REPOSITORY = "fuzhulike/isotope"; // isotope
++    private static final String DOWNLOAD_PAGE = "https://github.com/isotope-mc/isotope"; // isotope
++    private static final String REPOSITORY = "isotope-mc/isotope"; // isotope
      private static final ServerBuildInfo BUILD_INFO = ServerBuildInfo.buildInfo();
      private static final String USER_AGENT = BUILD_INFO.brandName() + "/" + BUILD_INFO.asString(VERSION_SIMPLE) + " (https://papermc.io)";
      private static final Gson GSON = new Gson();
@@ -107,7 +107,7 @@ index 1ae6be6da9834168ac93c56007d63ec096f11762..1c1befaaa9dc670d930212d753603df6
                      logger.log(Level.SEVERE, "\t If this is the case, consider increasing timeout-time in spigot.yml but note that this will replace the crash with LARGE lag spikes");
 -                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Paper bug, please report this to https://github.com/PaperMC/Paper/issues");
 +                    logger.log(Level.SEVERE, "DO NOT REPORT THIS TO PAPER!");
-+                    logger.log(Level.SEVERE, "If you are unsure or still think this is a isotope bug, please report this to https://github.com/fuzhulike/isotope/issues");
++                    logger.log(Level.SEVERE, "If you are unsure or still think this is a isotope bug, please report this to https://github.com/isotope-mc/isotope/issues");
                      logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");
 -                    logger.log(Level.SEVERE, "Paper version: " + Bukkit.getServer().getVersion());
 +                    logger.log(Level.SEVERE, "Server version: " + Bukkit.getServer().getVersion());
@@ -1392,7 +1392,7 @@ index 0000000000000000000000000000000000000000..7dea57c17f25999e0c91f83a25068d52
 +
 +    default int getRecalculateCount() {
 +        return 0;
-+    } // Luminol - Configurable region file format
++    } // Isotope - Configurable region file format
 +}
 diff --git a/src/main/java/abomination/LinearRegionFile.java b/src/main/java/abomination/LinearRegionFile.java
 new file mode 100644
@@ -2192,7 +2192,7 @@ index 0000000000000000000000000000000000000000..cca144dddfb3889a37d2668c11f6b53c
 +@SuppressWarnings("unused")
 +public class KaiijuEntityLimits {
 +    private static final Logger LOGGER = LogUtils.getLogger();
-+    private static final File CONFIG_FOLDER = new File("luminol_config");
++    private static final File CONFIG_FOLDER = new File("isotope_config");
 +
 +    protected static final String HEADER =
 +            "Per region entity limits for Kaiiju.\n"
@@ -2856,7 +2856,7 @@ index 0000000000000000000000000000000000000000..249b4cc5b81dfba7fa03808656ec7af0
 +import org.leavesmc.leaves.command.RootNode;
 +
 +public class BarCommand extends RootNode {
-+    private static final String PERM_BASE = "luminol.commands.bar";
++    private static final String PERM_BASE = "isotope.commands.bar";
 +
 +    public BarCommand() {
 +        super("bar", PERM_BASE);
@@ -3764,7 +3764,7 @@ index 0000000000000000000000000000000000000000..2b3f417c3e72f7191b506d1f762f2d2c
 +    // 3 -> target full path
 +
 +    public static void initConfigs() {
-+        registerConfig("luminol", builder.of("luminol", "me.earthme.isotope.config.modules"));
++        registerConfig("isotope", builder.of("isotope", "me.earthme.isotope.config.modules"));
 +        preLoad();
 +    }
 +
@@ -5596,7 +5596,7 @@ index 0000000000000000000000000000000000000000..ec7f6fe85de107e7481d7f0591d908a5
 +
 +    @Override
 +    public void onUnloaded(CommentedFileConfig configInstance) {
-+        Bukkit.getCommandMap().getKnownCommands().remove("luminol:membar");
++        Bukkit.getCommandMap().getKnownCommands().remove("isotope:membar");
 +    }
 +}
 diff --git a/src/main/java/me/earthme/isotope/config/modules/function/PortalRateLimiterConfig.java b/src/main/java/me/earthme/isotope/config/modules/function/PortalRateLimiterConfig.java
@@ -5724,7 +5724,7 @@ index 0000000000000000000000000000000000000000..057e216b1ea3f0101613cf5b5d51f9d0
 +
 +    @Override
 +    public void onUnloaded(CommentedFileConfig configInstance) {
-+        Bukkit.getCommandMap().getKnownCommands().remove("luminol:regionbar");
++        Bukkit.getCommandMap().getKnownCommands().remove("isotope:regionbar");
 +    }
 +}
 diff --git a/src/main/java/me/earthme/isotope/config/modules/function/RegionFormatConfig.java b/src/main/java/me/earthme/isotope/config/modules/function/RegionFormatConfig.java
@@ -5922,7 +5922,7 @@ index 0000000000000000000000000000000000000000..0f6ade06dc91ea2ee7fe6b0d8ccf7b90
 +
 +    @Override
 +    public void onUnloaded(CommentedFileConfig configInstance) {
-+        Bukkit.getCommandMap().getKnownCommands().remove("luminol:tpsbar");
++        Bukkit.getCommandMap().getKnownCommands().remove("isotope:tpsbar");
 +    }
 +}
 diff --git a/src/main/java/me/earthme/isotope/config/modules/function/TripwireBehaviorConfig.java b/src/main/java/me/earthme/isotope/config/modules/function/TripwireBehaviorConfig.java
@@ -5976,13 +5976,13 @@ index 0000000000000000000000000000000000000000..d0233ae7a563ee4656d3556f858696d0
 +        category = EnumConfigCategory.MISC,
 +        name = "auto_update",
 +        comments = """
-+                Checks GitHub Releases for newer Luminol jars on a schedule.
-+                Downloads are staged under auto_update/luminol and written to auto_update/core.path,
++                Checks GitHub Releases for newer Isotope jars on a schedule.
++                Downloads are staged under auto_update/isotope and written to auto_update/core.path,
 +                which Hyacinthusclip can consume on the next restart.
-+                If target_jar_path is set, Luminol will also try to replace that launcher jar directly."""
++                If target_jar_path is set, Isotope will also try to replace that launcher jar directly."""
 +)
 +public class AutoUpdateConfig implements IConfigModule {
-+    @ConfigInfo(name = "enabled", comments = "Whether Luminol should check for updates automatically.")
++    @ConfigInfo(name = "enabled", comments = "Whether Isotope should check for updates automatically.")
 +    public static boolean enabled = false;
 +
 +    @ConfigInfo(name = "check_times", comments = "List of daily check times in HH:mm, based on the server's local time zone.")
@@ -5993,7 +5993,7 @@ index 0000000000000000000000000000000000000000..d0233ae7a563ee4656d3556f858696d0
 +
 +    @ConfigInfo(name = "target_jar_path", comments = """
 +            Optional launcher jar path to replace after a successful download.
-+            Leave this blank to keep the downloaded jar staged in auto_update/luminol
++            Leave this blank to keep the downloaded jar staged in auto_update/isotope
 +            and let Hyacinthusclip switch to it through auto_update/core.path on restart.""")
 +    public static String targetJarPath = "";
 +
@@ -6201,7 +6201,7 @@ index 0000000000000000000000000000000000000000..199fb53a2c5be6c7fd870efbb64cc128
 +@ConfigClassInfo(category = EnumConfigCategory.MISC, name = "server_mod_name")
 +public class ServerModNameConfig implements IConfigModule {
 +    @ConfigInfo(name = "name", comments = "Decides the server mod name shown in your F3 debug screen.")
-+    public static String serverModName = "Luminol";
++    public static String serverModName = "Isotope";
 +
 +    @ConfigInfo(name = "vanilla_spoof", comments = "Ignore any plugin's modification and server mod name set in this config block, only force sending brand name of vanilla")
 +    public static boolean fakeVanilla = false;
@@ -6510,7 +6510,7 @@ index 0000000000000000000000000000000000000000..a61c77ac1918a94823f8a7debb467f6a
 +public class LeavesSleepingBlockEntityConfig implements IConfigModule {
 +    @ConfigInfo(name = "enabled", comments = """
 +            Use sleeping blocking optimizations from lithium,\s
-+             on luminol the hopper optimizations of paper were totally removed and replaced by those of lithium\s
++             on isotope the hopper optimizations of paper were totally removed and replaced by those of lithium\s
 +            and it's turned on by default""")
 +    @HotReloadUnsupported
 +    public static boolean enabled = true;
@@ -8196,7 +8196,7 @@ index 0000000000000000000000000000000000000000..927b629262f1cea8cc5c176b35ea2737
 +    }
 +
 +    EnumBarType(Class<? extends TickableStatusBar> clazz, String name, String commandName, String configPath, Supplier<Map<String, Object>> settingsProvider) {
-+        this(clazz, name, commandName, new Pair<>("luminol", configPath), settingsProvider);
++        this(clazz, name, commandName, new Pair<>("isotope", configPath), settingsProvider);
 +    }
 +
 +    EnumBarType(Class<? extends TickableStatusBar> clazz, String name, String commandName, @NonNull Pair<String, String> configPath, Supplier<Map<String, Object>> settingsProvider) {
@@ -8659,8 +8659,8 @@ index 0000000000000000000000000000000000000000..04787ae279105897e5fa168e16cff88a
 +
 +    public void load(@NonNull ValueInput input) {
 +        final ValueInput statusBarsInput = input
-+                .child("luminol")
-+                .flatMap(luminol -> luminol.child("status_bars"))
++                .child("isotope")
++                .flatMap(isotope -> isotope.child("status_bars"))
 +                .orElse(null); // I hate these optionals (x)
 +
 +        // does not have this data
@@ -8691,7 +8691,7 @@ index 0000000000000000000000000000000000000000..04787ae279105897e5fa168e16cff88a
 +
 +    public void save(@NonNull ValueOutput output) {
 +        final ValueOutput statusBarsOutput = output
-+                .child("luminol")
++                .child("isotope")
 +                .child("status_bars");
 +
 +        for (Map.Entry<EnumBarType, TickableStatusBar> barEntry : this.managedBars.entrySet()) {
@@ -9248,11 +9248,11 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +    private final Logger LOGGER = LogUtils.getClassLogger();
 +    private final Gson GSON = new Gson();
 +
-+    private final String GITHUB_API_BASE = "https://api.github.com/repos/LuminolMC/Luminol";
++    private final String GITHUB_API_BASE = "https://api.github.com/repos/isotope-mc/isotope";
 +    private final Path AUTO_UPDATE_DIR = Path.of("auto_update");
 +    private final Path CORE_PATH_FILE = AUTO_UPDATE_DIR.resolve("core.path");
-+    private final Path LUMINOL_UPDATE_DIR = AUTO_UPDATE_DIR.resolve("luminol");
-+    private final Path LATEST_PATH_FILE = LUMINOL_UPDATE_DIR.resolve("latest.path");
++    private final Path ISOTOPE_UPDATE_DIR = AUTO_UPDATE_DIR.resolve("isotope");
++    private final Path LATEST_PATH_FILE = ISOTOPE_UPDATE_DIR.resolve("latest.path");
 +    private final long DAILY_TASK_PERIOD_MILLIS = TimeUnit.DAYS.toMillis(1);
 +
 +    private final AtomicBoolean UPDATE_RUNNING = new AtomicBoolean(false);
@@ -9264,13 +9264,13 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +        ensureWorkingDirectories();
 +
 +        scheduler = Executors.newSingleThreadScheduledExecutor(task -> {
-+            final Thread thread = new Thread(task, "Luminol Auto Update Scheduler");
++            final Thread thread = new Thread(task, "Isotope Auto Update Scheduler");
 +            thread.setDaemon(true);
 +            return thread;
 +        });
 +
 +        if (AutoUpdateConfig.checkTimes.isEmpty()) {
-+            LOGGER.warn("Luminol auto-update is enabled, but misc.auto_update.check_times is empty.");
++            LOGGER.warn("Isotope auto-update is enabled, but misc.auto_update.check_times is empty.");
 +            return;
 +        }
 +
@@ -9308,14 +9308,14 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +
 +    private void checkForUpdatesSafely() {
 +        if (!UPDATE_RUNNING.compareAndSet(false, true)) {
-+            LOGGER.info("A Luminol auto-update check is already running, skipping this schedule.");
++            LOGGER.info("A Isotope auto-update check is already running, skipping this schedule.");
 +            return;
 +        }
 +
 +        try {
 +            checkForUpdates();
 +        } catch (Exception e) {
-+            LOGGER.warn("Luminol auto-update failed.", e);
++            LOGGER.warn("Isotope auto-update failed.", e);
 +        } finally {
 +            UPDATE_RUNNING.set(false);
 +        }
@@ -9336,7 +9336,7 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +
 +        final ReleaseAssetInfo latestRelease = getLatestCompatibleRelease(mcVersion, gitBranch);
 +        if (latestRelease == null) {
-+            LOGGER.warn("No compatible Luminol release was found for Minecraft {}{}.",
++            LOGGER.warn("No compatible Isotope release was found for Minecraft {}{}.",
 +                    mcVersion,
 +                    gitBranch == null ? "" : " on branch " + gitBranch
 +            );
@@ -9345,7 +9345,7 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +
 +        final UpdateStatus updateStatus = compareReleaseWithCurrentBuild(latestRelease.releaseCommitHash(), currentGitHash);
 +        if (updateStatus == UpdateStatus.UP_TO_DATE) {
-+            LOGGER.info("You are already running the latest compatible Luminol release: {}", latestRelease.tagName());
++            LOGGER.info("You are already running the latest compatible Isotope release: {}", latestRelease.tagName());
 +            return;
 +        }
 +
@@ -9367,7 +9367,7 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +            return;
 +        }
 +
-+        LOGGER.info("Found a newer Luminol release: {}", latestRelease.tagName());
++        LOGGER.info("Found a newer Isotope release: {}", latestRelease.tagName());
 +
 +        final Path stagedJar = downloadAndStageRelease(latestRelease);
 +        final Path finalJarPath = tryApplyTargetJar(stagedJar);
@@ -9376,7 +9376,7 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +
 +        if (finalJarPath.equals(stagedJar)) {
 +            LOGGER.info(
-+                    "Downloaded the latest Luminol jar to {} and refreshed auto_update/core.path for Hyacinthusclip. Please restart your server.",
++                    "Downloaded the latest Isotope jar to {} and refreshed auto_update/core.path for Hyacinthusclip. Please restart your server.",
 +                    finalJarPath.toAbsolutePath()
 +            );
 +        } else {
@@ -9390,9 +9390,9 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +
 +    private void ensureWorkingDirectories() {
 +        try {
-+            Files.createDirectories(LUMINOL_UPDATE_DIR);
++            Files.createDirectories(ISOTOPE_UPDATE_DIR);
 +        } catch (IOException e) {
-+            throw new RuntimeException("Failed to create Luminol auto update directory", e);
++            throw new RuntimeException("Failed to create Isotope auto update directory", e);
 +        }
 +    }
 +
@@ -9517,9 +9517,9 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +    }
 +
 +    private @NotNull Path downloadAndStageRelease(ReleaseAssetInfo releaseInfo) {
-+        final Path tempPath = LUMINOL_UPDATE_DIR.resolve(releaseInfo.assetName() + ".cache");
-+        final Path stagedPath = LUMINOL_UPDATE_DIR.resolve(releaseInfo.assetName());
-+        final Path backupPath = LUMINOL_UPDATE_DIR.resolve(releaseInfo.assetName() + ".old");
++        final Path tempPath = ISOTOPE_UPDATE_DIR.resolve(releaseInfo.assetName() + ".cache");
++        final Path stagedPath = ISOTOPE_UPDATE_DIR.resolve(releaseInfo.assetName());
++        final Path backupPath = ISOTOPE_UPDATE_DIR.resolve(releaseInfo.assetName() + ".old");
 +
 +        try {
 +            Files.deleteIfExists(tempPath);
@@ -9550,7 +9550,7 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +
 +        final Path targetJar = Path.of(AutoUpdateConfig.targetJarPath).toAbsolutePath().normalize();
 +        final Path targetParent = targetJar.getParent();
-+        final Path tempTarget = LUMINOL_UPDATE_DIR.resolve(targetJar.getFileName().toString() + ".apply.cache");
++        final Path tempTarget = ISOTOPE_UPDATE_DIR.resolve(targetJar.getFileName().toString() + ".apply.cache");
 +        final Path backupTarget = targetJar.resolveSibling(targetJar.getFileName().toString() + ".old");
 +
 +        try {
@@ -9653,7 +9653,7 @@ index 0000000000000000000000000000000000000000..5d0d4b5b3b063241a9f0a8f7aa509e72
 +    private @NotNull HttpURLConnection openConnection(String url) throws IOException, URISyntaxException {
 +        final HttpURLConnection connection = (HttpURLConnection) new URI(url).toURL().openConnection();
 +        connection.setRequestProperty("Accept", "application/vnd.github+json");
-+        connection.setRequestProperty("User-Agent", "Luminol Auto Update");
++        connection.setRequestProperty("User-Agent", "Isotope Auto Update");
 +        connection.setConnectTimeout(10000);
 +        connection.setReadTimeout(10000);
 +        return connection;
@@ -13122,7 +13122,7 @@ index 0000000000000000000000000000000000000000..3c6317b899de28d3c8d93b6c86631813
 +    @Override
 +    public void tick() {
 +        //noinspection ConstantConditions
-+        long tickTime = this.sleepingBlockEntity.getLevel().getRedstoneGameTime(); // Luminol - Regionized threading for sleeping block entity
++        long tickTime = this.sleepingBlockEntity.getLevel().getRedstoneGameTime(); // Isotope - Regionized threading for sleeping block entity
 +        if (tickTime >= this.sleepUntilTickExclusive) {
 +            ((SleepingBlockEntity) this.sleepingBlockEntity).setTicker(this.delegate);
 +            this.delegate.tick();
@@ -14770,11 +14770,11 @@ index 0000000000000000000000000000000000000000..cfd7977bc8a67d57d3dfce005b8981e3
 +        return tracker;
 +    }
 +
-+    // Luminol start - region threading for lithium sleeping block entity
++    // Isotope start - region threading for lithium sleeping block entity
 +    public boolean hasUser() {
 +        return this.userCount > 0;
 +    }
-+    // Luminol end
++    // Isotope end
 +}
 diff --git a/src/main/java/org/leavesmc/leaves/lithium/common/tracking/entity/ChunkSectionItemEntityMovementTracker.java b/src/main/java/org/leavesmc/leaves/lithium/common/tracking/entity/ChunkSectionItemEntityMovementTracker.java
 new file mode 100644
@@ -14849,11 +14849,11 @@ index 0000000000000000000000000000000000000000..b75c4f7db01dfd2ce90442301dfdee5b
 +        return tracker;
 +    }
 +
-+    // Luminol start - region threading for lithium sleeping block entity
++    // Isotope start - region threading for lithium sleeping block entity
 +    public boolean hasUser() {
 +        return this.userCount > 0;
 +    }
-+    // Luminol end
++    // Isotope end
 +}
 diff --git a/src/main/java/org/leavesmc/leaves/lithium/common/util/DirectionConstants.java b/src/main/java/org/leavesmc/leaves/lithium/common/util/DirectionConstants.java
 new file mode 100644
@@ -15424,7 +15424,7 @@ index 0000000000000000000000000000000000000000..063cc27df9c8f3ad5c8db5cedcaa3d2b
 +    private final Set<String> availableFeatures = new HashSet<>();
 +
 +    private ServerFeatureManager() {
-+        if (false) { // Luminol not provide this
++        if (false) { // Isotope not provide this
 +            availableFeatures.addAll(Set.of(
 +                    FAKEPLAYER,
 +                    PHOTOGRAPHER,
@@ -15840,9 +15840,9 @@ index 0000000000000000000000000000000000000000..a5df7e40369cf2c309f4d37fede6615f
 +public class ItemOverstackUtils {
 +    public static float getItemStackSignalStrength(int maxStackSize, ItemStack itemStack) {
 +        float result = (float) itemStack.getCount() / Math.min(maxStackSize, itemStack.getMaxStackSize());
-+        /*if (LeavesConfig.modify.oldMC.allowGrindstoneOverstacking && CurseEnchantedBook.isCursedEnchantedBook(itemStack)) { // Luminol
++        /*if (LeavesConfig.modify.oldMC.allowGrindstoneOverstacking && CurseEnchantedBook.isCursedEnchantedBook(itemStack)) { // Isotope
 +            return result;
-+        }*/ // Luminol
++        }*/ // Isotope
 +        return Math.clamp(result, 0f, 1f);
 +    }
 +}

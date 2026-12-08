@@ -11,17 +11,17 @@ pluginManagement {
     resolutionStrategy {
         eachPlugin {
             if (
-                requested.id.id == "moe.luminolmc.hyacinthusweight.patcher" ||
-                requested.id.id == "moe.luminolmc.hyacinthusweight.core"
+                requested.id.id == "moe.isotopemc.hyacinthusweight.patcher" ||
+                requested.id.id == "moe.isotopemc.hyacinthusweight.core"
             ) {
-                useModule("moe.luminolmc.hyacinthusweight:hyacinthusweight-core:$weightVersion")
+                useModule("moe.isotopemc.hyacinthusweight:hyacinthusweight-core:$weightVersion")
             }
         }
     }
 
     plugins {
-        id("moe.luminolmc.hyacinthusweight.patcher") version weightVersion
-        id("moe.luminolmc.hyacinthusweight.core") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.patcher") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.core") version weightVersion
     }
 }
 
