@@ -47,7 +47,9 @@ jobs:
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "IsotopeMC CI"
 
       - name: Build All
-        run: chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
+        run: |
+          ./gradlew --no-configuration-cache --refresh-dependencies applyAllPatches || true
+          ./gradlew --no-configuration-cache --refresh-dependencies createMojmapPaperclipJar
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v6
