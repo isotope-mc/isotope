@@ -57,7 +57,7 @@ jobs:
             > **<u>DO NOT</u>** use these builds in production, as there may be many bugs and corruption issues.
             > Please report any and all issues you encounter!
             
-            📦Version: `${{ env.mcversion }}` | Commit ${{ env.commit_id }} [![download](https://img.shields.io/github/downloads/fuzhulike/${{ env.project_id }}/${{ env.tag }}/total?color=red&style=flat-square)](https://github.com/fuzhulike/${{ env.project_id }}/download/${{ env.tag }}/${{ env.jar }})
+            📦Version: `${{ env.mcversion }}` | Commit ${{ env.commit_id }} [![download](https://img.shields.io/github/downloads/isotope-mc/isotope/${{ env.tag }}/total?color=red&style=flat-square)](https://github.com/isotope-mc/isotope/releases/download/${{ env.tag }}/${{ env.jar }})
             This release is automatically compiled by GitHub Actions
             ### Commit Message
             ${{ env.commit_msg }}
