@@ -83,7 +83,7 @@ tasks.generateDevelopmentBundle {
     apiCoordinates.set("me.earthme.isotope:isotope-api")
     libraryRepositories.addAll(
         "https://repo.maven.apache.org/maven2/",
-        "https://maven.pkg.github.com/fuzhulike/isotope",
+        "https://maven.pkg.github.com/isotope-mc/isotope",
         paperMavenPublicUrl,
     )
 }
