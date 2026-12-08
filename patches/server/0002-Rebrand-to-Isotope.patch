@@ -59,7 +59,7 @@ index 29bd788ae8bc61c1e62a4f84b9e259931a7041ce..2f37873738ab542980d13f36356b04b4
      private static final int DISTANCE_ERROR = -1;
      private static final int DISTANCE_UNKNOWN = -2;
 -    private static final String DOWNLOAD_PAGE = "https://papermc.io/downloads/paper";
-+    private static final String DOWNLOAD_PAGE = "https://github.com/fuzhulike/isotope"; //isotope
++    private static final String DOWNLOAD_PAGE = "https://github.com/isotope-mc/isotope"; //isotope
  
      @Override
      public long getCacheTime() {
@@ -68,7 +68,7 @@ index 29bd788ae8bc61c1e62a4f84b9e259931a7041ce..2f37873738ab542980d13f36356b04b4
              updateMessage = text("You are running a development version without access to version information", color(0xFF5300));
          } else {
 -            updateMessage = getUpdateStatusMessage("PaperMC/Folia", build); // Folia
-+            updateMessage = getUpdateStatusMessage("fuzhulike/isotope", build); // Folia // isotope
++            updateMessage = getUpdateStatusMessage("isotope-mc/isotope", build); // Folia // isotope
          }
          final @Nullable Component history = this.getHistory();
  
@@ -1347,4 +1347,3 @@ z<m%aiR7>&U_W59BH!1$s)hu^KiQk_~Nm2)tAc$|ZFdYb<NY&qb#mE655Aw~~^i#1e
 z6u%_JPf0pz6P2D)tYWzcM_|bHdi0+5dM(Sy3E;w1I6RvvFjCXtN~4D|mdjRXG%7Jf
 zBq)Y_UrzM}lhm^PIRFB#2ma}vTKd{uO*4J<v*R!7ct=^;PH_YP&Km2{@s6tIv8N6D
 w|1kyt000000000000000000000001h-~8pj()Vetm;e9(07*qoM6N<$f(agZz5oCK
-
