@@ -73,27 +73,6 @@ jobs:
           print(f'Scanned {scanned} jar(s), cleaned {removed} corrupted jar(s)')
           PYEOF
 
-      - name: Publish Hyacinthusweight
-        run: |
-          git clone --depth 1 https://github.com/isotope-mc/Hyacinthusweight.git /tmp/hw
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('/tmp/hw/buildSrc/src/main/kotlin/config-publish.gradle.kts')
-          lines = p.read_text().splitlines()
-          seen = False
-          out = []
-          for line in lines:
-              if line.strip() == 'val isSnapshot = project.version.toString().endsWith("-SNAPSHOT")':
-                  if seen:
-                      continue
-                  seen = True
-              out.append(line)
-          p.write_text('\n'.join(out) + '\n')
-          PY
-          chmod +x /tmp/hw/gradlew
-          cd /tmp/hw
-          ./gradlew publishToMavenLocal -x test
-
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
 
