@@ -75,7 +75,7 @@ index 0000000000000000000000000000000000000000..52d72f0c7e08781d801002078d1d3982
 +
 +    default int getRecalculateCount() {
 +        return 0;
-+    } // Luminol - Configurable region file format
++    } // Isotope - Configurable region file format
 +}
 diff --git a/abomination/LinearRegionFile.java b/abomination/LinearRegionFile.java
 new file mode 100644
@@ -828,7 +828,7 @@ index 0000000000000000000000000000000000000000..e67cf357ffd04ab8f913d653c11fdb76
 +@SuppressWarnings("unused")
 +public class KaiijuEntityLimits {
 +    private static final Logger LOGGER = LogUtils.getLogger();
-+    private static final File CONFIG_FOLDER = new File("luminol_config");
++    private static final File CONFIG_FOLDER = new File("isotope_config");
 +
 +    protected static final String HEADER =
 +            "Per region entity limits for Kaiiju.\n"
@@ -1563,7 +1563,7 @@ index 0000000000000000000000000000000000000000..ecf4ed40ac9fcf396a5911b0290d56ec
 +public class MembarCommand extends Command {
 +    public MembarCommand(@NotNull String name) {
 +        super(name);
-+        this.setPermission("luminol.commands.membar");
++        this.setPermission("isotope.commands.membar");
 +        this.setDescription("Show the memory usage through a bossbar");
 +        this.setUsage("/membar");
 +    }
@@ -1616,7 +1616,7 @@ index 0000000000000000000000000000000000000000..d7b334557504a9b6704cef4abd4caffd
 +public class RegionBarCommand extends Command {
 +    public RegionBarCommand(@NotNull String name) {
 +        super(name);
-+        this.setPermission("luminol.commands.regionbar");
++        this.setPermission("isotope.commands.regionbar");
 +        this.setDescription("Show info about your current region through a bossbar");
 +        this.setUsage("/regionbar");
 +    }
@@ -1669,7 +1669,7 @@ index 0000000000000000000000000000000000000000..80d57b13eaa009c47b46a6a9fa99f1e4
 +public class TpsBarCommand extends Command {
 +    public TpsBarCommand(@NotNull String name) {
 +        super(name);
-+        this.setPermission("luminol.commands.tpsbar");
++        this.setPermission("isotope.commands.tpsbar");
 +        this.setDescription("Show the tps and mspt through a bossbar");
 +        this.setUsage("/tpsbar");
 +    }
@@ -1728,7 +1728,7 @@ index 0000000000000000000000000000000000000000..22552e313622f1ae4b55370995df357a
 +    // 3 -> target full path
 +
 +    public static void initConfigs() throws IOException {
-+        configfiles.put("luminol", new ConfigsInstance(new File("luminol_config"), "luminol", "me.earthme.isotope.config.modules"));
++        configfiles.put("isotope", new ConfigsInstance(new File("isotope_config"), "isotope", "me.earthme.isotope.config.modules"));
 +        preLoad();
 +    }
 +
@@ -2897,7 +2897,7 @@ index 0000000000000000000000000000000000000000..854cd55e08ab049011a489c3f8a5909c
 +        }
 +
 +        if (!inited) {
-+            Bukkit.getCommandMap().register("membar", "luminol", new MembarCommand("membar"));
++            Bukkit.getCommandMap().register("membar", "isotope", new MembarCommand("membar"));
 +            inited = true;
 +        }
 +    }
@@ -3006,7 +3006,7 @@ index 0000000000000000000000000000000000000000..6b5b95ff07ca55a0a5e56a6782aa8264
 +        }
 +
 +        if (!inited) {
-+            Bukkit.getCommandMap().register("regionbar", "luminol", new RegionBarCommand("regionbar"));
++            Bukkit.getCommandMap().register("regionbar", "isotope", new RegionBarCommand("regionbar"));
 +            inited = true;
 +        }
 +    }
@@ -3189,7 +3189,7 @@ index 0000000000000000000000000000000000000000..c216dfbbe5ae066e8bbb6966f155dd04
 +
 +public class ServerModNameConfig implements IConfigModule {
 +    @ConfigInfo(baseName = "name")
-+    public static String serverModName = "Luminol";
++    public static String serverModName = "Isotope";
 +
 +    @ConfigInfo(baseName = "vanilla_spoof")
 +    public static boolean fakeVanilla = false;
@@ -3259,7 +3259,7 @@ index 0000000000000000000000000000000000000000..1c9e8ef806440f419302cda53b3560d3
 +        }
 +
 +        if (!inited) {
-+            Bukkit.getCommandMap().register("tpsbar", "luminol", new TpsBarCommand("tpsbar"));
++            Bukkit.getCommandMap().register("tpsbar", "isotope", new TpsBarCommand("tpsbar"));
 +            inited = true;
 +        }
 +    }
