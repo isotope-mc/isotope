@@ -40,7 +40,7 @@ index 1783f9ea48154dcc8971fc5ef088f5a8c0f0b2ff..22125dbe1765f930fe10fe420be1c275
      private static final int DISTANCE_ERROR = -1;
      private static final int DISTANCE_UNKNOWN = -2;
 -    private static final String DOWNLOAD_PAGE = "https://papermc.io/downloads/paper";
-+    private static final String DOWNLOAD_PAGE = "https://github.com/fuzhulike/isotope"; //isotope
++    private static final String DOWNLOAD_PAGE = "https://github.com/isotope-mc/isotope"; //isotope
  
      @Override
      public long getCacheTime() {
@@ -49,7 +49,7 @@ index 1783f9ea48154dcc8971fc5ef088f5a8c0f0b2ff..22125dbe1765f930fe10fe420be1c275
              updateMessage = text("You are running a development version without access to version information", color(0xFF5300));
          } else {
 -            updateMessage = getUpdateStatusMessage("PaperMC/Folia", build); // Folia
-+            updateMessage = getUpdateStatusMessage("fuzhulike/isotope", build); // Folia // isotope
++            updateMessage = getUpdateStatusMessage("isotope-mc/isotope", build); // Folia // isotope
          }
          final @Nullable Component history = this.getHistory();
  
@@ -104,7 +104,7 @@ index 7675acdca2162e403f4ff523bcdd6efe0cb42d49..30969198b4738e56af6c041962b2a90c
                          // Paper start - This is some stupid bullshit
                          System.err.println("*** Warning, you've not updated in a while! ***");
 -                        System.err.println("*** Please download a new build from https://papermc.io/downloads/paper ***");
-+                        System.err.println("*** Please download a new build from https://github.com/fuzhulike/isotope ***");
++                        System.err.println("*** Please download a new build from https://github.com/isotope-mc/isotope ***");
                          // Paper end
                      }
                  }
@@ -131,7 +131,7 @@ index eafdb55d7418606dbca0b3bc4787501fed872c0a..89fa733ab3fe455d00e34b1bc1d320fd
                      logger.log(Level.SEVERE, "\t If this is the case, consider increasing timeout-time in spigot.yml but note that this will replace the crash with LARGE lag spikes");
 -                    logger.log(Level.SEVERE, "If you are unsure or still think this is a Paper bug, please report this to https://github.com/PaperMC/Paper/issues");
 +                    logger.log(Level.SEVERE, "DO NOT REPORT THIS TO PAPER!");
-+                    logger.log(Level.SEVERE, "If you are unsure or still think this is a isotope bug, please report this to https://github.com/fuzhulike/isotope/issues");
++                    logger.log(Level.SEVERE, "If you are unsure or still think this is a isotope bug, please report this to https://github.com/isotope-mc/isotope/issues");
                      logger.log(Level.SEVERE, "Be sure to include ALL relevant console errors and Minecraft crash reports");
 -                    logger.log(Level.SEVERE, "Paper version: " + Bukkit.getServer().getVersion());
 +                    logger.log(Level.SEVERE, "Server version: " + Bukkit.getServer().getVersion());

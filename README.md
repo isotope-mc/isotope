@@ -5,16 +5,16 @@
   
   *专为生存和无政府服务器设计，提供优化、可配置的原版特性和丰富的 API 支持*
   
-  ![Created At](https://img.shields.io/github/created-at/fuzhulike/isotope?style=for-the-badge&color=blue)
-  [![License](https://img.shields.io/github/license/fuzhulike/isotope?style=for-the-badge&color=green)](LICENSE.md)
-  [![Issues](https://img.shields.io/github/issues/fuzhulike/isotope?style=for-the-badge&color=orange)](https://github.com/fuzhulike/isotope/issues)
+  ![Created At](https://img.shields.io/github/created-at/isotope-mc/isotope?style=for-the-badge&color=blue)
+  [![License](https://img.shields.io/github/license/isotope-mc/isotope?style=for-the-badge&color=green)](LICENSE.md)
+  [![Issues](https://img.shields.io/github/issues/isotope-mc/isotope?style=for-the-badge&color=orange)](https://github.com/isotope-mc/isotope/issues)
   
-  ![Commit Activity](https://img.shields.io/github/commit-activity/w/fuzhulike/isotope?style=for-the-badge&color=purple)
-  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/fuzhulike/isotope?style=for-the-badge&color=yellow)
-  ![GitHub all releases](https://img.shields.io/github/downloads/fuzhulike/isotope/total?style=for-the-badge&color=red)
+  ![Commit Activity](https://img.shields.io/github/commit-activity/w/isotope-mc/isotope?style=for-the-badge&color=purple)
+  ![CodeFactor Grade](https://img.shields.io/codefactor/grade/github/isotope-mc/isotope?style=for-the-badge&color=yellow)
+  ![GitHub all releases](https://img.shields.io/github/downloads/isotope-mc/isotope/total?style=for-the-badge&color=red)
   
-  ![Repo contributors](https://img.shields.io/github/contributors/fuzhulike/isotope?style=for-the-badge&color=brightgreen)
-  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/fuzhulike/isotope)
+  ![Repo contributors](https://img.shields.io/github/contributors/isotope-mc/isotope?style=for-the-badge&color=brightgreen)
+  [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/isotope-mc/isotope)
   
   [English](./README_EN.md) | **中文**
 </div>
@@ -32,7 +32,7 @@
 ## 📥 下载
 
 ### 稳定版本
-所有发布版本都可以在 [Releases](https://github.com/fuzhulike/isotope/releases) 页面找到。
+所有发布版本都可以在 [Releases](https://github.com/isotope-mc/isotope/releases) 页面找到。
 
 ### 开发版本
 如果您想体验最新功能，可以通过以下步骤自行构建。
@@ -41,7 +41,7 @@
 
 ```bash
 # 克隆项目
-git clone https://github.com/fuzhulike/isotope.git
+git clone https://github.com/isotope-mc/isotope.git
 cd isotope
 
 # 应用补丁并构建 Paperclip JAR
@@ -99,8 +99,8 @@ dependencies {
 
 ### 获取帮助
 
-- 📋 [提交 Issue](https://github.com/fuzhulike/isotope/issues)
-- 💬 [GitHub Discussions](https://github.com/fuzhulike/isotope/discussions)
+- 📋 [提交 Issue](https://github.com/isotope-mc/isotope/issues)
+- 💬 [GitHub Discussions](https://github.com/isotope-mc/isotope/discussions)
 - 📖 [项目文档](./docs/)
 
 ## 🐛 问题反馈
