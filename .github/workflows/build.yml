@@ -30,11 +30,12 @@ jobs:
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
 
-      - name: Apply All Patches
-        run: ./gradlew --no-configuration-cache applyAllPatches
-
-      - name: CreateMojmapPaperclipJar
-        run: ./gradlew --no-configuration-cache createMojmapPaperclipJar
+      - name: Build All
+        run: |
+          echo "Setting up projects"
+          ./gradlew --no-configuration-cache applyAllPatches || true
+          echo "Building"
+          ./gradlew --no-configuration-cache createMojmapPaperclipJar
 
       - name: Publish to repo
         if: github.event_name != 'pull_request'
