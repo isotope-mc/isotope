@@ -30,7 +30,7 @@ jobs:
     environment: default
     steps:
       - name: Checkout Git Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Download Hyacinthusweight Artifacts
         uses: dawidd6/action-download-artifact@v28
