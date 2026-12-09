@@ -3,7 +3,7 @@ import org.gradle.api.tasks.testing.logging.TestLogEvent
 
 plugins {
     java // TODO java launcher tasks
-    id("moe.isotopemc.hyacinthusweight.patcher") version "+" // Automatically pulls the latest
+    id("moe.isotopemc.hyacinthusweight.patcher")
 }
 
 paperweight {
@@ -48,7 +48,6 @@ subprojects {
     }
 
     repositories {
-        maven(rootProject.uri("maven-repo"))
         mavenCentral()
         maven(paperMavenPublicUrl)
     }

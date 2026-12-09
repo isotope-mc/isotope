@@ -1,9 +1,12 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
-        maven(uri("maven-repo"))
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
+    }
+    includeBuild("hyacinthusweight")
+    plugins {
+        id("moe.isotopemc.hyacinthusweight.patcher")
     }
 }
 
@@ -15,3 +18,9 @@ rootProject.name = "isotope"
 
 include("isotope-api")
 include("isotope-server")
+
+includeBuild("hyacinthusclip") {
+    dependencySubstitution {
+        substitute(module("moe.isotopemc:hyacinthusclip")).using(project(":"))
+    }
+}
