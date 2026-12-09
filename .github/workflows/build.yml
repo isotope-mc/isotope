@@ -31,10 +31,10 @@ jobs:
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "isotopeMC CI"
 
       - name: Apply All Patches
-        run: ./gradlew applyAllPatches
+        run: ./gradlew --no-configuration-cache applyAllPatches
 
       - name: CreateMojmapPaperclipJar
-        run: ./gradlew createMojmapPaperclipJar
+        run: ./gradlew --no-configuration-cache createMojmapPaperclipJar
 
       - name: Publish to repo
         if: github.event_name != 'pull_request'
