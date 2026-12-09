@@ -1,16 +1,13 @@
 pluginManagement {
-    val weightVersion: String by settings
-
     repositories {
         gradlePluginPortal()
         mavenLocal()
         maven("https://repo.papermc.io/repository/maven-public/")
-        maven("https://repo.bacteriawa.com/repository/maven-public/")
     }
-
+    includeBuild("hyacinthusweight")
     plugins {
-        id("moe.isotopemc.hyacinthusweight.patcher") version weightVersion
-        id("moe.isotopemc.hyacinthusweight.core") version weightVersion
+        id("moe.isotopemc.hyacinthusweight.patcher")
+        id("moe.isotopemc.hyacinthusweight.core")
     }
 }
 
@@ -57,3 +54,9 @@ gradle.lifecycle.beforeProject {
 }
 
 include("MaplePile")
+
+includeBuild("hyacinthusclip") {
+    dependencySubstitution {
+        substitute(module("moe.isotopemc:hyacinthusclip")).using(project(":"))
+    }
+}
