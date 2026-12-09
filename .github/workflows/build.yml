@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v6
+        with:
+          submodules: recursive
 
       - name: Set Up JDK
         uses: actions/setup-java@v5
@@ -43,9 +45,6 @@ jobs:
 
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "IsotopeMC CI"
-
-      - name: Build Toolchain (Hyacinthusweight + Hyacinthusclip)
-        run: sh scripts/build_toolchain.sh
 
       - name: Apply All Patches
         run: ./gradlew --refresh-dependencies applyAllPatches
