@@ -53,6 +53,7 @@ subprojects {
     }
 
     repositories {
+        maven(rootProject.uri("maven-repo"))
         mavenCentral()
         maven(paperMavenPublicUrl)
         maven(bacteriawaMavenPublicUrl)

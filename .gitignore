@@ -28,3 +28,4 @@ isotope-server/src/assembly/
 isotope-server/build/
 isotope-api/build/
 /maven-repo/
+/.toolchain/

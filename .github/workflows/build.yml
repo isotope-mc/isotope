@@ -33,8 +33,29 @@ jobs:
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v7
+
+      - name: Download Hyacinthusweight Artifacts
+        uses: dawidd6/action-download-artifact@v28
         with:
-          submodules: recursive
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: deploy.yml
+          branch: main
+          name: hyacinthusweight-build
+          path: .toolchain/hyacinthusweight
+          repo: isotope-mc/Hyacinthusweight
+
+      - name: Download Hyacinthusclip Artifacts
+        uses: dawidd6/action-download-artifact@v28
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: main.yml
+          branch: main
+          name: hyacinthusclip-build
+          path: .toolchain/hyacinthusclip
+          repo: isotope-mc/Hyacinthusclip
+
+      - name: Assemble Local Maven Repo
+        run: chmod 755 ./scripts/build_toolchain.sh && ./scripts/build_toolchain.sh
 
       - name: Set Up JDK
         uses: actions/setup-java@v5
