@@ -14,7 +14,7 @@
  dependencies {
      mache("io.papermc:mache:1.21.7+build.2")
 -    paperclip("io.papermc:paperclip:3.0.3")
-+    hyacinthusclip("moe.isotopemc:hyacinthusclip:3.0.15")
++    hyacinthusclip("moe.isotopemc:hyacinthusclip:${providers.gradleProperty("clipVersion").get()}")
      testRuntimeOnly("org.junit.platform:junit-platform-launcher")
  }
  
