@@ -4,6 +4,10 @@
 # Ignore Gradle build output directory
 build
 
+# Local toolchain artifacts and assembled Maven repo (rebuilt by CI)
+.toolchain/
+/maven-repo/
+
 /run
 
 /isotope-server/build.gradle.kts

@@ -49,6 +49,7 @@ subprojects {
 
     repositories {
         mavenLocal()
+        maven(rootProject.uri("maven-repo"))
         mavenCentral()
         maven(paperMavenPublicUrl)
     }
