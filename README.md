@@ -66,15 +66,11 @@ dependencies {
 
 **GitHub Issues: [点击进入](https://github.com/isotope-mc/isotope/issues)**
 
-
 ## 关于 Issue
 当您遇到任何问题时，请向我们提问，我们将尽力解决，但请记得清楚地描述您的问题并提供足够的日志等信息。
 
 ## 贡献代码
 可[查看 Contributing](./docs/CONTRIBUTING.md)
-
-## BStats
-![bStats](https://bstats.org/signatures/server-implementation/isotope.svg "bStats")
 
 ## 请给我们一个 ⭐Star！
 > 你的每一个免费的 ⭐Star 就是我们每一个前进的动力。
