@@ -73,9 +73,6 @@ When you meet any problems, just ask us, we will do our best to solve it, but re
 ## Pull Requests
 See [Contributing](./docs/CONTRIBUTING_EN.md)
 
-## BStats
-![bStats](https://bstats.org/signatures/server-implementation/isotope.svg "bStats")
-
 ## Please ⭐star us!
 <a href="https://star-history.com/#isotope-mc/isotope&Date">
   <picture>
