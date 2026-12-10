@@ -90,9 +90,6 @@ foreach ($branch in $branches) {
         $pngOld = "public/image/Isotope_$i.png"
         $pngNew = "public/image/Isotope_$i.png"
         if (Test-Path $pngOld) { git mv $pngOld $pngNew 2>&1 | Out-Null }
-        $svgOld = "public/image/SVG/Isotope_$i.svg"
-        $svgNew = "public/image/SVG/Isotope_$i.svg"
-        if (Test-Path $svgOld) { git mv $svgOld $svgNew 2>&1 | Out-Null }
     }
     
     # 5. Content replacement in all tracked files
