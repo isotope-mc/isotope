@@ -93,9 +93,6 @@ dependencies {
 ### 加入我们的社�?
 
 - **QQ�?*: [1015048616](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=QML5kIVsniPi1PlZvnjHQT_02EHsZ5Jc&authKey=%2FTCJsZC7JFQ9sxAroPCKuYnlV57Z5fyqp36ewXZk3Sn4iJ9p4MB1JKdc%2FFcX3HOM&noverify=0&group_code=1015048616)
-- **QQ频道**: [点击加入](https://pd.qq.com/s/eq9krf9j)
-- **Telegram**: [点击加入](https://t.me/IsotopeMinecraft)
-- **Discord**: [点击加入](https://discord.gg/Qd7m3V6eDx)
 
 ### 获取帮助
 
@@ -118,9 +115,3 @@ dependencies {
 
 - 📖 [贡献指南 (中文)](./docs/CONTRIBUTING.md)
 - 📖 [Contributing Guide (English)](./docs/CONTRIBUTING_EN.md)
-
-## 📊 项目统计
-
-### BStats 数据
-
-![bStats](https://bstats.org/signatures/server-implementation/Isotope.svg "bStats")
