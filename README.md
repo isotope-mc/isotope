@@ -92,7 +92,7 @@ dependencies {
 
 ### 加入我们的社区
 
-- **QQ群**:
+- **QQ群**: [1092855046](https://qm.qq.com/q/WGIxdcg9mE)
 
 ### 获取帮助
 

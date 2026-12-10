@@ -93,7 +93,7 @@ dependencies {
 
 ### Join Our Community
 
-- **QQ Group**:
+- **QQ Group**: [1092855046](https://qm.qq.com/q/WGIxdcg9mE)
 
 ### Get Help
 
