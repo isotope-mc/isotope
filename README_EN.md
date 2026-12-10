@@ -93,10 +93,7 @@ dependencies {
 
 ### Join Our Community
 
-- **QQ Group**: [1015048616](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=QML5kIVsniPi1PlZvnjHQT_02EHsZ5Jc&authKey=%2FTCJsZC7JFQ9sxAroPCKuYnlV57Z5fyqp36ewXZk3Sn4iJ9p4MB1JKdc%2FFcX3HOM&noverify=0&group_code=1015048616)
-- **QQ Channel**: [Join Here](https://pd.qq.com/s/eq9krf9j)
-- **Telegram**: [Join Here](https://t.me/IsotopeMinecraft)
-- **Discord**: [Join Here](https://discord.gg/Qd7m3V6eDx)
+- **QQ Group**:
 
 ### Get Help
 
@@ -119,5 +116,3 @@ We welcome community contributions! For detailed contribution guidelines, please
 
 - 📖 [Contributing Guide (English)](./docs/CONTRIBUTING_EN.md)
 - 📖 [贡献指南 (中文)](./docs/CONTRIBUTING.md)
-
-## 📊 Project Statistics
