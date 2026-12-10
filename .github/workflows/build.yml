@@ -84,27 +84,6 @@ jobs:
         if: github.event_name != 'pull_request'
         run: sh scripts/SetENV.sh
 
-      - name: Check If Release Exists
-        if: github.event_name != 'pull_request' && env.flag_release == 'true'
-        run: |
-          git fetch --tags
-          if [ -n "$(git tag -l "${{ env.tag }}")" ]; then
-            echo "Release already exists"
-            release_exists=true
-          else
-            echo "Release does not exist"
-            release_exists=false
-          fi
-          if [ "$release_exists" == "true" ]; then
-            counter=1
-            while [ -n "$(git tag -l "${{ env.tag }}-${counter}")" ]; do
-              counter=$((counter + 1))
-            done
-            echo "tag=${{ env.tag }}-${counter}" >> $GITHUB_ENV
-            echo "release_count= - ${counter}" >> $GITHUB_ENV
-          fi
-          echo "release_exists=${release_exists}" >> $GITHUB_ENV
-
       - name: Check If Branch In Expectations
         if: github.event_name != 'pull_request'
         run: |
@@ -117,7 +96,7 @@ jobs:
           fi
 
       - name: Publish To Repo
-        if: ( github.event_name != 'pull_request' && !( env.unexpect == 'true' ) && env.flag_release == 'true' && env.release_exists != 'true' && !( inputs.force-release == '2' )) || inputs.force-push == '1'
+        if: ( github.event_name != 'pull_request' && !( env.unexpect == 'true' ) && env.flag_release == 'true' && !( inputs.force-release == '2' )) || inputs.force-push == '1'
         continue-on-error: true
         run: ./gradlew --no-configuration-cache --refresh-dependencies generateDevelopmentBundle publish -PpublishDevBundle=true
         env:
@@ -125,7 +104,7 @@ jobs:
           PRIVATE_MAVEN_REPO_USERNAME: ${{ secrets.PRIVATE_MAVEN_REPO_USERNAME }}
 
       - name: Create Release - Pre Process
-        if: ( github.event_name != 'pull_request' && !( env.unexpect == 'true' ) && env.flag_release == 'true' && env.release_exists != 'true' && !(inputs.force-release == '2')) || inputs.force-release == '1'
+        if: ( github.event_name != 'pull_request' && !( env.unexpect == 'true' ) && env.flag_release == 'true' && !(inputs.force-release == '2')) || inputs.force-release == '1'
         run: |
           if [ "${{ inputs.comments }}" == "" ]; then
             echo "No comments provided"
