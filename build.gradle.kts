@@ -91,12 +91,8 @@ tasks.generateDevelopmentBundle {
 allprojects {
     publishing {
         repositories {
-            maven {
-                name = "moliaMavenRepo"
-                url = uri("https://maven.moliatopia.icu/repository/maven-snapshots/")
-
-                credentials.username = System.getenv("MAVEN_REPO_USER")
-                credentials.password = System.getenv("MAVEN_REPO_PASSWORD")
+            maven(rootProject.layout.buildDirectory.dir("publish-repo")) {
+                name = "LocalPublish"
             }
         }
     }

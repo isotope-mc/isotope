@@ -32,10 +32,7 @@ jobs:
         run: ./gradlew createMojmapPaperclipJar
       - name: Publish to repo
         continue-on-error: true
-        run: |
-          export MAVEN_REPO_USER=${{ secrets.MAVEN_REPO_USER }}
-          export MAVEN_REPO_PASSWORD=${{ secrets.MAVEN_REPO_PASSWORD }}
-          ./gradlew publish -PpublishDevBundle=true
+        run: ./gradlew publish -PpublishDevBundle=true
       - name: SetENV
         run: sh scripts/SetENV.sh
       - name: Upload Artifact
