@@ -34,16 +34,8 @@ jobs:
         run: gradle createReobfBundlerJar createReobfPaperclipJar
       - name: Publish to repo
         if: github.event_name != 'pull_request'
-        run: |
-          export GITHUB_USERNAME=isotopeCI
-          export GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          export MAVEN_REPO_USER=${{ secrets.MAVEN_REPO_USER }}
-          export MAVEN_REPO_PASSWORD=${{ secrets.MAVEN_REPO_PASSWORD }}
-          if [ -z "$MAVEN_REPO_USER" ] || [ -z "$MAVEN_REPO_PASSWORD" ]; then
-            echo "::warning::MAVEN_REPO_USER/MAVEN_REPO_PASSWORD secrets not configured, skipping maven publish"
-            exit 0
-          fi
-          ./gradlew publish -PpublishDevBundle=true
+        continue-on-error: true
+        run: ./gradlew publish -PpublishDevBundle=true
       - name: SetENV
         run: sh scripts/SetENV.sh
       - name: Upload Artifact
