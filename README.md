@@ -92,7 +92,7 @@ dependencies {
 
 ### 加入我们的社�?
 
-- **QQ�?*: [1015048616](http://qm.qq.com/cgi-bin/qm/qr?_wv=1027&k=QML5kIVsniPi1PlZvnjHQT_02EHsZ5Jc&authKey=%2FTCJsZC7JFQ9sxAroPCKuYnlV57Z5fyqp36ewXZk3Sn4iJ9p4MB1JKdc%2FFcX3HOM&noverify=0&group_code=1015048616)
+- **QQ群**: [1092855046](https://qm.qq.com/q/WGIxdcg9mE)
 
 ### 获取帮助
 
