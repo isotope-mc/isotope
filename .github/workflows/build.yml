@@ -35,34 +35,41 @@ jobs:
           - os: ubuntu-latest
             platform: linux-x86_64
             libfile: libnative_isotope.so
+            cargo-target: x86_64-unknown-linux-gnu
           - os: ubuntu-24.04-arm
             platform: linux-aarch64
             libfile: libnative_isotope.so
+            cargo-target: aarch64-unknown-linux-gnu
           - os: windows-latest
             platform: windows-x86_64
             libfile: native_isotope.dll
-          - os: macos-13
+            cargo-target: x86_64-pc-windows-msvc
+          - os: macos-latest
             platform: osx-x86_64
             libfile: libnative_isotope.dylib
+            cargo-target: x86_64-apple-darwin
           - os: macos-latest
             platform: osx-aarch64
             libfile: libnative_isotope.dylib
+            cargo-target: aarch64-apple-darwin
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v6
 
       - name: Set Up Rust Toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.cargo-target }}
 
       - name: Build Native Library
         working-directory: native-runtime
-        run: cargo build --release --locked
+        run: cargo build --release --locked --target "${{ matrix.cargo-target }}"
 
       - name: Stage Native Library
         shell: bash
         run: |
           mkdir -p "dist/native/${{ matrix.platform }}"
-          cp "native-runtime/target/release/${{ matrix.libfile }}" "dist/native/${{ matrix.platform }}/"
+          cp "native-runtime/target/${{ matrix.cargo-target }}/release/${{ matrix.libfile }}" "dist/native/${{ matrix.platform }}/"
           ls -la "dist/native/${{ matrix.platform }}/"
 
       - name: Upload Native Runtime Artifact
