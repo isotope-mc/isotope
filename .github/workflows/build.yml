@@ -25,9 +25,56 @@ on:
 permissions: write-all
 
 jobs:
+  native-build:
+    name: Build Native Runtime (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux-x86_64
+            libfile: libnative_isotope.so
+          - os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            libfile: libnative_isotope.so
+          - os: windows-latest
+            platform: windows-x86_64
+            libfile: native_isotope.dll
+          - os: macos-13
+            platform: osx-x86_64
+            libfile: libnative_isotope.dylib
+          - os: macos-latest
+            platform: osx-aarch64
+            libfile: libnative_isotope.dylib
+    steps:
+      - name: Checkout Git Repository
+        uses: actions/checkout@v6
+
+      - name: Set Up Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Native Library
+        working-directory: native-runtime
+        run: cargo build --release --locked
+
+      - name: Stage Native Library
+        shell: bash
+        run: |
+          mkdir -p "dist/native/${{ matrix.platform }}"
+          cp "native-runtime/target/release/${{ matrix.libfile }}" "dist/native/${{ matrix.platform }}/"
+          ls -la "dist/native/${{ matrix.platform }}/"
+
+      - name: Upload Native Runtime Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: native-${{ matrix.platform }}
+          path: dist/native/
+
   build:
     runs-on: ubuntu-latest
     environment: default
+    needs: native-build
     steps:
       - name: Checkout Git Repository
         uses: actions/checkout@v6
@@ -67,8 +114,17 @@ jobs:
       - name: Configure Git User Details
         run: git config --global user.email "ci@isotopemc.com" && git config --global user.name "IsotopeMC CI"
 
+      - name: Download Native Runtime Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: isotope-server/build/native-runtime-resources/native/
+
       - name: Build All
         run: chmod 755 ./scripts/setup_and_build.sh && ./scripts/setup_and_build.sh
+        env:
+          ISOTOPE_NATIVE_SKIP_BUILD: "true"
 
       - name: Set Environment
         if: github.event_name != 'pull_request'

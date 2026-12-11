@@ -1,0 +1,281 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fuzhulike <fuzhulike@outlook.com>
+Date: Fri, 11 Dec 2026 20:36:26 +0800
+Subject: [PATCH] Add native runtime loader
+
+---
+ .../isotope/nativeruntime/NativePlatform.java |  68 ++++++++++++
+ .../isotope/nativeruntime/NativeRuntime.java  |  63 +++++++++++
+ .../nativeruntime/NativeRuntimeLoader.java    | 102 ++++++++++++++++++
+ net/minecraft/server/Main.java                |   1 +
+ 4 files changed, 234 insertions(+)
+ create mode 100644 me/earthme/isotope/nativeruntime/NativePlatform.java
+ create mode 100644 me/earthme/isotope/nativeruntime/NativeRuntime.java
+ create mode 100644 me/earthme/isotope/nativeruntime/NativeRuntimeLoader.java
+
+diff --git a/me/earthme/isotope/nativeruntime/NativePlatform.java b/me/earthme/isotope/nativeruntime/NativePlatform.java
+new file mode 100644
+index 0000000..7eb965f
+--- /dev/null
++++ b/me/earthme/isotope/nativeruntime/NativePlatform.java
+@@ -0,0 +1,68 @@
++package me.earthme.isotope.nativeruntime;
++
++public enum NativePlatform {
++    WINDOWS_X86_64("windows", "x86_64", "native_isotope.dll"),
++    WINDOWS_AARCH64("windows", "aarch64", "native_isotope.dll"),
++    LINUX_X86_64("linux", "x86_64", "libnative_isotope.so"),
++    LINUX_AARCH64("linux", "aarch64", "libnative_isotope.so"),
++    OSX_X86_64("osx", "x86_64", "libnative_isotope.dylib"),
++    OSX_AARCH64("osx", "aarch64", "libnative_isotope.dylib");
++
++    private final String osKey;
++    private final String archKey;
++    private final String libraryFileName;
++
++    NativePlatform(String osKey, String archKey, String libraryFileName) {
++        this.osKey = osKey;
++        this.archKey = archKey;
++        this.libraryFileName = libraryFileName;
++    }
++
++    public String resourcePath() {
++        return "/native/" + this.osKey + "-" + this.archKey + "/" + this.libraryFileName;
++    }
++
++    public String libraryFileName() {
++        return this.libraryFileName;
++    }
++
++    public String osKey() {
++        return this.osKey;
++    }
++
++    public String archKey() {
++        return this.archKey;
++    }
++
++    public static NativePlatform detect() {
++        String osName = System.getProperty("os.name", "").toLowerCase();
++        String osArch = System.getProperty("os.arch", "").toLowerCase();
++
++        String detectedOs;
++        if (osName.contains("win")) {
++            detectedOs = "windows";
++        } else if (osName.contains("linux") || osName.contains("nix") || osName.contains("aix")) {
++            detectedOs = "linux";
++        } else if (osName.contains("mac") || osName.contains("darwin")) {
++            detectedOs = "osx";
++        } else {
++            return null;
++        }
++
++        String detectedArch;
++        if (osArch.equals("amd64") || osArch.equals("x86_64")) {
++            detectedArch = "x86_64";
++        } else if (osArch.equals("aarch64") || osArch.equals("arm64")) {
++            detectedArch = "aarch64";
++        } else {
++            return null;
++        }
++
++        for (NativePlatform platform : values()) {
++            if (platform.osKey.equals(detectedOs) && platform.archKey.equals(detectedArch)) {
++                return platform;
++            }
++        }
++        return null;
++    }
++}
+diff --git a/me/earthme/isotope/nativeruntime/NativeRuntime.java b/me/earthme/isotope/nativeruntime/NativeRuntime.java
+new file mode 100644
+index 0000000..86a1e2f
+--- /dev/null
++++ b/me/earthme/isotope/nativeruntime/NativeRuntime.java
+@@ -0,0 +1,63 @@
++package me.earthme.isotope.nativeruntime;
++
++import com.mojang.logging.LogUtils;
++import org.slf4j.Logger;
++
++/**
++ * Anchor class connecting the JVM to the bundled Rust native library (native_isotope).
++ * <p>
++ * Every method here is backed by a {@code extern "system"} symbol in the Rust cdylib,
++ * registered through the JNI naming convention derived from this class's package and name.
++ * <p>
++ * Calling any method while the native library is not loaded will result in
++ * {@link UnsatisfiedLinkError}; guard access through {@link #isLoaded()}.
++ */
++public final class NativeRuntime {
++    private static final Logger LOGGER = LogUtils.getLogger();
++
++    private NativeRuntime() {
++    }
++
++    public static boolean isLoaded() {
++        return NativeRuntimeLoader.isLoaded();
++    }
++
++    /**
++     * Verifies the native library object resolves by pinning one symbol.
++     * Should never be reached on servers where the library failed to load
++     * because {@link NativeRuntimeLoader#load()} swallows errors and keeps the
++     * flag unset; but it remains useful as a self-test during development.
++     */
++    public static void selfTest() {
++        if (!isLoaded()) {
++            LOGGER.warn("Native runtime not loaded, self-test skipped");
++            return;
++        }
++        LOGGER.info("Native runtime self-test: version={}", nativeVersion());
++    }
++
++    public static native int nativeVersion();
++
++    // ============ Block light propagation (nativelight module) ============
++    // The following anchors map 1:1 to the functions exported by the Rust crate
++    // under `nativelight` feature. Contexts are opaque u64 handles, owned by the
++    // native side, released through destroyContext.
++
++    public static native long nativeLightCreateContext();
++
++    public static native void nativeLightDestroyContext(long context);
++
++    public static native int nativeLightBlockUpdateTick(
++        long context,
++        int sectionCount,
++        java.nio.ByteBuffer sectionKeys,
++        java.nio.ByteBuffer nibbleSnapshots,
++        long[] checkNodes,
++        int checkNodeCount,
++        long[] nextCheckNodes
++    );
++
++    // ============ Reserved for future modules (BLAKE3 / secure random) ============
++    // public static native long hashBlake3KeyedWithSeed(...);
++    // public static native void randomFillBatch(...);
++}
+diff --git a/me/earthme/isotope/nativeruntime/NativeRuntimeLoader.java b/me/earthme/isotope/nativeruntime/NativeRuntimeLoader.java
+new file mode 100644
+index 0000000..2126b41
+--- /dev/null
++++ b/me/earthme/isotope/nativeruntime/NativeRuntimeLoader.java
+@@ -0,0 +1,102 @@
++package me.earthme.isotope.nativeruntime;
++
++import com.mojang.logging.LogUtils;
++import org.slf4j.Logger;
++
++import java.io.IOException;
++import java.io.InputStream;
++import java.nio.charset.StandardCharsets;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.nio.file.Paths;
++import java.security.MessageDigest;
++import java.security.NoSuchAlgorithmException;
++import java.util.HexFormat;
++
++public final class NativeRuntimeLoader {
++    private static final Logger LOGGER = LogUtils.getLogger();
++    private static final String DIR_PROPERTY = "isotope.native.dir";
++    private static final String DISABLED_PROPERTY = "isotope.native.disabled";
++    private static volatile boolean loaded;
++    private static volatile boolean attempted;
++    private static volatile NativePlatform loadedPlatform;
++
++    private NativeRuntimeLoader() {
++    }
++
++    public static synchronized void load() {
++        if (attempted) {
++            return;
++        }
++        attempted = true;
++
++        if (Boolean.getBoolean(DISABLED_PROPERTY)) {
++            LOGGER.info("Isotope native runtime disabled via -D{}", DISABLED_PROPERTY);
++            return;
++        }
++
++        NativePlatform platform = NativePlatform.detect();
++        if (platform == null) {
++            LOGGER.warn(
++                "Isotope native runtime: unsupported platform (os={}, arch={}), falling back to Java implementation",
++                System.getProperty("os.name"),
++                System.getProperty("os.arch")
++            );
++            return;
++        }
++
++        String resourcePath = platform.resourcePath();
++        Path output = null;
++        try (InputStream stream = NativeRuntimeLoader.class.getResourceAsStream(resourcePath)) {
++            if (stream == null) {
++                LOGGER.info("Isotope native runtime: no bundled library for platform {} at {}, falling back to Java implementation", platform, resourcePath);
++                return;
++            }
++            output = extract(stream, platform);
++        } catch (IOException | NoSuchAlgorithmException exception) {
++            LOGGER.error("Isotope native runtime: failed to extract library for {}", platform, exception);
++            return;
++        }
++
++        try {
++            System.load(output.toAbsolutePath().toString());
++            loaded = true;
++            loadedPlatform = platform;
++            LOGGER.info("Isotope native runtime loaded successfully for {} from {}", platform, output);
++        } catch (UnsatisfiedLinkError | Exception problem) {
++            LOGGER.error("Isotope native runtime: failed to load library from {}, falling back to Java implementation", output, problem);
++        }
++    }
++
++    public static boolean isLoaded() {
++        return loaded;
++    }
++
++    public static NativePlatform loadedPlatform() {
++        return loadedPlatform;
++    }
++
++    private static Path extract(InputStream stream, NativePlatform platform) throws IOException, NoSuchAlgorithmException {
++        byte[] data = stream.readAllBytes();
++        String checksum = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(data));
++
++        String dirOverride = System.getProperty(DIR_PROPERTY);
++        Path directory = (dirOverride != null && !dirOverride.isBlank())
++            ? Paths.get(dirOverride)
++            : Paths.get("native-bin").toAbsolutePath();
++        Files.createDirectories(directory);
++
++        Path output = directory.resolve(platform.libraryFileName());
++        Path checksumFile = directory.resolve(platform.libraryFileName() + ".sha256");
++        if (Files.exists(output) && Files.exists(checksumFile)) {
++            String existing = Files.readString(checksumFile, StandardCharsets.US_ASCII).trim();
++            if (existing.equals(checksum)) {
++                return output;
++            }
++        }
++
++        Files.write(output, data);
++        Files.writeString(checksumFile, checksum, StandardCharsets.US_ASCII);
++        return output;
++    }
++}
+diff --git a/net/minecraft/server/Main.java b/net/minecraft/server/Main.java
+index d50232d..8caef4e 100644
+--- a/net/minecraft/server/Main.java
++++ b/net/minecraft/server/Main.java
+@@ -106,6 +106,7 @@ public class Main {
+             }
+ 
+             me.earthme.isotope.config.ConfigManager.initConfigs(); // Isotope - Isotope config
++            me.earthme.isotope.nativeruntime.NativeRuntimeLoader.load(); // Isotope - Load bundled native runtime
+             io.papermc.paper.plugin.PluginInitializerManager.load(optionSet); // Paper
+             Bootstrap.bootStrap();
+             Bootstrap.validate();
+-- 
+2.55.0.windows.3
+

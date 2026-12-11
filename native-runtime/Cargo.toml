@@ -1,0 +1,19 @@
+[package]
+name = "native-isotope"
+version = "0.1.0"
+edition = "2021"
+description = "Bundled native runtime for Isotope (block light propagation, BLAKE3, etc.)"
+license = "LGPL-3.0"
+
+[lib]
+name = "native_isotope"
+crate-type = ["cdylib"]
+
+[dependencies]
+jni = "0.21"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

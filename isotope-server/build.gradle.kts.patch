@@ -148,3 +148,81 @@
      versionFamily(paperweight.minecraftVersion.map { it.split(".", "-").takeWhile { part -> part.toIntOrNull() != null }.take(2).joinToString(".") })
      version(paperweight.minecraftVersion)
  
+@@ -397,3 +_,77 @@
+         }
+     }
+ }
++
++// Isotope - start native runtime packaging
++val nativeRuntimeDir: Directory = layout.projectDirectory.dir("../native-runtime") // Isotope - Rust cdylib project
++val nativeResourcesDir: Directory = layout.buildDirectory.dir("native-runtime-resources").get() // Isotope - staged resource root
++
++// Isotope - platform detection mirrors NativePlatform.detect() in Java
++val nativeOsKey: String = when {
++    System.getProperty("os.name").lowercase().contains("win") -> "windows"
++    System.getProperty("os.name").lowercase().contains("mac") -> "osx"
++    else -> "linux"
++}
++val nativeArchKey: String = when (val arch = System.getProperty("os.arch").lowercase()) {
++    "amd64", "x86_64" -> "x86_64"
++    "aarch64", "arm64" -> "aarch64"
++    else -> arch
++}
++val nativeLibraryFileName: String = when (nativeOsKey) {
++    "windows" -> "native_isotope.dll"
++    "osx" -> "libnative_isotope.dylib"
++    else -> "libnative_isotope.so"
++}
++
++// Isotope - allow CI to skip the local cargo build when prebuilt artifacts are
++// downloaded into the resources stash (see .github/workflows/build.yml)
++val skipNativeBuild = providers.gradleProperty("isotope.native.skipBuild")
++    .map(String::toBoolean)
++    .getOrElse(System.getenv("ISOTOPE_NATIVE_SKIP_BUILD") == "true")
++
++val buildNativeRuntime by tasks.registering(Exec::class) {
++    group = "isotope"
++    description = "Builds the Rust native runtime (cargo cdylib) and stages it into the server resources"
++
++    // Capture script values into strongly-typed locals so the task graph stays
++    // serializable for the Gradle configuration cache (no script-object refs).
++    val libFile: String = nativeLibraryFileName
++    val osKey: String = nativeOsKey
++    val archKey: String = nativeArchKey
++    val rtDir: File = nativeRuntimeDir.asFile
++    val resDir: File = nativeResourcesDir.asFile
++    val skip: Boolean = skipNativeBuild
++
++    onlyIf("Native build is not skipped and cargo is available") {
++        if (skip) {
++            false
++        } else {
++            try {
++                ProcessBuilder("cargo", "--version").redirectErrorStream(true).start().waitFor() == 0
++            } catch (e: Exception) {
++                false
++            }
++        }
++    }
++    workingDir(rtDir)
++    commandLine("cargo", "build", "--release", "--locked")
++    doLast {
++        val targetDir = rtDir.resolve("target").resolve("release")
++        val artifact = targetDir.resolve(libFile)
++        val dest = resDir.resolve("native/$osKey-$archKey")
++        if (artifact.isFile) {
++            dest.mkdirs()
++            artifact.copyTo(dest.resolve(libFile), overwrite = true)
++        }
++    }
++}
++
++sourceSets.main {
++    resources {
++        srcDir(nativeResourcesDir)
++    }
++}
++tasks.processResources {
++    dependsOn(buildNativeRuntime)
++}
++// Isotope - end native runtime packaging
